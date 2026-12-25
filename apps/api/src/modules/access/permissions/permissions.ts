@@ -19,6 +19,7 @@ export const MODULES = [
   { key: 'alumni', name: 'Alumni' },
   { key: 'pkl', name: 'PKL / Prakerin' },
   { key: 'timetable', name: 'Generator Jadwal Cerdas' },
+  { key: 'tahfizh', name: 'Tahfizh' },
 ] as const;
 
 export type ModuleKey = (typeof MODULES)[number]['key'];
@@ -26,6 +27,17 @@ export const MODULE_KEYS: readonly ModuleKey[] = MODULES.map((m) => m.key);
 export const PAID_MODULE_KEYS: readonly ModuleKey[] = MODULE_KEYS.filter((k) => k !== 'core');
 
 export const PERMISSIONS = [
+  { code: 'tahfizh.grade.read', moduleKey: 'tahfizh', label: 'Lihat rekap nilai semester Tahfizh' },
+  { code: 'tahfizh.grade.manage', moduleKey: 'tahfizh', label: 'Kelola rekap nilai semester Tahfizh' },
+  { code: 'tahfizh.exam.read', moduleKey: 'tahfizh', label: 'Lihat nilai ujian Tahfizh' },
+  { code: 'tahfizh.exam.manage', moduleKey: 'tahfizh', label: 'Input dan ubah nilai ujian Tahfizh' },
+  { code: 'tahfizh.recap.read', moduleKey: 'tahfizh', label: 'Lihat rekapitulasi Tahfizh' },
+  { code: 'tahfizh.recap.manage', moduleKey: 'tahfizh', label: 'Kelola rekap, hafalan awal dan target Tahfizh' },
+  { code: 'tahfizh.halaqah.read', moduleKey: 'tahfizh', label: 'Lihat kelompok halaqah' },
+  { code: 'tahfizh.halaqah.manage', moduleKey: 'tahfizh', label: 'Kelola halaqah, musyrif dan santri' },
+  { code: 'tahfizh.record.read', moduleKey: 'tahfizh', label: 'Lihat setoran Tahfizh' },
+  { code: 'tahfizh.record.create', moduleKey: 'tahfizh', label: 'Catat setoran Tahfizh' },
+  { code: 'tahfizh.record.void', moduleKey: 'tahfizh', label: 'Batalkan setoran Tahfizh' },
   { code: 'core.student.read', moduleKey: 'core', label: 'Lihat siswa' },
   { code: 'core.student.create', moduleKey: 'core', label: 'Tambah siswa' },
   { code: 'core.student.update', moduleKey: 'core', label: 'Ubah siswa' },

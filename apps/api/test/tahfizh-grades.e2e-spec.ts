@@ -1,0 +1,72 @@
+import type { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import { closeTestApp, createTestApp } from './app.js';
+import { disconnectTestPrisma, getTestPrisma, resetDatabase } from './db.js';
+import { createSchool, createStudent, createAcademicYear } from './factories.js';
+import { httpOf, signedIn } from './helpers.js';
+
+describe('Tahfizh semester grades', () => {
+  let app: INestApplication;
+  const api = () => request(httpOf(app));
+  const path = '/api/tahfizh/grades';
+  beforeAll(async () => { app = await createTestApp(); });
+  beforeEach(resetDatabase);
+  afterAll(async () => { await closeTestApp(app); await disconnectTestPrisma(); });
+  it('uses weighted totals and saves a stable semester snapshot', async () => {
+    const prisma=getTestPrisma();
+    const school=await createSchool({modules:['core','tahfizh']});
+    const schoolId=school.id;
+    const student=await createStudent(school);
+    const studentId=student.id;
+    const ay=await createAcademicYear(school);
+    const term=await prisma.term.create({data:{schoolId,academicYearId:ay.id,name:'Ganjil',startDate:new Date('2026-07-01'),endDate:new Date('2026-12-31')}});
+    const teacher=await prisma.teacher.create({data:{schoolId,name:'Musyrif',gender:'MALE'}});
+    const halaqah=await prisma.tahfizhHalaqah.create({data:{schoolId,teacherId:teacher.id,name:'A'}});
+    const halaqahId=halaqah.id;
+    await prisma.tahfizhMembership.create({data:{schoolId,studentId,halaqahId}});
+    await prisma.tahfizhBaseline.create({data:{schoolId,studentId,startMonth:new Date('2026-07-01'),initialBlocks:80}});
+    for(const [month,target,achieved,present,absent] of [['07',40,60,9,1],['08',60,60,18,2]] as const){
+      const date=new Date('2026-'+month+'-01');
+      await prisma.tahfizhMonthlyTarget.create({data:{schoolId,studentId,month:date,targetBlocks:target}});
+      await prisma.tahfizhWeeklyRecap.create({data:{schoolId,studentId,halaqahId,periodStart:date,present,absent,baid:0,qarib:0,ziyadah:0,achievedBlocks:achieved}});
+    }
+    await prisma.tahfizhExamScore.createMany({data:[{schoolId,studentId,page:2,score:90},{schoolId,studentId,page:22,score:80}]});
+    const admin=await signedIn(['tahfizh.grade.read','tahfizh.grade.manage'],school);
+    const params={termId:term.id,halaqahId,studentId};
+    const read=()=>api().get(path).query(params).set('Cookie',admin.cookie).expect(200);
+    const body={termId:term.id,halaqahId,tajwid:80,akhlak:90,adab:90,seriousness:90,previousVersion:null};
+    const put=(b:object)=>api().put(path+'/'+studentId).set('Cookie',admin.cookie).send(b);
+    const initial=(await read()).body;
+    expect(initial.source.totals).toMatchObject({achievement:120,effort:90,target:100,achieved:120});
+    expect(initial.source.fluency).toBe(85);
+    expect(initial.source.totalBlocks).toBe(200);
+    const saved=(await put(body).expect(200)).body.saved;
+    expect(saved.snapshot.level).toBe(1);
+    expect(saved.snapshot.result).toEqual({score:92.14,grade:'MUMTAZ'});
+    await prisma.tahfizhExamScore.updateMany({where:{schoolId,studentId,page:2},data:{score:0}});
+    const after=(await read()).body;
+    expect(after.source.fluency).toBe(40);
+    expect(after.saved.snapshot.fluency).toBe(85);
+    await put(body).expect(409);
+    await put({...body,previousVersion:saved.version,tajwid:101}).expect(400);
+    const updated=(await put({...body,previousVersion:saved.version}).expect(200)).body;
+    expect(updated.saved.snapshot.fluency).toBe(40);
+    expect(await prisma.tahfizhSemesterGrade.count()).toBe(1);
+    const reader=await signedIn(['tahfizh.grade.read'],school);
+    await api().put(path+'/'+studentId).set('Cookie',reader.cookie).send(body).expect(403);
+    const other=await createSchool({modules:['core','tahfizh']});
+    const outsider=await signedIn(['tahfizh.grade.read','tahfizh.grade.manage'],other);
+    await api().get(path).query(params).set('Cookie',outsider.cookie).expect(404);
+    const archive = await api().get(path+'/reports').query({termId:term.id}).set('Cookie',reader.cookie).expect(200);
+    expect(archive.body.reports).toHaveLength(1);
+    const reportId = archive.body.reports[0].id as string;
+    await prisma.tahfizhMembership.deleteMany({where:{schoolId,studentId}});
+    const report = await api().get(path+'/reports/'+reportId).set('Cookie',reader.cookie).expect(200);
+    expect(report.body.snapshot.student.id).toBe(studentId);
+    expect(report.body.snapshot.fluency).toBe(40);
+    expect(report.body.snapshot.halaqah.id).toBe(halaqahId);
+    await api().get(path+'/reports').query({termId:term.id}).set('Cookie',outsider.cookie).expect(404);
+    await api().get(path+'/reports/'+reportId).set('Cookie',outsider.cookie).expect(404);
+
+  });
+});

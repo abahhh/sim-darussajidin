@@ -260,6 +260,7 @@ model School {
   studentProfiles                StudentProfile[]
   safetyReports                  SafetyReport[]
   habitJournals                  HabitJournal[]
+  tahfizhRecords                 TahfizhRecord[]
   alumniTracers                  AlumniTracer[]
   alumniRequests                 AlumniRequest[]
   cbtFolders                     CbtFolder[]
@@ -283,6 +284,14 @@ model School {
   timetableRooms                 TimetableRoom[]
   timetableLessons               TimetableLesson[]
   timetableSlots                 TimetableSlot[]
+
+  tahfizhHalaqahs   TahfizhHalaqah[]
+  tahfizhMemberships TahfizhMembership[]
+  tahfizhBaseline TahfizhBaseline[]
+  tahfizhMonthlyTargets TahfizhMonthlyTarget[]
+  tahfizhWeeklyRecaps TahfizhWeeklyRecap[]
+  tahfizhExamScores TahfizhExamScore[]
+  tahfizhSemesterGrades TahfizhSemesterGrade[]
 
   @@map("schools")
 }
@@ -312,6 +321,8 @@ model User {
   teacherProfiles          Teacher[]
   recordedSavings          SavingsTransaction[] @relation("SavingsRecorder")
   voidedSavings            SavingsTransaction[] @relation("SavingsVoider")
+
+  tahfizhRecords TahfizhRecord[]
 
   @@map("users")
 }
@@ -590,6 +601,8 @@ model Term {
   @@unique([academicYearId, name])
   @@index([schoolId])
   @@map("terms")
+  tahfizhSemesterGrades          TahfizhSemesterGrade[]
+
 }
 
 model GradeLevel {
@@ -686,6 +699,8 @@ model Teacher {
   academicClassSubjects AcademicClassSubject[]
   pklPlacements         PklPlacement[]
   timetableLessons      TimetableLesson[]
+
+  tahfizhHalaqahs TahfizhHalaqah[]
 
   @@unique([schoolId, nip])
   @@unique([schoolId, userId])
@@ -785,6 +800,15 @@ model Student {
   alumniRequests                 AlumniRequest[]
   cbtAttempts                    CbtAttempt[]
   pklPlacements                  PklPlacement[]
+
+  tahfizhRecords TahfizhRecord[]
+
+  tahfizhMemberships TahfizhMembership[]
+  tahfizhBaseline TahfizhBaseline[]
+  tahfizhMonthlyTargets TahfizhMonthlyTarget[]
+  tahfizhWeeklyRecaps TahfizhWeeklyRecap[]
+  tahfizhExamScores TahfizhExamScore[]
+  tahfizhSemesterGrades TahfizhSemesterGrade[]
 
   @@unique([schoolId, nis])
   @@unique([schoolId, nisn])
@@ -2668,3 +2692,162 @@ model TimetableSlot {
   @@map("timetable_slots")
 }
 
+
+enum TahfizhKind {
+  TAHSIN
+  ZIYADAH
+  MUROJAAH_BAID
+  MUROJAAH_QARIB
+}
+
+enum TahfizhGrade {
+  JAYYID
+  MUMTAZ
+}
+
+model TahfizhRecord {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  schoolId     String       @map("school_id") @db.Uuid
+  studentId    String       @map("student_id") @db.Uuid
+  recordedById String       @map("recorded_by_id") @db.Uuid
+  date         DateTime     @db.Date
+  kind         TahfizhKind
+  grade        TahfizhGrade
+  volume       String?
+  pageFrom     Int?         @map("page_from")
+  pageTo       Int?         @map("page_to")
+  blockFrom    Int?         @map("block_from")
+  blockTo      Int?         @map("block_to")
+  startBlock   Int?         @map("start_block")
+  endBlock     Int?         @map("end_block")
+  surah        String?
+  ayahFrom     Int?         @map("ayah_from")
+  ayahTo       Int?         @map("ayah_to")
+  note         String?
+  voidedAt     DateTime?    @map("voided_at") @db.Timestamptz(3)
+  voidReason   String?      @map("void_reason")
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  school     School  @relation(fields: [schoolId], references: [id])
+  student    Student @relation(fields: [studentId], references: [id])
+  recordedBy User    @relation(fields: [recordedById], references: [id])
+
+  @@index([schoolId, date])
+  @@index([schoolId, studentId, kind, grade])
+  @@map("tahfizh_records")
+}
+
+model TahfizhHalaqah {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  schoolId  String   @map("school_id") @db.Uuid
+  teacherId String   @map("teacher_id") @db.Uuid
+  name      String
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  school School @relation(fields: [schoolId], references: [id])
+  musyrif Teacher @relation(fields: [teacherId], references: [id])
+  members TahfizhMembership[]
+  weeklyRecaps TahfizhWeeklyRecap[]
+
+  @@unique([schoolId, name])
+  @@index([schoolId, teacherId])
+  @@map("tahfizh_halaqahs")
+}
+
+model TahfizhMembership {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  schoolId  String   @map("school_id") @db.Uuid
+  halaqahId String   @map("halaqah_id") @db.Uuid
+  studentId String   @map("student_id") @db.Uuid
+  joinedAt  DateTime @default(now()) @map("joined_at") @db.Timestamptz(3)
+
+  school School @relation(fields: [schoolId], references: [id])
+  halaqah TahfizhHalaqah @relation(fields: [halaqahId], references: [id])
+  student Student @relation(fields: [studentId], references: [id])
+
+  @@unique([schoolId, studentId])
+  @@index([schoolId, halaqahId])
+  @@map("tahfizh_memberships")
+}
+
+model TahfizhBaseline {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  schoolId      String   @map("school_id") @db.Uuid
+  studentId     String   @map("student_id") @db.Uuid
+  startMonth    DateTime @map("start_month") @db.Date
+  initialBlocks Int      @map("initial_blocks")
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  school        School   @relation(fields: [schoolId], references: [id])
+  student       Student  @relation(fields: [studentId], references: [id])
+
+  @@unique([schoolId, studentId])
+  @@map("tahfizh_baselines")
+}
+
+model TahfizhMonthlyTarget {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  schoolId     String   @map("school_id") @db.Uuid
+  studentId    String   @map("student_id") @db.Uuid
+  month        DateTime @db.Date
+  targetBlocks Int      @map("target_blocks")
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  school       School   @relation(fields: [schoolId], references: [id])
+  student      Student  @relation(fields: [studentId], references: [id])
+
+  @@unique([schoolId, studentId, month])
+  @@map("tahfizh_monthly_targets")
+}
+
+model TahfizhWeeklyRecap {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  schoolId       String   @map("school_id") @db.Uuid
+  studentId      String   @map("student_id") @db.Uuid
+  halaqahId      String   @map("halaqah_id") @db.Uuid
+  periodStart    DateTime @map("period_start") @db.Date
+  present        Int
+  absent         Int
+  baid           Int
+  qarib          Int
+  ziyadah        Int
+  achievedBlocks Int      @map("achieved_blocks")
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  school         School   @relation(fields: [schoolId], references: [id])
+  student        Student  @relation(fields: [studentId], references: [id])
+  halaqah        TahfizhHalaqah @relation(fields: [halaqahId], references: [id])
+
+  @@unique([schoolId, studentId, periodStart])
+  @@index([schoolId, halaqahId, periodStart])
+  @@map("tahfizh_weekly_recaps")
+}
+
+model TahfizhExamScore {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  schoolId  String   @map("school_id") @db.Uuid
+  studentId String   @map("student_id") @db.Uuid
+  page      Int
+  score     Int
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  school    School   @relation(fields: [schoolId], references: [id])
+  student   Student  @relation(fields: [studentId], references: [id])
+
+  @@unique([schoolId, studentId, page])
+  @@map("tahfizh_exam_scores")
+}
+
+model TahfizhSemesterGrade {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  schoolId  String   @map("school_id") @db.Uuid
+  studentId String   @map("student_id") @db.Uuid
+  termId    String   @map("term_id") @db.Uuid
+  snapshot  Json
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  school    School   @relation(fields: [schoolId], references: [id])
+  student   Student  @relation(fields: [studentId], references: [id])
+  term      Term     @relation(fields: [termId], references: [id])
+
+  @@unique([schoolId, studentId, termId])
+  @@index([schoolId, termId])
+  @@map("tahfizh_semester_grades")
+}

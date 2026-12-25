@@ -8,6 +8,7 @@ import { seedCommunityExtra } from './demo-seed/seed-community-extra.js';
 import { seedSecondDemoSchool } from './demo-seed/seed-second-school.js';
 import { seedThirdDemoSchool } from './demo-seed/seed-third-school.js';
 import { seedServicesExtra } from './demo-seed/seed-services-extra.js';
+import { seedTahfizh } from './demo-seed/seed-tahfizh.js';
 import { DEFAULT_OFFICIAL_PARTNERS } from '../src/modules/blog/website/website-starter-partner-logos.js';
 
 async function bumpSequences(
@@ -1781,6 +1782,7 @@ async function main(): Promise<void> {
       await seedAcademicExtra(extraCtx);
       await seedServicesExtra(extraCtx);
       await seedCommunityExtra(extraCtx);
+      await seedTahfizh(extraCtx);
     }
 
     const [
