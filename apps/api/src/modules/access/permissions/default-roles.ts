@@ -103,6 +103,11 @@ export const DEFAULT_ROLES: readonly DefaultRole[] = [
     systemKey: 'principal',
     name: 'Kepala sekolah',
     permissions: [
+      'tahfizh.record.read',
+      'tahfizh.halaqah.read',
+      'tahfizh.recap.read',
+      'tahfizh.exam.read',
+      'tahfizh.grade.read',
       'core.student.read',
       'core.classroom.read',
       'finance.dashboard.read',

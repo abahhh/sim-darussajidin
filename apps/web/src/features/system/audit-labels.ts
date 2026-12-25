@@ -38,6 +38,12 @@ export const ENTITY_OPTIONS = [
 ];
 
 export const ENTITY_LABELS: Record<string, string> = {
+  tahfizh_halaqah: 'Kelompok halaqah',
+  tahfizh_monthly_target: 'Hafalan awal dan target Tahfizh',
+  tahfizh_semester_grade: 'Rekap nilai semester Tahfizh',
+  tahfizh_exam_score: 'Nilai ujian Tahfizh',
+  tahfizh_weekly_recap: 'Rekap pekanan Tahfizh',
+  tahfizh_record: 'Setoran Tahfizh',
   payment: 'Pembayaran',
   approval_request: 'Persetujuan Void',
   invoice: 'Tagihan',
@@ -68,6 +74,15 @@ export const ENTITY_LABELS: Record<string, string> = {
 };
 
 export const ACTION_LABELS: Record<string, string> = {
+  'tahfizh.halaqah.create': 'Membuat kelompok halaqah',
+  'tahfizh.halaqah.update': 'Mengubah kelompok halaqah',
+  'tahfizh.recap.target': 'Mengatur target Tahfizh',
+  'tahfizh.recap.create': 'Mencatat rekap tahfizh',
+  'tahfizh.grade.save': 'Menyimpan rekap nilai semester Tahfizh',
+  'tahfizh.exam.save': 'Menyimpan nilai ujian Tahfizh',
+  'tahfizh.recap.update': 'Mengubah rekap tahfizh',
+  'tahfizh.record.create': 'Mencatat setoran Tahfizh',
+  'tahfizh.record.void': 'Membatalkan setoran Tahfizh',
   'auth.login': 'Login ke sistem',
   'auth.logout': 'Logout dari sistem',
   'auth.password.change': 'Mengubah kata sandi',
