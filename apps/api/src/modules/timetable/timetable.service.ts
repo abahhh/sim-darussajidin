@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -20,12 +19,9 @@ import type {
   UpdateTimetablePlanDto,
   UpdateTimetableRoomDto,
 } from './dto/timetable.dto.js';
-import {
-  DEFAULT_TIMETABLE_RULES,
-  defaultDaysConfig,
-  type TimetableDayConfig,
-  type TimetableDayPattern,
-} from './timetable.types.js';
+import { TimetableQueryService } from './timetable-query.service.js';
+import { TimetableResourcesService } from './timetable-resources.service.js';
+import { DEFAULT_TIMETABLE_RULES, defaultDaysConfig } from './timetable.types.js';
 
 const SUBJECT_PALETTE = [
   '#059669',
@@ -59,7 +55,11 @@ function makeTeacherCode(name: string): string {
 
 @Injectable()
 export class TimetableService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly query: TimetableQueryService,
+    private readonly resources: TimetableResourcesService,
+  ) {}
 
   private async ensurePlanAccess(schoolId: string, planId: string) {
     const plan = await this.prisma.timetablePlan.findFirst({
@@ -231,7 +231,7 @@ export class TimetableService {
       data.dayPattern = dto.dayPattern;
       if (dto.daysConfigJson === undefined) {
         data.daysConfigJson = defaultDaysConfig(
-          dto.dayPattern as TimetableDayPattern,
+          dto.dayPattern,
         ) as unknown as Prisma.InputJsonValue;
       }
     }
@@ -248,7 +248,7 @@ export class TimetableService {
       data.rulesJson = {
         ...DEFAULT_TIMETABLE_RULES,
         ...dto.rulesJson,
-      } as unknown as Prisma.InputJsonValue;
+      };
     }
     if (dto.schoolBlocksJson !== undefined) {
       data.schoolBlocksJson = dto.schoolBlocksJson as unknown as Prisma.InputJsonValue;
@@ -301,98 +301,30 @@ export class TimetableService {
     });
   }
 
-  // ---- Campuses ----
+  // ---- Campuses & Rooms ----
 
-  async createCampus(access: Access, planId: string, dto: CreateTimetableCampusDto) {
-    await this.ensurePlanAccess(access.schoolId, planId);
-    const code = dto.code.trim().toUpperCase();
-    const existing = await this.prisma.timetableCampus.findFirst({
-      where: { planId, code },
-    });
-    if (existing) {
-      throw new ConflictException(`Kode lokasi "${code}" sudah digunakan.`);
-    }
-    return this.prisma.timetableCampus.create({
-      data: {
-        schoolId: access.schoolId,
-        planId,
-        code,
-        name: dto.name.trim(),
-      },
-    });
+  createCampus(access: Access, planId: string, dto: CreateTimetableCampusDto) {
+    return this.resources.createCampus(access, planId, dto);
   }
 
-  async updateCampus(access: Access, campusId: string, dto: UpdateTimetableCampusDto) {
-    const campus = await this.prisma.timetableCampus.findFirst({
-      where: { id: campusId, schoolId: access.schoolId },
-    });
-    if (!campus) throw new NotFoundException('Lokasi/kampus tidak ditemukan.');
-
-    return this.prisma.timetableCampus.update({
-      where: { id: campus.id },
-      data: {
-        ...(dto.code !== undefined ? { code: dto.code.trim().toUpperCase() } : {}),
-        ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
-      },
-    });
+  updateCampus(access: Access, campusId: string, dto: UpdateTimetableCampusDto) {
+    return this.resources.updateCampus(access, campusId, dto);
   }
 
-  async deleteCampus(access: Access, campusId: string) {
-    const campus = await this.prisma.timetableCampus.findFirst({
-      where: { id: campusId, schoolId: access.schoolId },
-    });
-    if (!campus) throw new NotFoundException('Lokasi/kampus tidak ditemukan.');
-    await this.prisma.timetableCampus.delete({ where: { id: campus.id } });
-    return { ok: true };
+  deleteCampus(access: Access, campusId: string) {
+    return this.resources.deleteCampus(access, campusId);
   }
 
-  // ---- Rooms ----
-
-  async createRoom(access: Access, planId: string, dto: CreateTimetableRoomDto) {
-    await this.ensurePlanAccess(access.schoolId, planId);
-    const code = dto.code.trim().toUpperCase();
-    const existing = await this.prisma.timetableRoom.findFirst({
-      where: { planId, code },
-    });
-    if (existing) {
-      throw new ConflictException(`Kode ruang "${code}" sudah digunakan.`);
-    }
-    return this.prisma.timetableRoom.create({
-      data: {
-        schoolId: access.schoolId,
-        planId,
-        code,
-        name: dto.name.trim(),
-        campusId: dto.campusId || null,
-        notes: dto.notes?.trim() || null,
-      },
-    });
+  createRoom(access: Access, planId: string, dto: CreateTimetableRoomDto) {
+    return this.resources.createRoom(access, planId, dto);
   }
 
-  async updateRoom(access: Access, roomId: string, dto: UpdateTimetableRoomDto) {
-    const room = await this.prisma.timetableRoom.findFirst({
-      where: { id: roomId, schoolId: access.schoolId },
-    });
-    if (!room) throw new NotFoundException('Ruang tidak ditemukan.');
-
-    return this.prisma.timetableRoom.update({
-      where: { id: room.id },
-      data: {
-        ...(dto.code !== undefined ? { code: dto.code.trim().toUpperCase() } : {}),
-        ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
-        ...(dto.campusId !== undefined ? { campusId: dto.campusId || null } : {}),
-        ...(dto.notes !== undefined ? { notes: dto.notes?.trim() || null } : {}),
-      },
-    });
+  updateRoom(access: Access, roomId: string, dto: UpdateTimetableRoomDto) {
+    return this.resources.updateRoom(access, roomId, dto);
   }
 
-  async deleteRoom(access: Access, roomId: string) {
-    const room = await this.prisma.timetableRoom.findFirst({
-      where: { id: roomId, schoolId: access.schoolId },
-    });
-    if (!room) throw new NotFoundException('Ruang tidak ditemukan.');
-    await this.prisma.timetableRoom.delete({ where: { id: room.id } });
-    return { ok: true };
+  deleteRoom(access: Access, roomId: string) {
+    return this.resources.deleteRoom(access, roomId);
   }
 
   // ---- Lessons (Beban Mengajar) ----
@@ -592,186 +524,13 @@ export class TimetableService {
     return { ok: true, count: saved.length, slots: saved };
   }
 
-  // ---- Teacher Self Schedule (Logged-in Staff/Teacher) ----
+  // ---- Teacher & Student Portal Schedules ----
 
-  async myTeacherSchedule(access: Access) {
-    const teacher = await this.prisma.teacher.findFirst({
-      where: { schoolId: access.schoolId, userId: access.userId },
-      select: { id: true, name: true },
-    });
-
-    const plan = await this.prisma.timetablePlan.findFirst({
-      where: { schoolId: access.schoolId, status: 'PUBLISHED' },
-      orderBy: { publishedAt: 'desc' },
-      include: {
-        academicYear: { select: { id: true, name: true } },
-        term: { select: { id: true, name: true } },
-        rooms: { select: { id: true, code: true, name: true } },
-        lessons: {
-          where: teacher ? { teacherId: teacher.id } : { id: '00000000-0000-0000-0000-000000000000' },
-          include: {
-            subject: { select: { id: true, code: true, name: true } },
-          },
-        },
-        slots: {
-          where: teacher
-            ? { lesson: { teacherId: teacher.id } }
-            : { id: '00000000-0000-0000-0000-000000000000' },
-          orderBy: [{ day: 'asc' }, { startPeriod: 'asc' }],
-        },
-      },
-    });
-
-    if (!plan || !teacher) {
-      return { teacher, published: false, plan: null, slots: [] };
-    }
-
-    const allClassroomIds = [
-      ...new Set(plan.lessons.flatMap((l) => l.classroomIds)),
-    ];
-    const classrooms =
-      allClassroomIds.length > 0
-        ? await this.prisma.classroom.findMany({
-            where: { id: { in: allClassroomIds } },
-            select: { id: true, name: true },
-          })
-        : [];
-    const classMap = new Map(classrooms.map((c) => [c.id, c.name]));
-    const roomMap = new Map(plan.rooms.map((r) => [r.id, r]));
-    const lessonMap = new Map(plan.lessons.map((l) => [l.id, l]));
-    const subjectColors = (plan.subjectColorsJson ?? {}) as Record<string, string>;
-
-    return {
-      teacher,
-      published: true,
-      plan: {
-        id: plan.id,
-        name: plan.name,
-        academicYear: plan.academicYear.name,
-        term: plan.term?.name ?? null,
-        daysConfig: plan.daysConfigJson as unknown as TimetableDayConfig[],
-        startTime: plan.startTime,
-        periodDuration: plan.periodDuration,
-        breakDuration: plan.breakDuration,
-        breakAfterPeriods: plan.breakAfterPeriods,
-        publishedAt: plan.publishedAt,
-      },
-      slots: plan.slots.map((s) => {
-        const lesson = lessonMap.get(s.lessonId);
-        const room = s.roomId ? roomMap.get(s.roomId) : lesson?.roomId ? roomMap.get(lesson.roomId) : null;
-        return {
-          id: s.id,
-          day: s.day,
-          startPeriod: s.startPeriod,
-          length: s.length,
-          subjectCode: lesson?.subject.code ?? '',
-          subjectName: lesson?.subject.name ?? '',
-          subjectColor: lesson ? subjectColors[lesson.subjectId] ?? '#059669' : '#059669',
-          classrooms: (lesson?.classroomIds ?? []).map((id) => classMap.get(id) ?? id),
-          roomCode: room?.code ?? null,
-          roomName: room?.name ?? null,
-          weekType: lesson?.weekType ?? 'ALL',
-        };
-      }),
-    };
+  myTeacherSchedule(access: Access) {
+    return this.query.myTeacherSchedule(access);
   }
 
-  // ---- Student Portal Schedule ----
-
-  async portalStudentSchedule(schoolId: string, studentId: string) {
-    const enrollment = await this.prisma.enrollment.findFirst({
-      where: {
-        schoolId,
-        studentId,
-        status: 'ACTIVE',
-      },
-      orderBy: { academicYear: { startDate: 'desc' } },
-      include: {
-        classroom: { select: { id: true, name: true } },
-        academicYear: { select: { id: true, name: true } },
-      },
-    });
-
-    if (!enrollment) {
-      return { published: false, classroom: null, plan: null, slots: [] };
-    }
-
-    const plan = await this.prisma.timetablePlan.findFirst({
-      where: {
-        schoolId,
-        academicYearId: enrollment.academicYearId,
-        status: 'PUBLISHED',
-      },
-      orderBy: { publishedAt: 'desc' },
-      include: {
-        term: { select: { id: true, name: true } },
-        rooms: { select: { id: true, code: true, name: true } },
-        lessons: {
-          where: { classroomIds: { has: enrollment.classroomId } },
-          include: {
-            subject: { select: { id: true, code: true, name: true } },
-            teacher: { select: { id: true, name: true } },
-          },
-        },
-        slots: {
-          where: {
-            lesson: { classroomIds: { has: enrollment.classroomId } },
-          },
-          orderBy: [{ day: 'asc' }, { startPeriod: 'asc' }],
-        },
-      },
-    });
-
-    if (!plan) {
-      return {
-        published: false,
-        classroom: enrollment.classroom,
-        plan: null,
-        slots: [],
-      };
-    }
-
-    const roomMap = new Map(plan.rooms.map((r) => [r.id, r]));
-    const lessonMap = new Map(plan.lessons.map((l) => [l.id, l]));
-    const subjectColors = (plan.subjectColorsJson ?? {}) as Record<string, string>;
-
-    return {
-      published: true,
-      classroom: enrollment.classroom,
-      plan: {
-        id: plan.id,
-        name: plan.name,
-        academicYear: enrollment.academicYear.name,
-        term: plan.term?.name ?? null,
-        daysConfig: plan.daysConfigJson as unknown as TimetableDayConfig[],
-        startTime: plan.startTime,
-        periodDuration: plan.periodDuration,
-        breakDuration: plan.breakDuration,
-        breakAfterPeriods: plan.breakAfterPeriods,
-        publishedAt: plan.publishedAt,
-      },
-      slots: plan.slots.map((s) => {
-        const lesson = lessonMap.get(s.lessonId);
-        const room = s.roomId
-          ? roomMap.get(s.roomId)
-          : lesson?.roomId
-            ? roomMap.get(lesson.roomId)
-            : null;
-        return {
-          id: s.id,
-          day: s.day,
-          startPeriod: s.startPeriod,
-          length: s.length,
-          subjectCode: lesson?.subject.code ?? '',
-          subjectName: lesson?.subject.name ?? '',
-          subjectColor: lesson ? subjectColors[lesson.subjectId] ?? '#059669' : '#059669',
-          teacherName: lesson?.teacher.name ?? '',
-          roomCode: room?.code ?? null,
-          roomName: room?.name ?? null,
-          movingGroup: lesson?.movingGroup ?? null,
-          weekType: lesson?.weekType ?? 'ALL',
-        };
-      }),
-    };
+  portalStudentSchedule(schoolId: string, studentId: string) {
+    return this.query.portalStudentSchedule(schoolId, studentId);
   }
 }
