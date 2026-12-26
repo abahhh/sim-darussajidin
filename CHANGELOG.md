@@ -7,6 +7,19 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
+## [0.1.0-beta.17] - 2026-12-26
+
+### Fitur Baru — Modul ke-20: Generator Jadwal Cerdas (`timetable`)
+
+- **Generator Jadwal Pelajaran Otomatis & Anti-Bentrok:** menyusun jadwal seluruh kelas dalam 1 klik dengan algoritma heuristik multi-percobaan yang mencegah bentrok guru, kelas, dan ruang khusus secara otomatis, dilengkapi diagnostik kapasitas slot dan deteksi konflik *real-time*.
+- **Jadwal Semi Blok (Minggu Ganjil / Genap) & Reguler dalam 1 Proses:** mendukung kelas dengan jadwal berbeda pada **Minggu Ganjil** & **Minggu Genap** bersamaan dengan kelas reguler (**Setiap Minggu**) tanpa bentrok antar-guru.
+- **Pengaturan JP & Jam Belajar per Hari:** mendukung variasi jumlah jam pelajaran (JP), jam mulai, dan durasi per hari (misalnya hari Jumat dengan durasi lebih singkat atau kegiatan keagamaan pagi), istirahat, slot blokir upacara/ekstrakurikuler, Moving Class (*Sesi Paralel*), Gabung Kelas, serta multi-kampus/lokasi.
+- **Integrasi Penuh dengan Data Akademik, Guru, Portal Siswa, & Kop Surat:**
+  - Tarik pembagian mengajar 1-klik langsung dari modul **Akademik & Rapor**, lengkap dengan kunci slot (*pin*) dan edit manual *drag-and-drop*.
+  - Halaman **Jadwal Mengajar Saya (`/timetable/my`)** untuk guru dan menu **Jadwal Pelajaran (`/portal/timetable`)** di Portal Siswa yang langsung menampilkan jadwal berstatus *Dipublikasikan*.
+  - Cetak jadwal per kelas, per guru, dan cetak massal semua kelas (A4 siap PDF) serta ekspor CSV dengan **Kop Surat & Penandatangan** otomatis dari **Pengaturan Umum**.
+  - Isolasi data penuh per sekolah (`schoolId`) dan panduan pengguna + alur kerja langsung di menu **Panduan** dashboard.
+
 ## [0.1.0-beta.16] - 2026-12-26
 
 ### Fitur Baru — Web Setup Wizard & Dokploy 1-Click Template
