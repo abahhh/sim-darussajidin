@@ -8,6 +8,7 @@ import { evotingModule, evotingPages, evotingRoutes } from '@/features/evoting/m
 import { habitsModule, habitsPages, habitsRoutes } from '@/features/habits/module';
 import { alumniModule, alumniPages } from '@/features/alumni/module';
 import { pklModule, pklPages } from '@/features/pkl/module';
+import { timetableModule, timetablePages } from '@/features/timetable/module';
 import { guestbookModule, guestbookPages } from '@/features/guestbook/module';
 import { hrisModule, hrisPages } from '@/features/hris/module';
 import { inventoryModule, inventoryPages, inventoryRoutes } from '@/features/inventory/module';
@@ -36,6 +37,7 @@ export const EXTRA_MODULES: AppModule[] = [
   habitsModule,
   alumniModule,
   pklModule,
+  timetableModule,
 ];
 
 export const EXTRA_PAGES: Record<string, RouteObject['lazy']> = {
@@ -52,6 +54,7 @@ export const EXTRA_PAGES: Record<string, RouteObject['lazy']> = {
   ...habitsPages,
   ...alumniPages,
   ...pklPages,
+  ...timetablePages,
 };
 
 export const EXTRA_MODULE_ROUTES: ExtraRoute[] = [

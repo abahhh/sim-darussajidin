@@ -104,6 +104,12 @@ export const MODULE_INFO: Record<string, ModuleInfo> = {
       'Manajemen mitra industri (DUDI), penempatan siswa PKL, logbook harian portal, dan penilaian.',
     iconClass: 'bg-amber-600 text-white',
   },
+  timetable: {
+    summary: 'Penyusunan jadwal pelajaran, semi-blok & cetak',
+    description:
+      'Susun jadwal pelajaran otomatis, dukung siklus ganjil/genap, ruang khusus, dan tampil di portal.',
+    iconClass: 'bg-teal-600 text-white',
+  },
   portal: {
     summary: 'Tagihan, absensi, ujian & rapor siswa',
     description: 'Halaman siswa untuk tagihan, kehadiran, ujian, rapor, dan layanan lainnya.',

@@ -278,6 +278,11 @@ model School {
   pklPeriods                     PklPeriod[]
   pklPlacements                  PklPlacement[]
   pklJournals                    PklJournal[]
+  timetablePlans                 TimetablePlan[]
+  timetableCampuses              TimetableCampus[]
+  timetableRooms                 TimetableRoom[]
+  timetableLessons               TimetableLesson[]
+  timetableSlots                 TimetableSlot[]
 
   @@map("schools")
 }
@@ -558,6 +563,7 @@ model AcademicYear {
   studentDiscounts StudentDiscount[]
   ppdbPeriods      PpdbPeriod[]
   pklPeriods       PklPeriod[]
+  timetablePlans   TimetablePlan[]
 
   @@unique([schoolId, name])
   @@map("academic_years")
@@ -579,6 +585,7 @@ model Term {
   academicGrades                 AcademicGrade[]
   academicReportCards            AcademicReportCard[]
   academicExtracurricularMembers AcademicExtracurricularMember[]
+  timetablePlans                 TimetablePlan[]
 
   @@unique([academicYearId, name])
   @@index([schoolId])
@@ -678,6 +685,7 @@ model Teacher {
   guestVisits           GuestVisit[]
   academicClassSubjects AcademicClassSubject[]
   pklPlacements         PklPlacement[]
+  timetableLessons      TimetableLesson[]
 
   @@unique([schoolId, nip])
   @@unique([schoolId, userId])
@@ -1776,8 +1784,9 @@ model AcademicSubject {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  school        School                 @relation(fields: [schoolId], references: [id])
-  classSubjects AcademicClassSubject[]
+  school           School                 @relation(fields: [schoolId], references: [id])
+  classSubjects    AcademicClassSubject[]
+  timetableLessons TimetableLesson[]
 
   @@unique([schoolId, code])
   @@map("academic_subjects")
@@ -2521,3 +2530,141 @@ model PlatformSetting {
 
   @@map("platform_settings")
 }
+
+enum TimetableStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model TimetablePlan {
+  id                    String          @id @default(uuid(7)) @db.Uuid
+  schoolId              String          @map("school_id") @db.Uuid
+  academicYearId        String          @map("academic_year_id") @db.Uuid
+  termId                String?         @map("term_id") @db.Uuid
+  name                  String          @default("Jadwal Pelajaran Utama")
+  status                TimetableStatus @default(DRAFT)
+  dayPattern            String          @default("MON_FRI") @map("day_pattern")
+  daysConfigJson        Json            @map("days_config_json")
+  startTime             String          @default("07:00") @map("start_time")
+  periodDuration        Int             @default(45) @map("period_duration")
+  breakDuration         Int             @default(15) @map("break_duration")
+  breakAfterPeriods     Int[]           @default([4, 6]) @map("break_after_periods")
+  rulesJson             Json            @map("rules_json")
+  schoolBlocksJson      Json            @default("[]") @map("school_blocks_json")
+  teacherTimeOffJson    Json            @default("{}") @map("teacher_time_off_json")
+  teacherMaxPeriodsJson Json            @default("{}") @map("teacher_max_periods_json")
+  teacherCodesJson      Json            @default("{}") @map("teacher_codes_json")
+  subjectColorsJson     Json            @default("{}") @map("subject_colors_json")
+  classroomCampusJson   Json            @default("{}") @map("classroom_campus_json")
+  signatureJson         Json            @default("{}") @map("signature_json")
+  publishedAt           DateTime?       @map("published_at") @db.Timestamptz(3)
+  createdAt             DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  school       School            @relation(fields: [schoolId], references: [id])
+  academicYear AcademicYear      @relation(fields: [academicYearId], references: [id])
+  term         Term?             @relation(fields: [termId], references: [id], onDelete: SetNull)
+  campuses     TimetableCampus[]
+  rooms        TimetableRoom[]
+  lessons      TimetableLesson[]
+  slots        TimetableSlot[]
+
+  @@unique([schoolId, academicYearId, termId])
+  @@index([schoolId, status])
+  @@map("timetable_plans")
+}
+
+model TimetableCampus {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  schoolId  String   @map("school_id") @db.Uuid
+  planId    String   @map("plan_id") @db.Uuid
+  code      String
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  school School          @relation(fields: [schoolId], references: [id])
+  plan   TimetablePlan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+  rooms  TimetableRoom[]
+
+  @@unique([planId, code])
+  @@index([schoolId, planId])
+  @@map("timetable_campuses")
+}
+
+model TimetableRoom {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  schoolId  String   @map("school_id") @db.Uuid
+  planId    String   @map("plan_id") @db.Uuid
+  campusId  String?  @map("campus_id") @db.Uuid
+  code      String
+  name      String
+  notes     String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  school  School            @relation(fields: [schoolId], references: [id])
+  plan    TimetablePlan     @relation(fields: [planId], references: [id], onDelete: Cascade)
+  campus  TimetableCampus?  @relation(fields: [campusId], references: [id], onDelete: SetNull)
+  lessons TimetableLesson[]
+  slots   TimetableSlot[]
+
+  @@unique([planId, code])
+  @@index([schoolId, planId])
+  @@map("timetable_rooms")
+}
+
+model TimetableLesson {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  schoolId     String   @map("school_id") @db.Uuid
+  planId       String   @map("plan_id") @db.Uuid
+  teacherId    String   @map("teacher_id") @db.Uuid
+  subjectId    String   @map("subject_id") @db.Uuid
+  classroomIds String[] @map("classroom_ids") @db.Uuid
+  count        Int      @default(1)
+  length       Int      @default(2)
+  roomId       String?  @map("room_id") @db.Uuid
+  movingGroup  String?  @map("moving_group")
+  weekType     String   @default("ALL") @map("week_type")
+  fixedDay     Int?     @map("fixed_day")
+  fixedPeriod  Int?     @map("fixed_period")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  school  School          @relation(fields: [schoolId], references: [id])
+  plan    TimetablePlan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+  teacher Teacher         @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  subject AcademicSubject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  room    TimetableRoom?  @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  slots   TimetableSlot[]
+
+  @@index([schoolId, planId])
+  @@index([planId, teacherId])
+  @@map("timetable_lessons")
+}
+
+model TimetableSlot {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  schoolId    String   @map("school_id") @db.Uuid
+  planId      String   @map("plan_id") @db.Uuid
+  lessonId    String   @map("lesson_id") @db.Uuid
+  cardIndex   Int      @default(0) @map("card_index")
+  day         Int
+  startPeriod Int      @map("start_period")
+  length      Int
+  roomId      String?  @map("room_id") @db.Uuid
+  locked      Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  school School          @relation(fields: [schoolId], references: [id])
+  plan   TimetablePlan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+  lesson TimetableLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  room   TimetableRoom?  @relation(fields: [roomId], references: [id], onDelete: SetNull)
+
+  @@unique([lessonId, cardIndex])
+  @@index([schoolId, planId, day, startPeriod])
+  @@map("timetable_slots")
+}
+

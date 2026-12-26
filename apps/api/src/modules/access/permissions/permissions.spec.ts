@@ -36,6 +36,7 @@ describe('permission registry', () => {
         'habits',
         'alumni',
         'pkl',
+        'timetable',
       ]).toContain(prefix);
       expect(p.moduleKey).toBe(prefix === 'system' ? 'core' : prefix);
     }
