@@ -241,6 +241,17 @@ export const EXTRA_FLOWCHARTS: Record<string, ModuleFlowchartDef> = {
       { kind: 'end', label: 'Input Nilai Sekolah & DUDI → Rekap & Predikat' },
     ],
   },
+  timetable: {
+    title: 'Alur Generator Jadwal Cerdas (Otomatis, Semi-Blok & Portal)',
+    steps: [
+      { kind: 'start', label: 'Atur Jam, Durasi per Hari & Ruang Khusus' },
+      { kind: 'io', label: 'Tarik Alokasi Mapel dari Akademik / Atur Semi-Blok' },
+      { kind: 'process', label: 'Set Batasan, Jam Non-Pelajaran & Ketidaksediaan Guru' },
+      { kind: 'process', label: 'Klik Susun Otomatis → Drag-Drop / Kunci Sesi' },
+      { kind: 'io', label: 'Cetak PDF Berkop Surat (Rombel / Guru) & CSV' },
+      { kind: 'end', label: 'Terbitkan → Tampil di Portal Siswa & Jadwal Guru' },
+    ],
+  },
   auth: {
     title: 'Alur Login & Keamanan Sesi',
     steps: [
