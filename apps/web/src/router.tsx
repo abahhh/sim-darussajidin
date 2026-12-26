@@ -196,6 +196,7 @@ const appRoutes: RouteObject[] = [
           { path: 'safety', lazy: () => import('@/features/portal/pages/safety-page') },
           { path: 'habits', lazy: () => import('@/features/portal/pages/habits-page') },
           { path: 'pkl', lazy: () => import('@/features/portal/pages/pkl-page') },
+          { path: 'timetable', lazy: () => import('@/features/portal/pages/timetable-page') },
           { path: 'alumni', lazy: () => import('@/features/portal/pages/alumni-page') },
           { path: 'library', lazy: () => import('@/features/portal/pages/library-page') },
           { path: 'voting', lazy: () => import('@/features/portal/pages/voting-page') },

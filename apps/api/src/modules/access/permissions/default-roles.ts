@@ -95,6 +95,8 @@ export const DEFAULT_ROLES: readonly DefaultRole[] = [
       'pkl.placement.read',
       'pkl.placement.manage',
       'pkl.journal.read',
+      'timetable.schedule.read',
+      'timetable.schedule.manage',
     ],
   },
   {
@@ -149,6 +151,8 @@ export const DEFAULT_ROLES: readonly DefaultRole[] = [
       'pkl.partner.read',
       'pkl.placement.read',
       'pkl.journal.read',
+      'timetable.schedule.read',
+      'timetable.schedule.publish',
     ],
   },
   {
@@ -178,6 +182,7 @@ export const DEFAULT_ROLES: readonly DefaultRole[] = [
       'pkl.journal.read',
       'pkl.journal.review',
       'pkl.grade.manage',
+      'timetable.schedule.read',
     ],
   },
   {
@@ -189,6 +194,7 @@ export const DEFAULT_ROLES: readonly DefaultRole[] = [
       'discipline.record.create',
       'guestbook.visit.read',
       'guestbook.visit.manage',
+      'timetable.schedule.read',
     ],
   },
   {
@@ -205,6 +211,7 @@ export const DEFAULT_ROLES: readonly DefaultRole[] = [
       'cbt.result.grade',
       'letters.disposition.respond',
       'safety.report.create',
+      'timetable.schedule.read',
     ],
   },
 ];

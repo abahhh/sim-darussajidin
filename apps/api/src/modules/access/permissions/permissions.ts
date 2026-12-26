@@ -18,6 +18,7 @@ export const MODULES = [
   { key: 'habits', name: 'Jurnal 7 KAIH' },
   { key: 'alumni', name: 'Alumni' },
   { key: 'pkl', name: 'PKL / Prakerin' },
+  { key: 'timetable', name: 'Generator Jadwal Cerdas' },
 ] as const;
 
 export type ModuleKey = (typeof MODULES)[number]['key'];
@@ -206,6 +207,21 @@ export const PERMISSIONS = [
   { code: 'pkl.journal.read', moduleKey: 'pkl', label: 'Lihat jurnal harian PKL siswa' },
   { code: 'pkl.journal.review', moduleKey: 'pkl', label: 'Verifikasi & beri catatan jurnal PKL' },
   { code: 'pkl.grade.manage', moduleKey: 'pkl', label: 'Input nilai PKL siswa' },
+  {
+    code: 'timetable.schedule.read',
+    moduleKey: 'timetable',
+    label: 'Lihat jadwal pelajaran & beban mengajar',
+  },
+  {
+    code: 'timetable.schedule.manage',
+    moduleKey: 'timetable',
+    label: 'Kelola pengaturan, ruang, aturan & generate jadwal pelajaran',
+  },
+  {
+    code: 'timetable.schedule.publish',
+    moduleKey: 'timetable',
+    label: 'Terbitkan & arsipkan jadwal pelajaran ke portal',
+  },
   { code: 'system.user.manage', moduleKey: 'core', label: 'Kelola pengguna' },
   { code: 'system.role.manage', moduleKey: 'core', label: 'Kelola role' },
   { code: 'system.module.manage', moduleKey: 'core', label: 'Kelola modul' },

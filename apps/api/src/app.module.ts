@@ -17,6 +17,7 @@ import { SafetyModule } from './modules/safety/safety.module.js';
 import { HabitsModule } from './modules/habits/habits.module.js';
 import { AlumniModule } from './modules/alumni/alumni.module.js';
 import { PklModule } from './modules/pkl/pkl.module.js';
+import { TimetableModule } from './modules/timetable/timetable.module.js';
 import { AcademicRecordsModule } from './modules/academic/academic-records.module.js';
 import { CbtModule } from './modules/cbt/cbt.module.js';
 import { EvotingModule } from './modules/evoting/evoting.module.js';
@@ -57,6 +58,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     HabitsModule,
     AlumniModule,
     PklModule,
+    TimetableModule,
     InventoryModule,
     EvotingModule,
     AcademicRecordsModule,

@@ -1,4 +1,4 @@
-import { FileText, MonitorCheck, ShieldAlert, Vote } from 'lucide-react';
+import { CalendarClock, FileText, MonitorCheck, ShieldAlert, Vote } from 'lucide-react';
 import type { DocArticle } from './guide-types';
 
 export const ACADEMIC_ARTICLES: DocArticle[] = [
@@ -223,6 +223,85 @@ export const ACADEMIC_ARTICLES: DocArticle[] = [
         question: 'Siswa tidak melihat pemilihan?',
         cause: 'Tingkat kelas siswa tidak termasuk pemilih atau pemilihan belum diterbitkan.',
         solution: 'Periksa tingkat pemilih dan status pemilihan di detail pemilihan.',
+      },
+    ],
+  },
+  {
+    key: 'timetable',
+    group: 'academic',
+    title: 'Generator Jadwal Cerdas',
+    summary:
+      'Penyusunan jadwal pelajaran otomatis anti bentrok guru & ruang, dukungan semi-blok Minggu Ganjil/Genap, durasi JP per hari, kelas gabungan, sesi paralel, cetak berkop surat, dan terbit ke Portal Siswa & Guru.',
+    icon: CalendarClock,
+    badgeColor: 'bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-200',
+    openPath: '/timetable',
+    openLabel: 'Buka Generator Jadwal',
+    concepts: [
+      'Mendukung jadwal reguler (Semua Minggu) sekaligus sistem Semi-Blok (Minggu Ganjil & Minggu Genap) dalam satu proses penyusunan otomatis tanpa saling bentrok.',
+      'Pengaturan jam pelajaran mendukung pola Senin–Jumat, Senin–Sabtu, maupun Sabtu–Kamis (libur Jumat untuk Madrasah/Pesantren) serta override jumlah JP, jam mulai, dan durasi per hari (misal Jumat 35 menit/JP).',
+      'Mesin solver berjalan langsung di browser dengan 3 tingkat pencarian (Ringkas, Standar, Mendalam) sehingga hemat CPU server VPS, serta mendukung kunci sesi, drag-and-drop manual, dan cetak A4 berkop surat resmi dari Pengaturan Umum.',
+    ],
+    steps: [
+      {
+        title: '1. Atur Jam & Ruang Sekolah',
+        detail:
+          'Buka Generator Jadwal Cerdas → Jam & Ruang. Pilih pola hari sekolah, jam mulai JP 1, durasi JP, posisi istirahat, serta override JP/durasi khusus hari tertentu (misal Jumat). Tambahkan Gedung dan Ruang Khusus (Lab/Praktik) bila ada.',
+        path: '/timetable/settings',
+        pathLabel: 'Buka Jam & Ruang',
+      },
+      {
+        title: '2. Isi atau Tarik Alokasi Mapel',
+        detail:
+          'Di menu Alokasi Mapel, klik Tarik dari Akademik untuk mengambil pembagian mengajar secara otomatis, atau klik Tambah Alokasi untuk mengatur beban pertemuan × JP, Siklus Minggu (Semua/Ganjil/Genap), Kelas Gabungan (>1 rombel), Sesi Paralel (Moving), dan Slot Tetap.',
+        path: '/timetable/lessons',
+        pathLabel: 'Buka Alokasi Mapel',
+      },
+      {
+        title: '3. Atur Batasan & Ketidaksediaan',
+        detail:
+          'Di menu Batasan, pilih aturan penyusunan (cegah bentrok guru/ruang, jam ganda tidak melewati istirahat, batas maksimal JP/hari) lalu klik matriks Jam Non-Pelajaran (misal Upacara Senin JP 1 / Keagamaan Jumat JP 1) serta Ketidaksediaan Guru.',
+        path: '/timetable/rules',
+        pathLabel: 'Buka Batasan',
+      },
+      {
+        title: '4. Susun Otomatis, Sesuaikan & Terbitkan',
+        detail:
+          'Buka Susun Jadwal, klik Susun Otomatis untuk menempatkan seluruh sesi bebas bentrok. Anda dapat menggeser kartu dengan drag-and-drop, mengunci sesi penting (🔒), lalu klik Simpan dan Terbitkan agar tampil di Portal Siswa dan Jadwal Saya guru.',
+        path: '/timetable',
+        pathLabel: 'Buka Susun Jadwal',
+      },
+      {
+        title: '5. Cetak PDF Berkop Surat & Unduh CSV',
+        detail:
+          'Di menu Cetak & Unduh, cetak jadwal per rombel, per guru, atau semua rombel sekaligus (1 rombel per halaman A4) lengkap dengan Kop Surat & tanda tangan Kepala Sekolah dari Pengaturan Umum serta opsi nama Waka Kurikulum.',
+        path: '/timetable/export',
+        pathLabel: 'Buka Cetak & Unduh',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Apakah mendukung sistem semi-blok Minggu Ganjil dan Minggu Genap sekaligus?',
+        cause: 'Sebagian sekolah/SMK menerapkan jadwal berbeda pada minggu ganjil dan genap untuk kelas tertentu, sementara kelas lain tetap.',
+        solution:
+          'Ya. Pada form Alokasi Mapel, pilih Siklus Minggu = Minggu Ganjil atau Minggu Genap untuk kelas semi-blok, dan Semua Minggu untuk kelas reguler. Solver otomatis menyusun keduanya dalam sekali klik tanpa konflik.',
+      },
+      {
+        question: 'Bagaimana jika hari Jumat durasi per JP lebih pendek karena kegiatan keagamaan?',
+        cause: 'Jam efektif hari Jumat umumnya lebih singkat daripada Senin–Kamis.',
+        solution:
+          'Di menu Jam & Ruang, isi kolom Durasi/JP khusus pada baris Jumat (misalnya 35 menit) dan tandai JP 1 Jumat sebagai Jam Non-Pelajaran di menu Batasan.',
+      },
+      {
+        question: 'Mengapa tombol Terbitkan menolak menyimpan status Terbit?',
+        cause: 'Belum ada sesi jadwal yang tersimpan di database.',
+        solution:
+          'Jalankan Susun Otomatis atau tempatkan minimal satu sesi, lalu klik Simpan sebelum menekan Terbitkan.',
+      },
+      {
+        question: 'Dari mana Kop Surat dan nama Kepala Sekolah saat mencetak jadwal?',
+        cause: 'SIMSchool memakai pengaturan kop surat terpusat agar seragam di semua modul.',
+        solution:
+          'Atur Kop Surat, logo, kota, serta nama dan NIP Kepala Sekolah di Pengaturan Umum (/settings). Di menu Cetak & Unduh cukup tambahkan nama Waka Kurikulum bila diperlukan.',
       },
     ],
   },
