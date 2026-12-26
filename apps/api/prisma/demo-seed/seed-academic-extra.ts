@@ -1,6 +1,7 @@
 import { hashPassword } from '../../src/modules/auth/session/password.js';
 import { daysAgoDate, daysFromNow, type DemoSeedContext } from './context.js';
 import { seedCbtDemo } from './seed-cbt-demo.js';
+import { seedTimetableDemo } from './seed-timetable-demo.js';
 
 const DEMO_PORTAL_PASSWORD = process.env.DEMO_STUDENT_PASSWORD || 'Demo12345!';
 
@@ -167,6 +168,9 @@ export async function seedAcademicExtra(ctx: DemoSeedContext): Promise<void> {
 
   // 4. Ujian Online (CBT — Bahasa Inggris lengkap 6 tipe + gambar + audio + proktoring)
   await seedCbtDemo(ctx);
+
+  // 4b. Generator Jadwal Cerdas (jadwal PUBLISHED, ruang khusus, JP Jumat, & semi blok)
+  await seedTimetableDemo(ctx);
 
   // 5. SPMB / PPDB
   if ((await prisma.ppdbPeriod.count({ where: { schoolId } })) === 0) {

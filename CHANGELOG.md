@@ -19,6 +19,7 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
   - Halaman **Jadwal Mengajar Saya (`/timetable/my`)** untuk guru dan menu **Jadwal Pelajaran (`/portal/timetable`)** di Portal Siswa yang langsung menampilkan jadwal berstatus *Dipublikasikan*.
   - Cetak jadwal per kelas, per guru, dan cetak massal semua kelas (A4 siap PDF) serta ekspor CSV dengan **Kop Surat & Penandatangan** otomatis dari **Pengaturan Umum**.
   - Isolasi data penuh per sekolah (`schoolId`) dan panduan pengguna + alur kerja langsung di menu **Panduan** dashboard.
+  - **Seed Data Demo Jadwal Siap Pakai (`seed-timetable-demo.ts`):** menyediakan jadwal berstatus *Dipublikasikan* bebas bentrok, pengaturan hari Jumat lebih singkat, ruang khusus (Lab Komputer & Ruang Praktik), serta contoh kelas **semi blok Minggu Ganjil/Genap** yang otomatis terisi pada server demo.
 
 ## [0.1.0-beta.16] - 2026-12-26
 
