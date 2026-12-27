@@ -64,10 +64,12 @@ async function main(): Promise<void> {
     console.log(`Seed ke database "${dbName}".`);
     console.log(formatCatalogSummary(await syncCatalog(prisma)));
 
+    let firstSchoolId: string;
     const existing = await prisma.school.findFirst({
       where: { OR: [{ slug: SCHOOL.slug }, { name: SCHOOL.name }] },
     });
     if (existing) {
+      firstSchoolId = existing.id;
       console.log(`  Sekolah     : ${SCHOOL.name} (${existing.id}) sudah ada`);
       if (process.env.DEMO_MODE === 'true') {
         const passwordHash = await hashPassword(seedEnv.SEED_ADMIN_PASSWORD);
@@ -93,6 +95,7 @@ async function main(): Promise<void> {
         adminName: 'Admin Sekolah',
         adminPassword: seedEnv.SEED_ADMIN_PASSWORD,
       });
+      firstSchoolId = result.schoolId;
       await prisma.school.update({
         where: { id: result.schoolId },
         data: { primaryColor: SCHOOL.primaryColor, accentColor: SCHOOL.accentColor },
@@ -199,6 +202,34 @@ async function main(): Promise<void> {
               schoolUserId: member.id,
               roleId: adminRole.id,
               scopeType: 'SCHOOL',
+            },
+          });
+        }
+      }
+    }
+    // Pastikan seluruh modul katalog (termasuk modul baru seperti Generator Jadwal Cerdas)
+    // selalu aktif & berlangganan pada ketiga sekolah demo meski sekolah sudah dibuat sebelumnya.
+    const now = new Date();
+    const oneYearLater = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
+    for (const demoSchoolId of [firstSchoolId, secondSchoolId, thirdSchoolId]) {
+      for (const mod of MODULES) {
+        await prisma.schoolModule.upsert({
+          where: { schoolId_moduleKey: { schoolId: demoSchoolId, moduleKey: mod.key } },
+          update: { enabled: true },
+          create: { schoolId: demoSchoolId, moduleKey: mod.key, enabled: true, config: {} },
+        });
+        const activeSub = await prisma.schoolSubscription.findFirst({
+          where: { schoolId: demoSchoolId, moduleKey: mod.key, status: 'ACTIVE' },
+          select: { id: true },
+        });
+        if (!activeSub) {
+          await prisma.schoolSubscription.create({
+            data: {
+              schoolId: demoSchoolId,
+              moduleKey: mod.key,
+              status: 'ACTIVE',
+              startsAt: now,
+              endsAt: oneYearLater,
             },
           });
         }
