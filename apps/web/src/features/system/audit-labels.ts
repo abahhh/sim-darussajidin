@@ -79,6 +79,8 @@ export const ACTION_LABELS: Record<string, string> = {
   'tahfizh.recap.target': 'Mengatur target Tahfizh',
   'tahfizh.recap.create': 'Mencatat rekap tahfizh',
   'tahfizh.grade.save': 'Menyimpan rekap nilai semester Tahfizh',
+  'tahfizh.grade.publish': 'Menerbitkan rapor Tahfizh',
+  'tahfizh.grade.withdraw': 'Menarik rapor Tahfizh',
   'tahfizh.exam.save': 'Menyimpan nilai ujian Tahfizh',
   'tahfizh.recap.update': 'Mengubah rekap tahfizh',
   'tahfizh.record.create': 'Mencatat setoran Tahfizh',

@@ -38,9 +38,23 @@ describe('Tahfizh weekly recaps', () => {
     await put({ ...week, present: -1 }).expect(400);
     await put({ ...week, week: 6 }).expect(400);
     await put({ ...week, achievedBlocks: 2400 }).expect(400);
+    const dashboard = () => api().get(path+'/dashboard').query({ month }).set('Cookie', admin.cookie).expect(200);
+    const blank = await createStudent(school);
+    await prisma.tahfizhMembership.create({ data: { schoolId: school.id, studentId: blank.id, halaqahId: group.id } });
+    const summary = (await dashboard()).body;
+    expect(summary.students).toEqual(expect.arrayContaining([
+      expect.objectContaining({ student: expect.objectContaining({ id: student.id }), achieved: 40, target: 80, attendance: 96, achievement: 50, present: 24, absent: 1, weeks: 2, baid: 10, qarib: 10, ziyadah: 10, totalBlocks: 1880 }),
+      expect.objectContaining({ student: expect.objectContaining({ id: blank.id }), achieved: null, target: null, attendance: null, achievement: null, weeks: 0, latestRecorded: false }),
+    ]));
+    await put({ ...week, achievedBlocks: 100 }).expect(200);
+    expect((await dashboard()).body.students).toEqual(expect.arrayContaining([
+      expect.objectContaining({ student: expect.objectContaining({ id: student.id }), achievement: 162.5 }),
+    ]));
+    await put({ ...week, achievedBlocks: 10 }).expect(200);
     const other = await createSchool({ modules: ['core','tahfizh'] });
     const outsider = await signedIn(['tahfizh.recap.read','tahfizh.recap.manage'], other);
     await api().get(path).query({ month, halaqahId: group.id, week: 1 }).set('Cookie', outsider.cookie).expect(404);
+    expect((await api().get(path+'/dashboard').query({ month }).set('Cookie', outsider.cookie).expect(200)).body.students).toEqual([]);
     await api().put(path+'/'+student.id+'/target').set('Cookie', outsider.cookie).send(settings).expect(404);
     const reader = await signedIn(['tahfizh.recap.read'], school);
     await api().put(path+'/'+student.id).set('Cookie', reader.cookie).send(week).expect(403);

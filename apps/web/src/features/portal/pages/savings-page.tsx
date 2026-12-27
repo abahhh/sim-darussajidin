@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { AlertCircle, ArrowDownLeft, ArrowUpRight, PiggyBank, Printer } from 'lucide-react';
+import { AlertCircle, ArrowDownLeft, ArrowUpRight, Wallet, Printer } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -63,13 +63,13 @@ export function Component() {
       <PortalPageHeader title="Tabungan" description="Saldo dan riwayat transaksi tabunganmu." />
 
       <section className="relative overflow-hidden rounded-2xl border border-primary/40 bg-linear-to-br from-primary via-primary to-primary/85 p-5 text-primary-foreground shadow-sm">
-        <PiggyBank
+        <Wallet
           className="pointer-events-none absolute -top-2 -right-3 size-24 text-white/10"
           aria-hidden="true"
         />
         <div className="relative flex items-center gap-2 text-xs font-medium text-white/85">
           <span className="flex size-7 items-center justify-center rounded-xl bg-white/20 ring-1 ring-white/25">
-            <PiggyBank className="size-3.5" aria-hidden="true" />
+            <Wallet className="size-3.5" aria-hidden="true" />
           </span>
           Saldo tabungan aktif
         </div>
@@ -105,7 +105,7 @@ export function Component() {
         </h2>
         {transactions.data.length === 0 ? (
           <PortalEmpty
-            icon={PiggyBank}
+            icon={Wallet}
             title="Belum ada transaksi"
             description="Setoran dan penarikan akan tercatat di sini."
             compact

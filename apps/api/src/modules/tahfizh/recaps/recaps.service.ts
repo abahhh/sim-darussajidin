@@ -32,6 +32,59 @@ export class TahfizhRecapsService {
     });
     return { today, month, periods, groups };
   }
+  // Dashboard uses the current active roster. All monthly recaps follow the student even after a transfer.
+  async dashboard(access: Access, monthChoice?: string) {
+    this.check(access);
+    const schoolId = access.schoolId;
+    const today = await this.today(schoolId);
+    const month = monthChoice ?? today.slice(0, 7);
+    const periods = monthPeriods(month).filter((p) => p.start <= today);
+    if (periods.length === 0) throw new BadRequestException('Bulan belum dimulai');
+    const latest = periods[periods.length - 1]!;
+    const start = parseYmd(month + '-01');
+    const until = parseYmd(latest.start);
+    const [groups, members] = await Promise.all([
+      this.prisma.tahfizhHalaqah.findMany({
+        where: { schoolId, isActive: true },
+        select: { id: true, name: true, musyrif: { select: { name: true } } },
+        orderBy: { name: 'asc' },
+      }),
+      this.prisma.tahfizhMembership.findMany({
+        where: { schoolId, halaqah: { schoolId, isActive: true }, student: { schoolId, status: 'ACTIVE' } },
+        select: { halaqahId: true, student: { select: studentSelect } },
+      }),
+    ]);
+    const studentIds = members.map((m) => m.student.id);
+    const [baselines, targets, monthly, lifetime, latestRecaps] = await Promise.all([
+      this.prisma.tahfizhBaseline.findMany({ where: { schoolId, studentId: { in: studentIds } } }),
+      this.prisma.tahfizhMonthlyTarget.findMany({ where: { schoolId, studentId: { in: studentIds }, month: start } }),
+      this.prisma.tahfizhWeeklyRecap.groupBy({ by: ['studentId'], where: { schoolId, studentId: { in: studentIds }, periodStart: { gte: start, lte: until } }, _sum: { present: true, absent: true, baid: true, qarib: true, ziyadah: true, achievedBlocks: true }, _count: { _all: true } }),
+      this.prisma.tahfizhWeeklyRecap.groupBy({ by: ['studentId'], where: { schoolId, studentId: { in: studentIds }, periodStart: { lte: until } }, _sum: { achievedBlocks: true } }),
+      this.prisma.tahfizhWeeklyRecap.findMany({ where: { schoolId, studentId: { in: studentIds }, periodStart: until }, select: { studentId: true } }),
+    ]);
+    const baselineById = new Map(baselines.map((r) => [r.studentId, r]));
+    const targetById = new Map(targets.map((r) => [r.studentId, r.targetBlocks]));
+    const monthById = new Map(monthly.map((r) => [r.studentId, r]));
+    const totalById = new Map(lifetime.map((r) => [r.studentId, r._sum.achievedBlocks ?? 0]));
+    const latestIds = new Set(latestRecaps.map((r) => r.studentId));
+    return { today, month, latest, weekCount: periods.length, groups, students: members.map(({ student, halaqahId }) => {
+      const baseline = baselineById.get(student.id);
+      const applicable = !!baseline && baseline.startMonth <= start;
+      const target = targetById.get(student.id) ?? null;
+      const recap = monthById.get(student.id);
+      const achieved = recap ? recap._sum.achievedBlocks ?? 0 : null;
+      const present = recap?._sum.present ?? 0;
+      const absent = recap?._sum.absent ?? 0;
+      return {
+        student, halaqahId, target, achieved, present, absent,
+        baid: recap?._sum.baid ?? 0, qarib: recap?._sum.qarib ?? 0, ziyadah: recap?._sum.ziyadah ?? 0,
+        weeks: recap?._count._all ?? 0, latestRecorded: latestIds.has(student.id),
+        totalBlocks: baseline && applicable ? baseline.initialBlocks + (totalById.get(student.id) ?? 0) : null,
+        attendance: attendancePercent(present, absent),
+        achievement: applicable && target !== null && achieved !== null ? percent(achieved, target) : null,
+      };
+    }).sort((a, b) => a.student.name.localeCompare(b.student.name, 'id')) };
+  }
   private period(month: string, week: number) {
     const period = monthPeriods(month)[week - 1];
     if (!period) throw new BadRequestException('Pekan tidak valid untuk bulan ini');

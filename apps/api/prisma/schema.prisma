@@ -2842,6 +2842,8 @@ model TahfizhSemesterGrade {
   studentId String   @map("student_id") @db.Uuid
   termId    String   @map("term_id") @db.Uuid
   snapshot  Json
+  publishedAt DateTime? @map("published_at") @db.Timestamptz(3)
+  publicationSettings Json? @map("publication_settings")
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   school    School   @relation(fields: [schoolId], references: [id])
   student   Student  @relation(fields: [studentId], references: [id])

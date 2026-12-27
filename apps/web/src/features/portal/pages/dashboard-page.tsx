@@ -5,7 +5,7 @@ import {
   ChevronRight,
   GraduationCap,
   Megaphone,
-  PiggyBank,
+  Wallet,
   Pin,
   Receipt,
 } from 'lucide-react';
@@ -96,7 +96,7 @@ export function Component() {
           label: 'Tabungan',
           value: formatRupiah(savingsSummary.balance),
           sub: savingsSummary.status === 'ACTIVE' ? 'Aktif' : 'Ditutup',
-          icon: PiggyBank,
+          icon: Wallet,
           alert: false,
         }
       : null,
