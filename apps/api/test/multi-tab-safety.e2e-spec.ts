@@ -11,7 +11,7 @@ const ADMIN_PERMS: PermissionCode[] = [
   'blog.post.write',
   'blog.category.manage',
   'core.student.read',
-  'core.student.manage',
+  'core.student.create',
   'attendance.settings.manage',
 ];
 
