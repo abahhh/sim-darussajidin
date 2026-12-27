@@ -2,6 +2,7 @@ import {
   ArrowDown,
   ArrowUp,
   ExternalLink,
+  FolderOpen,
   Handshake,
   ImagePlus,
   Loader2,
@@ -27,6 +28,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import { uploadInstitutionWebp, type InstitutionPartnerItem } from '../institution-api';
+import { InstitutionMediaLibraryDialog } from './institution-media-library-dialog';
 
 const MAX_PARTNERS = 24;
 
@@ -67,6 +69,7 @@ export function InstitutionPartnersCard({
   onChangePartners: (next: InstitutionPartnerItem[]) => void;
 }) {
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const [draft, setDraft] = useState<PartnerDraft>(EMPTY_DRAFT);
   const [converting, setConverting] = useState(false);
 
@@ -359,6 +362,16 @@ export function InstitutionPartnersCard({
                       }}
                     />
                   </label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-8 gap-1.5 px-2.5 text-xs"
+                    onClick={() => setLibraryOpen(true)}
+                  >
+                    <FolderOpen className="size-3.5" aria-hidden="true" />
+                    Pilih dari Pustaka
+                  </Button>
                   {draft.logoUrl && (
                     <Button
                       type="button"
@@ -393,6 +406,13 @@ export function InstitutionPartnersCard({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <InstitutionMediaLibraryDialog
+        open={libraryOpen}
+        onOpenChange={setLibraryOpen}
+        onSelect={(url) => setDraft((prev) => ({ ...prev, logoUrl: url }))}
+        title="Pilih Logo Mitra dari Pustaka Lembaga"
+      />
     </Card>
   );
 }

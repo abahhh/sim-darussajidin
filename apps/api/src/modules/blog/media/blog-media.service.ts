@@ -13,6 +13,7 @@ import type { Access } from '../../access/permissions/access.js';
 export const MAX_BLOG_IMAGE_BYTES = 2 * 1024 * 1024;
 
 const STORAGE_ROOT = path.resolve(process.cwd(), 'storage', 'blog');
+const INSTITUTION_STORAGE_ROOT = path.resolve(process.cwd(), 'storage', 'institution');
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SAFE_FILENAME_RE = /^[0-9a-f-]{36}\.(webp|png|jpg)$/i;
 
@@ -210,5 +211,35 @@ export class BlogMediaService {
     }
 
     return { deletedCount, freedBytes };
+  }
+
+  async listSharedInstitutionMedia(): Promise<{ items: BlogMediaItem[]; totalBytes: number }> {
+    let entries: string[];
+    try {
+      entries = await readdir(INSTITUTION_STORAGE_ROOT);
+    } catch {
+      return { items: [], totalBytes: 0 };
+    }
+    const items: BlogMediaItem[] = [];
+    let totalBytes = 0;
+    for (const filename of entries) {
+      if (!SAFE_FILENAME_RE.test(filename)) continue;
+      try {
+        const info = await stat(path.join(INSTITUTION_STORAGE_ROOT, filename));
+        if (!info.isFile()) continue;
+        totalBytes += info.size;
+        items.push({
+          filename,
+          url: `/api/public/institution/media/${filename}`,
+          size: info.size,
+          createdAt: info.mtime.toISOString(),
+          inUse: true,
+        });
+      } catch {
+        // skip unreadable entry
+      }
+    }
+    items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return { items, totalBytes };
   }
 }

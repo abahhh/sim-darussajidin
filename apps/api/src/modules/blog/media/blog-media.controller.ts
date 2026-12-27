@@ -34,6 +34,12 @@ export class BlogMediaController {
   }
 
   @RequirePermission('blog.post.write')
+  @Get('institution')
+  listInstitutionMedia() {
+    return this.media.listSharedInstitutionMedia();
+  }
+
+  @RequirePermission('blog.post.write')
   @RateLimit({ limit: 60, ttlSeconds: 5 * 60, keyBy: 'user' })
   @Post()
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_BLOG_IMAGE_BYTES } }))

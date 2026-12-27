@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, stat, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { env } from '../../../config/env.js';
@@ -21,6 +21,19 @@ const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 const INSTITUTION_MEDIA_DIR = path.resolve(process.cwd(), 'storage', 'institution');
 const SAFE_MEDIA_FILENAME = /^[0-9a-f-]{36}\.(webp|png|jpg)$/i;
 export const MAX_INSTITUTION_MEDIA_BYTES = 2 * 1024 * 1024;
+
+export interface InstitutionMediaItem {
+  filename: string;
+  url: string;
+  size: number;
+  createdAt: string;
+  inUse: boolean;
+}
+
+export interface InstitutionMediaListResponse {
+  items: InstitutionMediaItem[];
+  totalBytes: number;
+}
 const MEDIA_EXT: Record<string, string> = {
   'image/webp': 'webp',
   'image/png': 'png',
@@ -201,6 +214,78 @@ export class InstitutionPortalService {
     await mkdir(INSTITUTION_MEDIA_DIR, { recursive: true });
     await writeFile(path.join(INSTITUTION_MEDIA_DIR, filename), file.buffer);
     return { url: `/api/public/institution/media/${filename}` };
+  }
+
+  private async buildMediaUsageCorpus(): Promise<string> {
+    const [instRow, blogModules, posts] = await Promise.all([
+      this.prisma.platformSetting.findUnique({ where: { key: SETTING_KEY } }),
+      this.prisma.schoolModule.findMany({
+        where: { moduleKey: 'blog' },
+        select: { config: true },
+      }),
+      this.prisma.blogPost.findMany({
+        select: { coverImageUrl: true, content: true },
+      }),
+    ]);
+    const parts: string[] = [];
+    if (instRow?.value) parts.push(JSON.stringify(instRow.value));
+    for (const mod of blogModules) {
+      if (mod.config) parts.push(JSON.stringify(mod.config));
+    }
+    for (const post of posts) {
+      if (post.coverImageUrl) parts.push(post.coverImageUrl);
+      if (post.content) parts.push(post.content);
+    }
+    return parts.join('\n');
+  }
+
+  async listMedia(): Promise<InstitutionMediaListResponse> {
+    let entries: string[];
+    try {
+      entries = await readdir(INSTITUTION_MEDIA_DIR);
+    } catch {
+      return { items: [], totalBytes: 0 };
+    }
+    const corpus = await this.buildMediaUsageCorpus();
+    const items: InstitutionMediaItem[] = [];
+    let totalBytes = 0;
+    for (const filename of entries) {
+      if (!SAFE_MEDIA_FILENAME.test(filename)) continue;
+      try {
+        const info = await stat(path.join(INSTITUTION_MEDIA_DIR, filename));
+        if (!info.isFile()) continue;
+        totalBytes += info.size;
+        items.push({
+          filename,
+          url: `/api/public/institution/media/${filename}`,
+          size: info.size,
+          createdAt: info.mtime.toISOString(),
+          inUse: corpus.includes(filename),
+        });
+      } catch {
+        // skip unreadable entry
+      }
+    }
+    items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return { items, totalBytes };
+  }
+
+  async deleteMedia(filename: string): Promise<{ ok: true }> {
+    if (!SAFE_MEDIA_FILENAME.test(filename)) {
+      throw new BadRequestException('Nama file tidak valid');
+    }
+    const corpus = await this.buildMediaUsageCorpus();
+    if (corpus.includes(filename)) {
+      throw new BadRequestException(
+        'Gambar sedang digunakan di halaman lembaga atau website sekolah',
+      );
+    }
+    try {
+      await unlink(path.join(INSTITUTION_MEDIA_DIR, filename));
+      return { ok: true };
+    } catch {
+      throw new NotFoundException('Media tidak ditemukan');
+    }
   }
 
   async getMediaFile(

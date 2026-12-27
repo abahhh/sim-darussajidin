@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Image as ImageIcon, Loader2, RefreshCw, Trash2 } from 'lucide-react';
+import { Building2, Check, Image as ImageIcon, Loader2, RefreshCw, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +14,12 @@ import {
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { deleteBlogMedia, listBlogMedia, type BlogMediaItem } from '../blog-media';
+import {
+  deleteBlogMedia,
+  listBlogMedia,
+  listSharedInstitutionMedia,
+  type BlogMediaItem,
+} from '../blog-media';
 
 function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 KB';
@@ -46,12 +52,21 @@ export function BlogMediaLibraryDialog({
   onSelect: (url: string) => void;
   title?: string;
 }) {
+  const [source, setSource] = useState<'school' | 'institution'>('school');
   const queryClient = useQueryClient();
-  const { data, isLoading, isFetching, error, refetch } = useQuery({
+  const schoolQ = useQuery({
     queryKey: ['blog-media-library'],
     queryFn: listBlogMedia,
-    enabled: open,
+    enabled: open && source === 'school',
   });
+  const institutionQ = useQuery({
+    queryKey: ['blog-media-library-institution'],
+    queryFn: listSharedInstitutionMedia,
+    enabled: open && source === 'institution',
+  });
+
+  const activeQ = source === 'school' ? schoolQ : institutionQ;
+  const { data, isLoading, isFetching, error, refetch } = activeQ;
 
   const deleteMut = useMutation({
     mutationFn: (filename: string) => deleteBlogMedia(filename),
@@ -90,19 +105,42 @@ export function BlogMediaLibraryDialog({
                   : `${items.length} file · ${formatBytes(totalBytes)} total`}
               </DialogDescription>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={isFetching}
-              onClick={() => void refetch()}
-            >
-              <RefreshCw
-                className={`size-3.5 ${isFetching ? 'animate-spin' : ''}`}
-                aria-hidden="true"
-              />
-              Muat Ulang
-            </Button>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <div className="inline-flex rounded-lg border bg-muted/40 p-0.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={source === 'school' ? 'default' : 'ghost'}
+                  className="h-7 px-2.5 text-xs"
+                  onClick={() => setSource('school')}
+                >
+                  Media Sekolah
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={source === 'institution' ? 'default' : 'ghost'}
+                  className="h-7 px-2.5 text-xs"
+                  onClick={() => setSource('institution')}
+                >
+                  <Building2 className="size-3.5" aria-hidden="true" />
+                  Media Lembaga
+                </Button>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isFetching}
+                onClick={() => void refetch()}
+              >
+                <RefreshCw
+                  className={`size-3.5 ${isFetching ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+                Muat Ulang
+              </Button>
+            </div>
           </div>
         </DialogHeader>
 
@@ -145,12 +183,20 @@ export function BlogMediaLibraryDialog({
                         loading="lazy"
                         className="size-full object-cover"
                       />
-                      {item.inUse && (
+                      {source === 'school' && item.inUse && (
                         <Badge
                           variant="secondary"
                           className="absolute top-1.5 left-1.5 bg-background/90 text-[10px] font-medium shadow-sm backdrop-blur"
                         >
                           Digunakan
+                        </Badge>
+                      )}
+                      {source === 'institution' && (
+                        <Badge
+                          variant="secondary"
+                          className="absolute top-1.5 left-1.5 bg-background/90 text-[10px] font-medium shadow-sm backdrop-blur"
+                        >
+                          Berbagi Lembaga
                         </Badge>
                       )}
                     </div>
@@ -177,26 +223,28 @@ export function BlogMediaLibraryDialog({
                           <Check className="size-3" aria-hidden="true" />
                           Pilih
                         </Button>
-                        <Button
-                          type="button"
-                          size="icon"
-                          variant="ghost"
-                          className="size-7 shrink-0 text-muted-foreground hover:text-destructive disabled:opacity-40"
-                          disabled={item.inUse || deleteMut.isPending}
-                          title={
-                            item.inUse
-                              ? 'Tidak dapat dihapus karena sedang digunakan'
-                              : 'Hapus gambar'
-                          }
-                          aria-label={`Hapus ${item.filename}`}
-                          onClick={() => handleDelete(item)}
-                        >
-                          {deletingThis ? (
-                            <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                          ) : (
-                            <Trash2 className="size-3.5" aria-hidden="true" />
-                          )}
-                        </Button>
+                        {source === 'school' && (
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="size-7 shrink-0 text-muted-foreground hover:text-destructive disabled:opacity-40"
+                            disabled={item.inUse || deleteMut.isPending}
+                            title={
+                              item.inUse
+                                ? 'Tidak dapat dihapus karena sedang digunakan'
+                                : 'Hapus gambar'
+                            }
+                            aria-label={`Hapus ${item.filename}`}
+                            onClick={() => handleDelete(item)}
+                          >
+                            {deletingThis ? (
+                              <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                            ) : (
+                              <Trash2 className="size-3.5" aria-hidden="true" />
+                            )}
+                          </Button>
+                        )}
                       </div>
                     </div>
                   </div>

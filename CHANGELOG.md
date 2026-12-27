@@ -7,6 +7,14 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
+## [0.1.0-beta.21] - 2026-12-27
+
+### Halaman Lembaga & Berbagi Media Institusi
+
+- **Perbaikan Logo Mitra & Kerja Sama di Halaman Lembaga:** `normalizeImageUrl` kini menerima path `/api/public/institution/media/...` dan `/api/public/schools/logo/...` sehingga foto/logo mitra yang diunggah langsung tampil pada marquee Halaman Lembaga.
+- **Berbagi Pustaka Media Lembaga ↔ Unit Sekolah:** menambahkan endpoint `GET/DELETE /api/platform/institution/media` serta `GET /api/blog/media/institution`, dialog **Pustaka Media Lembaga** di pengaturan mitra yayasan, dan tab **Media Lembaga** pada **Pustaka Media** website sekolah sehingga logo/foto yang diunggah di lembaga dapat langsung dipakai ulang oleh seluruh unit sekolah tanpa perlu upload ulang.
+- **Tampilan Logo Hero & Favicon Halaman Lembaga:** memperbesar logo institusi di hero Halaman Lembaga (`96px` mobile / `128px` desktop) serta menerapkan logo lembaga sebagai favicon halaman secara otomatis.
+
 ## [0.1.0-beta.20] - 2026-12-27
 
 ### Perbaikan Domain Lembaga, Open Graph (OG), & Auto-Update Website

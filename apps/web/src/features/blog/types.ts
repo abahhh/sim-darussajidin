@@ -50,6 +50,12 @@ export function normalizeImageUrl(raw: string | null | undefined): string {
   if (/^\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)$/i.test(url)) {
     return url;
   }
+  if (/^\/api\/public\/institution\/media\/[0-9a-f-]{36}\.(webp|png|jpg)$/i.test(url)) {
+    return url;
+  }
+  if (/^\/api\/public\/schools\/logo\/[0-9a-f-]{36}\.(webp|png|jpg)$/i.test(url)) {
+    return url;
+  }
   if (/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/i.test(url)) return url;
   if (!/^https?:\/\/\S+$/i.test(url)) return '';
 

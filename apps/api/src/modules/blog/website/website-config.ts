@@ -8,12 +8,16 @@ import {
 
 const BLOG_MEDIA_PATH_RE =
   /^\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)$/i;
+const INSTITUTION_MEDIA_PATH_RE =
+  /^\/api\/public\/institution\/media\/[0-9a-f-]{36}\.(webp|png|jpg)$/i;
+const isUploadedMediaPath = (v: string) =>
+  BLOG_MEDIA_PATH_RE.test(v) || INSTITUTION_MEDIA_PATH_RE.test(v);
 
 const httpUrlOrNull = z
   .string()
   .trim()
   .refine(
-    (v) => v === '' || /^https?:\/\//i.test(v) || BLOG_MEDIA_PATH_RE.test(v),
+    (v) => v === '' || /^https?:\/\//i.test(v) || isUploadedMediaPath(v),
     'URL harus diawali http://, https://, atau hasil unggahan',
   )
   .transform((v) => (v === '' ? null : v))
@@ -33,7 +37,7 @@ const imageUrlOrWebp = (maxLen: number) =>
     .refine(
       (v) =>
         v === '' ||
-        BLOG_MEDIA_PATH_RE.test(v) ||
+        isUploadedMediaPath(v) ||
         (/^https?:\/\//i.test(v) && v.length <= 500) ||
         (v.startsWith('data:image/webp;base64,') && v.length <= maxLen),
       'Harus berupa URL http(s):// atau gambar hasil unggahan yang valid',
@@ -47,7 +51,7 @@ const heroSlideUrlSchema = z
   .min(1)
   .refine(
     (v) =>
-      BLOG_MEDIA_PATH_RE.test(v) ||
+      isUploadedMediaPath(v) ||
       (/^https?:\/\//i.test(v) && v.length <= 500) ||
       (v.startsWith('data:image/webp;base64,') && v.length <= 700_000),
     'Harus berupa URL http(s):// atau gambar hasil unggahan yang valid',

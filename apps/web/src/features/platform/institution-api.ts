@@ -97,6 +97,27 @@ export function getPublicInstitutionSummary(): Promise<PublicInstitutionSummary>
   return api.get<PublicInstitutionSummary>('/public/institution/summary');
 }
 
+export interface InstitutionMediaItem {
+  filename: string;
+  url: string;
+  size: number;
+  createdAt: string;
+  inUse: boolean;
+}
+
+export interface InstitutionMediaListResponse {
+  items: InstitutionMediaItem[];
+  totalBytes: number;
+}
+
+export function listInstitutionMedia(): Promise<InstitutionMediaListResponse> {
+  return api.get<InstitutionMediaListResponse>('/platform/institution/media');
+}
+
+export function deleteInstitutionMedia(filename: string): Promise<{ ok: boolean }> {
+  return api.delete<{ ok: boolean }>(`/platform/institution/media/${encodeURIComponent(filename)}`);
+}
+
 export function getPublicInstitutionPortal(): Promise<PublicInstitutionPortal> {
   return api.get<PublicInstitutionPortal>('/public/institution');
 }

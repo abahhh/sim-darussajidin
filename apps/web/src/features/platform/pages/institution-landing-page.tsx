@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Building2, GraduationCap, LogIn, Mail, Phone } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
 import { PartnerLogoMarquee } from '@/components/partner-logo-marquee';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getInstitutionOption } from '@/lib/institution';
-import { usePageSeo } from '@/lib/seo';
+import { applySchoolFavicon, usePageSeo } from '@/lib/seo';
 
 import {
   InstitutionFooter,
@@ -39,6 +39,10 @@ export function InstitutionLandingView({ data }: { data: PublicInstitutionPortal
     selectedLevel === 'ALL'
       ? schools
       : schools.filter((s) => getInstitutionOption(s.institutionType).label === selectedLevel);
+
+  useEffect(() => {
+    applySchoolFavicon(settings.logoUrl);
+  }, [settings.logoUrl]);
 
   usePageSeo({
     title,
@@ -193,7 +197,7 @@ export function InstitutionLandingView({ data }: { data: PublicInstitutionPortal
             <img
               src={settings.logoUrl}
               alt={title}
-              className="mb-6 size-16 object-contain drop-shadow-md"
+              className="mb-6 size-24 object-contain drop-shadow-lg sm:size-32"
             />
           )}
 

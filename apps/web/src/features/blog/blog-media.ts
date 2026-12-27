@@ -17,6 +17,10 @@ export function listBlogMedia(): Promise<BlogMediaListResponse> {
   return api.get<BlogMediaListResponse>('/blog/media');
 }
 
+export function listSharedInstitutionMedia(): Promise<BlogMediaListResponse> {
+  return api.get<BlogMediaListResponse>('/blog/media/institution');
+}
+
 export function deleteBlogMedia(filename: string): Promise<{ ok: boolean }> {
   return api.delete<{ ok: boolean }>(`/blog/media/${encodeURIComponent(filename)}`);
 }

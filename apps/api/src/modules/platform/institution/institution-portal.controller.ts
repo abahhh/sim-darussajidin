@@ -1,7 +1,9 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  Param,
   Post,
   Put,
   UploadedFile,
@@ -14,6 +16,7 @@ import { PlatformAdminGuard } from '../shared/platform-admin.guard.js';
 import {
   InstitutionPortalService,
   MAX_INSTITUTION_MEDIA_BYTES,
+  type InstitutionMediaListResponse,
 } from './institution-portal.service.js';
 import {
   UpdateInstitutionPortalDto,
@@ -37,9 +40,19 @@ export class InstitutionPortalController {
     return this.service.updateSettings(dto);
   }
 
+  @Get('media')
+  listMedia(): Promise<InstitutionMediaListResponse> {
+    return this.service.listMedia();
+  }
+
   @Post('media')
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_INSTITUTION_MEDIA_BYTES } }))
   uploadMedia(@UploadedFile() file?: { buffer: Buffer; size: number }): Promise<{ url: string }> {
     return this.service.uploadMedia(file);
+  }
+
+  @Delete('media/:filename')
+  deleteMedia(@Param('filename') filename: string): Promise<{ ok: boolean }> {
+    return this.service.deleteMedia(filename);
   }
 }
