@@ -1,6 +1,6 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 
-import { RouteErrorBoundary } from '@/app/error-boundary';
+import { AppHydrateFallback, RouteErrorBoundary } from '@/app/error-boundary';
 import { AppLayout } from '@/components/layout/app-layout';
 import { PlatformLayout } from '@/components/layout/platform-layout';
 import { RequirePermission, RequirePlatformAdmin } from '@/components/require-permission';
@@ -160,6 +160,7 @@ const platformRoute: RouteObject = {
 const appRoutes: RouteObject[] = [
   {
     errorElement: <RouteErrorBoundary />,
+    hydrateFallbackElement: <AppHydrateFallback />,
     children: [
       { path: '/', lazy: () => import('@/features/blog/pages/public-home-page') },
       {
@@ -308,7 +309,13 @@ export function customDomainRoutes(): RouteObject[] {
   const kept = (appRoutes[0].children ?? []).filter(
     (r) => r !== platformRoute && !PRIMARY_ONLY.has(r.path ?? ''),
   );
-  return [{ errorElement: <RouteErrorBoundary />, children: [...siteRoutes, ...kept] }];
+  return [
+    {
+      errorElement: <RouteErrorBoundary />,
+      hydrateFallbackElement: <AppHydrateFallback />,
+      children: [...siteRoutes, ...kept],
+    },
+  ];
 }
 
 export function selfHostedRoutes(): RouteObject[] {
@@ -317,6 +324,7 @@ export function selfHostedRoutes(): RouteObject[] {
   return [
     {
       errorElement: <RouteErrorBoundary />,
+      hydrateFallbackElement: <AppHydrateFallback />,
       children: [
         ...siteRoutes,
         { path: '/platform/login', element: <Navigate to="/login" replace /> },
