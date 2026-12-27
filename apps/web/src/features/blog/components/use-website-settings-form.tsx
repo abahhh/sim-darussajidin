@@ -2,13 +2,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
-import { ApiError } from '@/lib/api';
 import { useUpdateWebsiteSettings } from '../hooks';
 import { getInstitutionTerms, RECOMMENDED_LAYOUT } from '../site-terms';
 import {
   type InstalledCommunityTheme,
   type InstitutionType,
-  type MajorMediaItem,
   type WebsiteAchievementItem,
   type WebsiteConfig,
   type WebsiteCustomExtracurricular,
@@ -25,6 +23,10 @@ import {
   type WebsiteTeacherProfile,
 } from '../types';
 import { type SettingsFormValues, settingsSchema } from '../website-settings-schema';
+import {
+  buildWebsiteSettingsPayload,
+  showWebsiteConflictToast,
+} from './website-settings-form-helpers';
 
 export function useWebsiteSettingsForm({
   initialConfig,
@@ -202,217 +204,56 @@ export function useWebsiteSettingsForm({
     }));
   };
   const onSubmit = (values: SettingsFormValues) => {
-    const isValidImageRef = (u: string) =>
-      /^https?:\/\//i.test(u) ||
-      /^\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)$/i.test(u);
-    const majorMedia: Record<string, MajorMediaItem> = {};
-    for (const m of majors) {
-      const draft = majorDrafts[m.code];
-      const url = (draft?.imageUrl ?? '').trim();
-      const summary = (draft?.summary ?? '').trim();
-      if (url && !isValidImageRef(url)) {
-        setMajorUrlError(`URL gambar jurusan ${m.code} harus diawali http:// atau https://`);
-        return;
-      }
-      if (url || summary) {
-        majorMedia[m.code] = { imageUrl: url || null, summary };
-      }
-    }
-    const cleanPrograms = programs
-      .map((p) => ({
-        title: p.title.trim(),
-        description: p.description.trim(),
-        imageUrl: (p.imageUrl ?? '').trim() || null,
-      }))
-      .filter((p) => p.title.length > 0);
-    const badProgram = cleanPrograms.find((p) => p.imageUrl && !isValidImageRef(p.imageUrl));
-    if (badProgram) {
-      setMajorUrlError(
-        `URL gambar program "${badProgram.title}" harus diawali http:// atau https://`,
-      );
+    const built = buildWebsiteSettingsPayload({
+      values,
+      majors,
+      majorDrafts,
+      layoutPreset,
+      heroImages,
+      highlights,
+      programsTitle,
+      programs,
+      pages,
+      albums,
+      navItems,
+      events,
+      showTeachersPublic,
+      teacherProfiles,
+      showExtracurricularsPublic,
+      extracurricularExtras,
+      customExtracurriculars,
+      achievements,
+      downloads,
+      partnersTitle,
+      partners,
+      customHtml,
+      customCss,
+      customHeaderHtml,
+      customFooterHtml,
+      activeCommunityThemeId,
+      installedThemes,
+      updatedAt,
+    });
+    if (!built.ok) {
+      setMajorUrlError(built.error);
       return;
     }
     setMajorUrlError(null);
 
-    const missions = values.missionsText
-      .split('\n')
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0)
-      .slice(0, 15);
-
-    updateMut.mutate(
-      {
-        layoutPreset,
-        tagline: values.tagline,
-        heroTitle: values.heroTitle,
-        heroSubtitle: values.heroSubtitle,
-        heroImageUrl: values.heroImageUrl || null,
-        heroImages: heroImages
-          .map((u) => u.trim())
-          .filter(Boolean)
-          .slice(0, 5),
-        principalName: values.principalName,
-        principalTitle: values.principalTitle,
-        principalPhotoUrl: values.principalPhotoUrl || null,
-        principalMessage: values.principalMessage,
-        vision: values.vision,
-        missions,
-        address: values.address,
-        latitude: values.latitude === '' ? null : Number(Number(values.latitude).toFixed(6)),
-        longitude: values.longitude === '' ? null : Number(Number(values.longitude).toFixed(6)),
-        phone: values.phone,
-        email: values.email,
-        whatsappNumber: values.whatsappNumber,
-        whatsappMessage: values.whatsappMessage,
-        socialInstagram: values.socialInstagram,
-        socialYoutube: values.socialYoutube,
-        socialTiktok: values.socialTiktok,
-        socialFacebook: values.socialFacebook,
-        highlights: highlights
-          .map((h) => ({ title: h.title.trim(), description: h.description.trim() }))
-          .filter((h) => h.title.length > 0),
-        announcement: {
-          enabled: values.announcement.enabled,
-          text: values.announcement.text.trim(),
-          linkLabel: values.announcement.linkLabel.trim(),
-          linkUrl: values.announcement.linkUrl.trim(),
-          expiresAt: values.announcement.expiresAt.trim(),
-        },
-        popup: {
-          enabled: values.popup.enabled,
-          title: values.popup.title.trim(),
-          imageUrl: values.popup.imageUrl.trim() || null,
-          linkLabel: values.popup.linkLabel.trim(),
-          linkUrl: values.popup.linkUrl.trim(),
-          startsAt: values.popup.startsAt.trim(),
-          endsAt: values.popup.endsAt.trim(),
-        },
-        majorMedia,
-        programsTitle: programsTitle.trim(),
-        programs: cleanPrograms,
-        pages: pages
-          .map((p) => ({
-            slug: p.slug
-              .trim()
-              .toLowerCase()
-              .replace(/[^a-z0-9-]+/g, '-')
-              .replace(/^-+|-+$/g, '')
-              .slice(0, 60),
-            title: p.title.trim(),
-            content: p.content,
-            showInNav: p.showInNav,
-          }))
-          .filter((p) => p.slug.length > 0 && p.title.length > 0),
-        albums: albums
-          .map((a) => ({
-            id: a.id.trim() || `album-${Date.now()}`,
-            title: a.title.trim(),
-            description: a.description.trim(),
-            date: a.date.trim(),
-            photos: a.photos.filter((ph) => ph.url.trim().length > 0).slice(0, 12),
-          }))
-          .filter((a) => a.title.length > 0),
-        navItems: navItems
-          .map((item) => ({
-            id: item.id.trim() || `nav-${Date.now()}`,
-            label: item.label.trim(),
-            target: item.target.trim(),
-            visible: item.visible,
-            parentId: item.parentId?.trim() || null,
-          }))
-          .filter((item) => item.label.length > 0 && item.target.length > 0),
-        events: events
-          .map((ev) => ({
-            ...ev,
-            id: ev.id.trim() || `ev-${Date.now()}`,
-            title: ev.title.trim(),
-            startDate: ev.startDate.trim(),
-            endDate: ev.endDate.trim(),
-            time: ev.time.trim(),
-            location: ev.location.trim(),
-            description: ev.description.trim(),
-          }))
-          .filter((ev) => ev.title.length > 0 && ev.startDate.length > 0),
-        showTeachersPublic,
-        teacherProfiles,
-        showExtracurricularsPublic,
-        extracurricularExtras,
-        customExtracurriculars: customExtracurriculars
-          .map((ex) => ({
-            ...ex,
-            id: ex.id.trim() || `ex-${Date.now()}`,
-            name: ex.name.trim(),
-            coachName: ex.coachName.trim(),
-            schedule: ex.schedule.trim(),
-            description: ex.description.trim(),
-            photoUrl: ex.photoUrl?.trim() || null,
-          }))
-          .filter((ex) => ex.name.length > 0),
-        achievements: achievements
-          .map((ac) => ({
-            ...ac,
-            id: ac.id.trim() || `ac-${Date.now()}`,
-            title: ac.title.trim(),
-            studentOrTeam: ac.studentOrTeam.trim(),
-            year: ac.year.trim(),
-            category: ac.category.trim(),
-            description: ac.description.trim(),
-            photoUrl: ac.photoUrl?.trim() || null,
-          }))
-          .filter((ac) => ac.title.length > 0),
-        downloads: downloads
-          .map((dl) => ({
-            ...dl,
-            id: dl.id.trim() || `dl-${Date.now()}`,
-            title: dl.title.trim(),
-            category: dl.category.trim(),
-            url: dl.url.trim(),
-            description: dl.description.trim(),
-            publishedDate: dl.publishedDate.trim(),
-          }))
-          .filter((dl) => dl.title.length > 0 && dl.url.length > 0),
-        partnersTitle: partnersTitle.trim(),
-        partners: partners
-          .map((p) => ({
-            id: p.id.trim() || `pt-${Date.now()}`,
-            name: p.name.trim(),
-            logoUrl: p.logoUrl?.trim() || null,
-            category: p.category.trim(),
-            websiteUrl: p.websiteUrl.trim(),
-          }))
-          .filter((p) => p.name.length > 0),
-        customHtml,
-        customCss,
-        customHeaderHtml,
-        customFooterHtml,
-        activeCommunityThemeId,
-        installedThemes,
-        ...(updatedAt ? { expectedUpdatedAt: updatedAt } : {}),
+    updateMut.mutate(built.payload, {
+      onSuccess: () =>
+        toast.success('Pengaturan website sekolah berhasil disimpan', {
+          action: websiteHref
+            ? {
+                label: 'Lihat Website',
+                onClick: () => window.open(websiteHref, '_blank', 'noopener,noreferrer'),
+              }
+            : undefined,
+        }),
+      onError: (err) => {
+        showWebsiteConflictToast(err);
       },
-      {
-        onSuccess: () =>
-          toast.success('Pengaturan website sekolah berhasil disimpan', {
-            action: websiteHref
-              ? {
-                  label: 'Lihat Website',
-                  onClick: () => window.open(websiteHref, '_blank', 'noopener,noreferrer'),
-                }
-              : undefined,
-          }),
-        onError: (err) => {
-          if (err instanceof ApiError && err.code === 'WEBSITE_CONFIG_CONFLICT') {
-            toast.warning(err.message, {
-              id: 'website-config-conflict',
-              duration: Infinity,
-              action: {
-                label: 'Muat ulang',
-                onClick: () => window.location.reload(),
-              },
-            });
-          }
-        },
-      },
-    );
+    });
   };
 
   const hasUnsavedChanges =
@@ -465,16 +306,7 @@ export function useWebsiteSettingsForm({
         toast.success(successMessage);
       }
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'WEBSITE_CONFIG_CONFLICT') {
-        toast.warning(err.message, {
-          id: 'website-config-conflict',
-          duration: Infinity,
-          action: {
-            label: 'Muat ulang',
-            onClick: () => window.location.reload(),
-          },
-        });
-      } else {
+      if (!showWebsiteConflictToast(err)) {
         toast.error(err instanceof Error ? err.message : 'Gagal menyimpan perubahan.');
       }
       throw err;
