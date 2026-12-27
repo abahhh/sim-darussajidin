@@ -33,3 +33,15 @@ export const queryClient: QueryClient = new QueryClient({
     },
   },
 });
+
+for (const key of [
+  ['public-website-home'],
+  ['public-blog'],
+  ['public-blog-post'],
+  ['public', 'institution'],
+] as const) {
+  queryClient.setQueryDefaults(key, {
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+  });
+}

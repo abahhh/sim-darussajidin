@@ -7,14 +7,22 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
+## [0.1.0-beta.20] - 2026-12-27
+
+### Perbaikan Domain Lembaga, Open Graph (OG), & Auto-Update Website
+
+- **Login Admin & Portal Siswa dari Domain Lembaga/Yayasan:** `resolveCustomDomainSchoolId` kini mengenali domain kustom Portal Lembaga (`institution_portal.customDomain`, termasuk awalan `www.`) sebagai host lembaga yang sah, sehingga admin sekolah, admin platform, dan siswa dapat langsung login dari domain yayasan (tidak lagi ditolak ketika `PUBLIC_APP_DOMAIN` masih memakai domain awal instalasi).
+- **Open Graph (OG) Dinamis untuk Semua Crawler & Tool OG Checker:** memperluas daftar User-Agent di `docker/nginx.conf` (termasuk `meta-externalagent`, `Line/`, `Viber`, `Pinterest`, `opengraph`, `metatags`, `socialshare`, `heymeta`, `iframely`, `embedly`, `curl/`, dll), normalisasi awalan `www.` di `BlogPublicOgController`, penambahan `og:image:alt`, serta penurunan cache OG dari 5 menit menjadi 60 detik agar logo sekolah/lembaga dan cover postingan tampil akurat saat di-share atau dicek.
+- **Auto-Update Website & Anti-Cache `index.html`:** menambahkan header `Cache-Control: no-cache, no-store, must-revalidate` pada `index.html` di Nginx agar pembaruan pasca `simschool update` langsung aktif tanpa hard refresh, serta mengaktifkan `staleTime: 0` dan `refetchOnWindowFocus: true` pada query website publik agar perubahan dari dashboard langsung tampil saat kembali ke tab website.
+
 ## [0.1.0-beta.19] - 2026-12-27
 
 ### Keamanan Data & Stabilitas Multi-Sekolah
 
-- **Proteksi Global Anti-Timpa Lintas Sekolah di Multi-Tab (`X-School-Id`):** seluruh request mutasi (`POST`, `PUT`, `PATCH`, `DELETE`) pada 20+ modul kini mengirim konteks sekolah aktif milik tab pengirim dan divalidasi di `SessionGuard` — jika tab lain berpindah sekolah, penyimpanan langsung ditolak (`409 SCHOOL_CONTEXT_MISMATCH`) disertai notifikasi *real-time* antar-tab (`BroadcastChannel`) agar data antar-sekolah tidak pernah saling menimpa.
+- **Proteksi Global Anti-Timpa Lintas Sekolah di Multi-Tab (`X-School-Id`):** seluruh request mutasi (`POST`, `PUT`, `PATCH`, `DELETE`) pada 20+ modul kini mengirim konteks sekolah aktif milik tab pengirim dan divalidasi di `SessionGuard` — jika tab lain berpindah sekolah, penyimpanan langsung ditolak (`409 SCHOOL_CONTEXT_MISMATCH`) disertai notifikasi _real-time_ antar-tab (`BroadcastChannel`) agar data antar-sekolah tidak pernah saling menimpa.
 - **Optimistic Locking Pengaturan Website (`expectedUpdatedAt`):** `GET/PUT /api/blog/settings` kini memverifikasi `updatedAt` secara atomik di database, sehingga pengeditan bersamaan dari beberapa tab, browser, atau admin berbeda untuk sekolah yang sama tidak dapat saling menimpa (`409 WEBSITE_CONFIG_CONFLICT`).
 - **Parser Konfigurasi Tangguh Per-Field (`parseObjectConfigSafely`):** seluruh parser config modul (`website`, `finance`, `savings`, `attendance`, dan `module-config`) kini melakukan pemulihan per-field — jika 1 field korup/tidak valid, hanya field tersebut yang jatuh ke default sementara semua data valid lainnya tetap utuh (tidak lagi mereset seluruh config ke default kosong), dilengkapi isolasi cache query per `schoolId` serta unit test & E2E test otomatis.
-- **Stabilitas Boot Frontend & Pemulihan Chunk Otomatis:** menambahkan `AppHydrateFallback` pada root router (menghilangkan warning `No HydrateFallback` dan layar blank saat memuat chunk awal), membatasi timeout `siteForHost` menjadi 4,5 detik, serta auto-reload 1x saat terjadi *stale chunk* pasca-update (`simschool update`).
+- **Stabilitas Boot Frontend & Pemulihan Chunk Otomatis:** menambahkan `AppHydrateFallback` pada root router (menghilangkan warning `No HydrateFallback` dan layar blank saat memuat chunk awal), membatasi timeout `siteForHost` menjadi 4,5 detik, serta auto-reload 1x saat terjadi _stale chunk_ pasca-update (`simschool update`).
 
 ## [0.1.0-beta.18] - 2026-12-27
 

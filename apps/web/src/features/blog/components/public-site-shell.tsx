@@ -108,7 +108,6 @@ export function PublicSiteShell({
     queryKey: ['public-website-home', schoolSlug],
     queryFn: () => getPublicWebsiteHome(schoolSlug),
     enabled: !!schoolSlug,
-    staleTime: 60 * 1000,
   });
 
   const redirectTo = customDomainRedirectUrl(schoolSlug, shellHome?.school.customDomain);

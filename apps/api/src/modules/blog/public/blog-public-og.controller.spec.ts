@@ -199,7 +199,8 @@ describe('BlogPublicOgController', () => {
         findFirst: jest.fn<() => Promise<unknown>>().mockResolvedValue({
           title: 'Juara Lomba Sains',
           excerpt: 'Tim sekolah meraih medali emas nasional.',
-          content: '<p>Tim sekolah berhasil mengalahkan ratusan peserta dari seluruh Indonesia.</p>',
+          content:
+            '<p>Tim sekolah berhasil mengalahkan ratusan peserta dari seluruh Indonesia.</p>',
           coverImageUrl: 'https://cdn.example.com/cover.jpg',
           publishedAt,
           updatedAt,
@@ -357,7 +358,9 @@ describe('BlogPublicOgController', () => {
     const controller = new BlogPublicOgController(prisma);
 
     const rootHtml = await controller.renderOg('/', makeReq('43-157-241-57.sslip.io'));
-    expect(rootHtml).toContain('<title>Yayasan Ash Shiddiqiyah — Lembaga Pendidikan Terpadu</title>');
+    expect(rootHtml).toContain(
+      '<title>Yayasan Ash Shiddiqiyah — Lembaga Pendidikan Terpadu</title>',
+    );
     expect(rootHtml).toContain(
       '<meta property="og:image" content="https://43-157-241-57.sslip.io/api/public/institution/media/logo-yayasan.webp">',
     );
@@ -366,6 +369,39 @@ describe('BlogPublicOgController', () => {
     const lembagaHtml = await controller.renderOg('/lembaga', makeReq('43-157-241-57.sslip.io'));
     expect(lembagaHtml).toContain(
       '<meta property="og:image" content="https://43-157-241-57.sslip.io/api/public/institution/media/logo-yayasan.webp">',
+    );
+  });
+
+  it('matches www-prefixed customDomain for school and institution OG', async () => {
+    const school = {
+      id: '44444444-4444-4444-4444-444444444444',
+      name: 'SMK Ash Shiddiqiyah',
+      logoUrl: '/api/public/schools/logo/smk.png',
+      modules: [{ config: { tagline: 'Unggul' } }],
+    };
+
+    const findFirst = jest.fn<() => Promise<unknown>>().mockResolvedValueOnce(school);
+    const prisma = {
+      school: { findFirst },
+      blogPost: { findFirst: jest.fn() },
+    } as unknown as PrismaService;
+
+    const controller = new BlogPublicOgController(prisma);
+    const html = await controller.renderOg('/', makeReq('www.smk.ypkm-ashshiddiqiyah.sch.id'));
+
+    expect(findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          customDomain: {
+            in: ['www.smk.ypkm-ashshiddiqiyah.sch.id', 'smk.ypkm-ashshiddiqiyah.sch.id'],
+          },
+          customDomainVerifiedAt: { not: null },
+          status: 'ACTIVE',
+        },
+      }),
+    );
+    expect(html).toContain(
+      '<meta property="og:image" content="https://www.smk.ypkm-ashshiddiqiyah.sch.id/api/public/schools/logo/smk.png">',
     );
   });
 });

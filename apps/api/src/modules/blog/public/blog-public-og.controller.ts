@@ -140,7 +140,7 @@ function renderInstitutionOgHtml(
   };
 
   const imageMeta = image
-    ? `<meta property="og:image" content="${escHtml(image)}"><meta name="twitter:image" content="${escHtml(image)}">`
+    ? `<meta property="og:image" content="${escHtml(image)}"><meta property="og:image:alt" content="${escHtml(title)}"><meta name="twitter:image" content="${escHtml(image)}">`
     : '';
 
   return [
@@ -172,7 +172,7 @@ export class BlogPublicOgController {
 
   @Get()
   @Header('Content-Type', 'text/html; charset=utf-8')
-  @Header('Cache-Control', 'public, max-age=300')
+  @Header('Cache-Control', 'public, max-age=60')
   async renderOg(@Query('path') rawPath: string | undefined, @Req() req: Request): Promise<string> {
     const reqPath = (rawPath || '/').split('?')[0] || '/';
     const proto =
@@ -186,6 +186,8 @@ export class BlogPublicOgController {
     const normalizedPath = reqPath.startsWith('/') ? reqPath : `/${reqPath}`;
     const canonical = `${origin}${normalizedPath}`;
     const cleanHost = host.toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '');
+    const apexHost = cleanHost.replace(/^www\./, '');
+    const hostCandidates = cleanHost === apexHost ? [cleanHost] : [cleanHost, apexHost];
 
     const isInstitutionRoute = /^\/lembaga\/?$/i.test(normalizedPath);
     const isRootRoute = normalizedPath === '/';
@@ -228,7 +230,7 @@ export class BlogPublicOgController {
     } else {
       school = await this.prisma.school.findFirst({
         where: {
-          customDomain: cleanHost,
+          customDomain: hostCandidates.length === 1 ? cleanHost : { in: hostCandidates },
           customDomainVerifiedAt: { not: null },
           status: 'ACTIVE',
         },
@@ -239,7 +241,8 @@ export class BlogPublicOgController {
           where: { key: 'institution_portal' },
         });
         const inst = readInstitutionOgSettings(row?.value);
-        if (inst && (inst.useAsHomePage || (inst.customDomain && inst.customDomain === cleanHost))) {
+        const instApex = inst?.customDomain.replace(/^www\./, '') ?? '';
+        if (inst && (inst.useAsHomePage || (instApex && instApex === apexHost))) {
           return renderInstitutionOgHtml(inst, origin, canonical);
         }
       }
@@ -437,7 +440,7 @@ export class BlogPublicOgController {
     };
 
     const imageMeta = image
-      ? `<meta property="og:image" content="${escHtml(image)}"><meta name="twitter:image" content="${escHtml(image)}">`
+      ? `<meta property="og:image" content="${escHtml(image)}"><meta property="og:image:alt" content="${escHtml(title)}"><meta name="twitter:image" content="${escHtml(image)}">`
       : '';
     const excerptHtml =
       excerpt && excerpt !== descShort ? `<article><p>${escHtml(excerpt)}</p></article>` : '';

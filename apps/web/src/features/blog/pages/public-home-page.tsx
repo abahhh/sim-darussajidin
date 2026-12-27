@@ -40,11 +40,13 @@ export function Component() {
     enabled: !isExplicitSchoolSite,
     retry: false,
   });
-  const institutionCustomDomain = institutionQ.data?.settings.customDomain?.toLowerCase() ?? '';
+  const institutionCustomDomain =
+    institutionQ.data?.settings.customDomain?.toLowerCase().replace(/^www\./, '') ?? '';
+  const currentApexHost = currentHost.replace(/^www\./, '');
   const showInstitutionHome =
     !isExplicitSchoolSite &&
     (institutionQ.data?.settings.useAsHomePage === true ||
-      (!!institutionCustomDomain && currentHost === institutionCustomDomain));
+      (!!institutionCustomDomain && currentApexHost === institutionCustomDomain));
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['public-website-home', schoolSlug ?? '__default__'],
