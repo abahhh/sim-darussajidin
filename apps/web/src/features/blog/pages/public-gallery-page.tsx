@@ -30,10 +30,11 @@ export function Component() {
   const galleryDesc = data
     ? `Dokumentasi foto kegiatan dan momen penting di ${data.school.name}.`
     : undefined;
+  const firstGalleryPhoto = data?.website.albums?.find((a) => a.photos.length > 0)?.photos[0]?.url;
   const galleryImage = data
-    ? data.website.heroImageUrl
-      ? normalizeImageUrl(data.website.heroImageUrl)
-      : data.school.logoUrl || null
+    ? (firstGalleryPhoto ? normalizeImageUrl(firstGalleryPhoto) : null) ||
+      data.school.logoUrl ||
+      (data.website.heroImageUrl ? normalizeImageUrl(data.website.heroImageUrl) : null)
     : null;
 
   usePageSeo({

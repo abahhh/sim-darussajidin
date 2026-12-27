@@ -43,7 +43,7 @@ export function InstitutionLandingView({ data }: { data: PublicInstitutionPortal
   usePageSeo({
     title,
     description: settings.description.trim() || tagline,
-    imageUrl: settings.heroImageUrl || settings.logoUrl || undefined,
+    imageUrl: settings.logoUrl || settings.heroImageUrl || undefined,
     themeColor: primaryColor,
   });
 

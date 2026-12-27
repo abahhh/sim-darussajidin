@@ -58,10 +58,12 @@ export function Component() {
   const achievementsDesc = data
     ? `Rekam jejak prestasi dan penghargaan siswa, tim, serta pendidik ${data.school.name}.`
     : undefined;
+  const firstAchievementPhoto = data?.website.achievements?.find((a) => Boolean(a.photoUrl))
+    ?.photoUrl;
   const achievementsImage = data
-    ? data.website.heroImageUrl
-      ? normalizeImageUrl(data.website.heroImageUrl)
-      : data.school.logoUrl || null
+    ? (firstAchievementPhoto ? normalizeImageUrl(firstAchievementPhoto) : null) ||
+      data.school.logoUrl ||
+      (data.website.heroImageUrl ? normalizeImageUrl(data.website.heroImageUrl) : null)
     : null;
 
   usePageSeo({

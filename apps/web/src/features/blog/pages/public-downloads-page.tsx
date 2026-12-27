@@ -48,9 +48,8 @@ export function Component() {
     ? `Unduh formulir, brosur, panduan, dan dokumen resmi ${data.school.name}.`
     : undefined;
   const downloadsImage = data
-    ? data.website.heroImageUrl
-      ? normalizeImageUrl(data.website.heroImageUrl)
-      : data.school.logoUrl || null
+    ? data.school.logoUrl ||
+      (data.website.heroImageUrl ? normalizeImageUrl(data.website.heroImageUrl) : null)
     : null;
 
   usePageSeo({

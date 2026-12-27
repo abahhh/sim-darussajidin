@@ -41,9 +41,8 @@ export function Component() {
         ? `Halaman informasi resmi ${data.school.name}.`
         : undefined;
   const pageImage = data
-    ? data.website.heroImageUrl
-      ? normalizeImageUrl(data.website.heroImageUrl)
-      : data.school.logoUrl || null
+    ? data.school.logoUrl ||
+      (data.website.heroImageUrl ? normalizeImageUrl(data.website.heroImageUrl) : null)
     : null;
 
   usePageSeo({

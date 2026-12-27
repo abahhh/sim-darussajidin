@@ -50,9 +50,10 @@ export function Component() {
   const blogDesc = seoSchoolName
     ? `Arsip berita kegiatan, prestasi siswa, dan pengumuman resmi ${seoSchoolName}.`
     : undefined;
-  const blogImage = home?.website.heroImageUrl
-    ? normalizeImageUrl(home.website.heroImageUrl)
-    : data?.school.logoUrl || home?.school.logoUrl || null;
+  const blogImage =
+    data?.school.logoUrl ||
+    home?.school.logoUrl ||
+    (home?.website.heroImageUrl ? normalizeImageUrl(home.website.heroImageUrl) : null);
 
   usePageSeo({
     title: seoSchoolName ? `Berita & Pengumuman — ${seoSchoolName}` : 'Berita & Pengumuman',

@@ -148,9 +148,8 @@ export function Component() {
     ? `Jadwal kegiatan akademik, kesiswaan, dan agenda penting di ${data.school.name}.`
     : undefined;
   const agendaImage = data
-    ? data.website.heroImageUrl
-      ? normalizeImageUrl(data.website.heroImageUrl)
-      : data.school.logoUrl || null
+    ? data.school.logoUrl ||
+      (data.website.heroImageUrl ? normalizeImageUrl(data.website.heroImageUrl) : null)
     : null;
 
   usePageSeo({

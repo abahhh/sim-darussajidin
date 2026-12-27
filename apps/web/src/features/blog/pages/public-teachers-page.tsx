@@ -40,9 +40,8 @@ export function Component() {
     ? `Daftar pendidik dan tenaga kependidikan ${data.school.name}.`
     : undefined;
   const teachersImage = data
-    ? data.website.heroImageUrl
-      ? normalizeImageUrl(data.website.heroImageUrl)
-      : data.school.logoUrl || null
+    ? data.school.logoUrl ||
+      (data.website.heroImageUrl ? normalizeImageUrl(data.website.heroImageUrl) : null)
     : null;
 
   usePageSeo({

@@ -299,4 +299,73 @@ describe('BlogPublicOgController', () => {
     expect(unduhan).toContain('<title>Dokumen Unduhan — SMK Hebat</title>');
     expect(unduhan).toContain('1 dokumen tersedia');
   });
+
+  it('prioritizes school logo over heroImageUrl for /site/:slug home', async () => {
+    const school = {
+      id: '33333333-3333-3333-3333-333333333333',
+      name: 'SMK Ash Shiddiqiyah Balingasal',
+      logoUrl: '/api/public/schools/logo/logo-smk.png',
+      modules: [
+        {
+          config: {
+            tagline: 'Unggul & Berkarakter',
+            heroImageUrl: '/api/public/blog/media/hero-banner.webp',
+          },
+        },
+      ],
+    };
+
+    const prisma = {
+      school: { findFirst: jest.fn<() => Promise<unknown>>().mockResolvedValue(school) },
+      blogPost: { findFirst: jest.fn() },
+    } as unknown as PrismaService;
+
+    const controller = new BlogPublicOgController(prisma);
+    const html = await controller.renderOg(
+      '/site/smk-ash-shiddiqiyah-balingasal',
+      makeReq('43-157-241-57.sslip.io'),
+    );
+
+    expect(html).toContain(
+      '<meta property="og:image" content="https://43-157-241-57.sslip.io/api/public/schools/logo/logo-smk.png">',
+    );
+    expect(html).not.toContain('hero-banner.webp');
+  });
+
+  it('renders institution OG metadata with institution logo prioritized for / and /lembaga', async () => {
+    const instSetting = {
+      key: 'institution_portal',
+      value: {
+        name: 'Yayasan Ash Shiddiqiyah',
+        tagline: 'Lembaga Pendidikan Terpadu',
+        description: 'Menaungi unit pendidikan dasar hingga menengah.',
+        logoUrl: '/api/public/institution/media/logo-yayasan.webp',
+        heroImageUrl: '/api/public/institution/media/hero-yayasan.webp',
+        useAsHomePage: true,
+        customDomain: '',
+      },
+    };
+
+    const prisma = {
+      platformSetting: {
+        findUnique: jest.fn<() => Promise<unknown>>().mockResolvedValue(instSetting),
+      },
+      school: { findFirst: jest.fn<() => Promise<unknown>>().mockResolvedValue(null) },
+      blogPost: { findFirst: jest.fn() },
+    } as unknown as PrismaService;
+
+    const controller = new BlogPublicOgController(prisma);
+
+    const rootHtml = await controller.renderOg('/', makeReq('43-157-241-57.sslip.io'));
+    expect(rootHtml).toContain('<title>Yayasan Ash Shiddiqiyah — Lembaga Pendidikan Terpadu</title>');
+    expect(rootHtml).toContain(
+      '<meta property="og:image" content="https://43-157-241-57.sslip.io/api/public/institution/media/logo-yayasan.webp">',
+    );
+    expect(rootHtml).not.toContain('hero-yayasan.webp');
+
+    const lembagaHtml = await controller.renderOg('/lembaga', makeReq('43-157-241-57.sslip.io'));
+    expect(lembagaHtml).toContain(
+      '<meta property="og:image" content="https://43-157-241-57.sslip.io/api/public/institution/media/logo-yayasan.webp">',
+    );
+  });
 });

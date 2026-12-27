@@ -64,6 +64,107 @@ function buildBreadcrumbList(entries: BreadcrumbEntry[]): Record<string, unknown
   };
 }
 
+type InstitutionOgSettings = {
+  name: string;
+  tagline: string;
+  description: string;
+  logoUrl: string;
+  heroImageUrl: string;
+  address: string;
+  phone: string;
+  email: string;
+  customDomain: string;
+  useAsHomePage: boolean;
+};
+
+function readInstitutionOgSettings(raw: unknown): InstitutionOgSettings | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+  const str = (key: string) => (typeof obj[key] === 'string' ? obj[key].trim() : '');
+  return {
+    name: str('name'),
+    tagline: str('tagline'),
+    description: str('description'),
+    logoUrl: str('logoUrl'),
+    heroImageUrl: str('heroImageUrl'),
+    address: str('address'),
+    phone: str('phone'),
+    email: str('email'),
+    customDomain: str('customDomain')
+      .toLowerCase()
+      .replace(/^https?:\/\//, '')
+      .replace(/\/.*$/, '')
+      .replace(/\.$/, ''),
+    useAsHomePage: obj.useAsHomePage === true,
+  };
+}
+
+function renderInstitutionOgHtml(
+  settings: InstitutionOgSettings,
+  origin: string,
+  canonical: string,
+): string {
+  const siteName = settings.name || 'Portal Lembaga Pendidikan';
+  const title = settings.tagline ? `${siteName} — ${settings.tagline}` : siteName;
+  const descShort = (
+    settings.description ||
+    settings.tagline ||
+    `Portal resmi ${siteName}. Informasi unit sekolah, profil lembaga, dan layanan pendidikan digital.`
+  ).slice(0, 200);
+  const logoAbs = toAbsoluteImageUrl(settings.logoUrl, origin);
+  const image = logoAbs || toAbsoluteImageUrl(settings.heroImageUrl, origin);
+
+  const orgNode: Record<string, unknown> = {
+    '@type': 'EducationalOrganization',
+    name: siteName,
+    url: canonical,
+    description: descShort,
+    ...(logoAbs ? { logo: logoAbs } : {}),
+    ...(image ? { image } : {}),
+    ...(settings.phone ? { telephone: settings.phone } : {}),
+    ...(settings.email ? { email: settings.email } : {}),
+    ...(settings.address
+      ? {
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: settings.address,
+            addressCountry: 'ID',
+          },
+        }
+      : {}),
+  };
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [orgNode, buildBreadcrumbList([{ name: siteName, item: canonical }])],
+  };
+
+  const imageMeta = image
+    ? `<meta property="og:image" content="${escHtml(image)}"><meta name="twitter:image" content="${escHtml(image)}">`
+    : '';
+
+  return [
+    '<!doctype html><html lang="id"><head><meta charset="utf-8">',
+    `<title>${escHtml(title)}</title>`,
+    `<link rel="canonical" href="${escHtml(canonical)}">`,
+    '<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">',
+    `<meta name="description" content="${escHtml(descShort)}">`,
+    '<meta property="og:type" content="website">',
+    `<meta property="og:site_name" content="${escHtml(siteName)}">`,
+    `<meta property="og:title" content="${escHtml(title)}">`,
+    `<meta property="og:description" content="${escHtml(descShort)}">`,
+    `<meta property="og:url" content="${escHtml(canonical)}">`,
+    imageMeta,
+    '<meta name="twitter:card" content="summary_large_image">',
+    `<meta name="twitter:title" content="${escHtml(title)}">`,
+    `<meta name="twitter:description" content="${escHtml(descShort)}">`,
+    `<script type="application/ld+json">${safeJsonLd(jsonLd)}</script>`,
+    '</head><body>',
+    `<main><h1>${escHtml(siteName)}</h1><p>${escHtml(descShort)}</p></main>`,
+    '</body></html>',
+  ].join('');
+}
+
 @Public()
 @Controller('public/blog/og')
 export class BlogPublicOgController {
@@ -84,6 +185,20 @@ export class BlogPublicOgController {
     const origin = `${proto}://${host}`;
     const normalizedPath = reqPath.startsWith('/') ? reqPath : `/${reqPath}`;
     const canonical = `${origin}${normalizedPath}`;
+    const cleanHost = host.toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '');
+
+    const isInstitutionRoute = /^\/lembaga\/?$/i.test(normalizedPath);
+    const isRootRoute = normalizedPath === '/';
+
+    if (isInstitutionRoute) {
+      const row = await this.prisma.platformSetting?.findUnique({
+        where: { key: 'institution_portal' },
+      });
+      const inst = readInstitutionOgSettings(row?.value);
+      if (inst) {
+        return renderInstitutionOgHtml(inst, origin, canonical);
+      }
+    }
 
     const sitePostMatch = /^\/site\/([^/]+)\/blog\/([^/]+)\/?$/i.exec(reqPath);
     const rootPostMatch = /^\/blog\/([^/]+)\/?$/i.exec(reqPath);
@@ -96,7 +211,6 @@ export class BlogPublicOgController {
     const pageSlug = sitePageMatch?.[2] ?? rootPageMatch?.[1] ?? null;
     const basePath = slugHint ? `/site/${slugHint}` : '';
     const homeUrl = `${origin}${basePath || '/'}`;
-    const cleanHost = host.toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '');
 
     const schoolSelect = {
       id: true,
@@ -120,6 +234,15 @@ export class BlogPublicOgController {
         },
         select: schoolSelect,
       });
+      if (!school && isRootRoute) {
+        const row = await this.prisma.platformSetting?.findUnique({
+          where: { key: 'institution_portal' },
+        });
+        const inst = readInstitutionOgSettings(row?.value);
+        if (inst && (inst.useAsHomePage || (inst.customDomain && inst.customDomain === cleanHost))) {
+          return renderInstitutionOgHtml(inst, origin, canonical);
+        }
+      }
       if (!school) {
         school = await this.prisma.school.findFirst({
           where: { status: 'ACTIVE' },
@@ -135,6 +258,7 @@ export class BlogPublicOgController {
 
     const cfg = parseWebsiteConfig(school.modules[0]?.config);
     const logoAbs = toAbsoluteImageUrl(school.logoUrl, origin);
+    const heroAbs = toAbsoluteImageUrl(cfg.heroImageUrl, origin);
     let title = cfg.tagline ? `${school.name} — ${cfg.tagline}` : school.name;
     let heading = school.name;
     let description =
@@ -142,7 +266,7 @@ export class BlogPublicOgController {
       cfg.vision ||
       `Website resmi ${school.name}. Informasi profil dan berita terbaru.`;
     let excerpt = '';
-    let image = toAbsoluteImageUrl(cfg.heroImageUrl || school.logoUrl, origin);
+    let image = logoAbs || heroAbs;
     let ogType = 'website';
 
     const subPath = basePath ? normalizedPath.slice(basePath.length) || '/' : normalizedPath;
@@ -168,10 +292,7 @@ export class BlogPublicOgController {
         const bodyText = stripMarkup(post.content || '');
         description = post.excerpt || bodyText.slice(0, 200) || description;
         excerpt = bodyText.slice(0, 400);
-        image = toAbsoluteImageUrl(
-          post.coverImageUrl || cfg.heroImageUrl || school.logoUrl,
-          origin,
-        );
+        image = toAbsoluteImageUrl(post.coverImageUrl, origin) || logoAbs || heroAbs;
         ogType = 'article';
         breadcrumbs.push(
           { name: 'Berita', item: `${origin}${basePath}/blog` },

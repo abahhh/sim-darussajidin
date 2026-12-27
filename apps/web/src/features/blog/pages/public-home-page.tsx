@@ -71,9 +71,8 @@ export function Component() {
         `Website resmi ${data.school.name}. Informasi profil sekolah, program keahlian, dan berita terbaru.`
       : undefined,
     imageUrl: data
-      ? data.website.heroImageUrl
-        ? normalizeImageUrl(data.website.heroImageUrl)
-        : data.school.logoUrl
+      ? data.school.logoUrl ||
+        (data.website.heroImageUrl ? normalizeImageUrl(data.website.heroImageUrl) : undefined)
       : undefined,
     siteName: data?.school.name,
     themeColor: data?.school.primaryColor,

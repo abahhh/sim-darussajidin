@@ -41,9 +41,8 @@ export function Component() {
     ? `Daftar kegiatan ekstrakurikuler pengembangan bakat, minat, dan karakter di ${data.school.name}.`
     : undefined;
   const ekskulImage = data
-    ? data.website.heroImageUrl
-      ? normalizeImageUrl(data.website.heroImageUrl)
-      : data.school.logoUrl || null
+    ? data.school.logoUrl ||
+      (data.website.heroImageUrl ? normalizeImageUrl(data.website.heroImageUrl) : null)
     : null;
 
   usePageSeo({
