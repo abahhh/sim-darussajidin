@@ -7,6 +7,13 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
+## [0.1.0-beta.18] - 2026-12-27
+
+### Penyempurnaan Website
+
+- **Hero Full 1 Layar + Tombol _Jelajahi_ di 12 Tema Website:** seluruh 12 tema website sekolah (`classic`, `gradient`, `madrasah`, `nature`, `prestige`, `vocational`, `bento`, `minimal`, `modern-split`, `pkbm`, `playful`, dan `portal`) kini menyesuaikan tinggi hero bersama strip Statistik / Akses Cepat agar pas 1 layar penuh (`100svh` dikurangi tinggi header, banner pengumuman, & ticker secara dinamis), dilengkapi tombol **Jelajahi** yang selaras dengan gaya tiap tema untuk langsung scroll ke konten di bawahnya.
+- **Sinkronisasi Penuh Skema Warna di Seluruh 12 Tema & Shell Website:** seluruh header, footer, ticker pengumuman, hero, dan section pada 12 tema (termasuk `nature`, `prestige`, `playful`, `pkbm`, `vocational`, dan `bento`) kini mengikuti warna utama (`primaryColor`) & warna aksen (`accentColor`) dari **Pengaturan Umum**, disertai fallback warna otomatis di `PublicSiteShell` agar semua sub-halaman publik tetap konsisten.
+
 ## [0.1.0-beta.17] - 2026-12-26
 
 ### Fitur Baru — Modul ke-20: Generator Jadwal Cerdas (`timetable`)
@@ -20,11 +27,6 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
   - Cetak jadwal per kelas, per guru, dan cetak massal semua kelas (A4 siap PDF) serta ekspor CSV dengan **Kop Surat & Penandatangan** otomatis dari **Pengaturan Umum**.
   - Isolasi data penuh per sekolah (`schoolId`) dan panduan pengguna + alur kerja langsung di menu **Panduan** dashboard.
   - **Seed Data Demo Jadwal Siap Pakai (`seed-timetable-demo.ts`):** menyediakan jadwal berstatus _Dipublikasikan_ bebas bentrok, pengaturan hari Jumat lebih singkat, ruang khusus (Lab Komputer & Ruang Praktik), serta contoh kelas **semi blok Minggu Ganjil/Genap** yang otomatis terisi pada server demo.
-
-### Penyempurnaan Website
-
-- **Hero Full 1 Layar + Tombol _Jelajahi_ di 12 Tema Website:** seluruh 12 tema website sekolah (`classic`, `gradient`, `madrasah`, `nature`, `prestige`, `vocational`, `bento`, `minimal`, `modern-split`, `pkbm`, `playful`, dan `portal`) kini menyesuaikan tinggi hero bersama strip Statistik / Akses Cepat agar pas 1 layar penuh (`100svh` dikurangi tinggi header, banner pengumuman, & ticker secara dinamis), dilengkapi tombol **Jelajahi** yang selaras dengan gaya tiap tema untuk langsung scroll ke konten di bawahnya.
-- **Sinkronisasi Penuh Skema Warna di Seluruh 12 Tema & Shell Website:** seluruh header, footer, ticker pengumuman, hero, dan section pada 12 tema (termasuk `nature`, `prestige`, `playful`, `pkbm`, `vocational`, dan `bento`) kini mengikuti warna utama (`primaryColor`) & warna aksen (`accentColor`) dari **Pengaturan Umum**, disertai fallback warna otomatis di `PublicSiteShell` agar semua sub-halaman publik tetap konsisten.
 
 ## [0.1.0-beta.16] - 2026-12-26
 
