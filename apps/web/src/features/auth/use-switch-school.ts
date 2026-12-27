@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { ME_KEY } from '@/lib/query-client';
+import { setTabSchoolContext } from '@/lib/school-context';
 
 import { fetchMe } from './api';
 
@@ -33,6 +34,9 @@ export function useSwitchSchool() {
       return { school: res.school, me };
     },
     onSuccess: ({ school, me }) => {
+      if (me?.school?.id) {
+        setTabSchoolContext(me.school.id, me.school.name, true);
+      }
       qc.removeQueries({
         predicate: (q) => q.queryKey[0] !== ME_KEY[0] && q.queryKey[0] !== 'auth',
       });

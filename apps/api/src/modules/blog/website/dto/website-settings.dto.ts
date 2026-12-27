@@ -16,10 +16,7 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
-import {
-  WEBSITE_LAYOUT_PRESETS,
-  type WebsiteLayoutPreset,
-} from '../website-config.js';
+import { WEBSITE_LAYOUT_PRESETS, type WebsiteLayoutPreset } from '../website-config.js';
 import { BlankToNull, Trim } from '../../../../common/utils/transforms.js';
 import {
   WebsiteAchievementItemDto,
@@ -407,4 +404,9 @@ export class UpdateWebsiteSettingsDto {
   @IsArray()
   @ArrayMaxSize(12)
   installedThemes?: Record<string, unknown>[];
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  expectedUpdatedAt?: string;
 }

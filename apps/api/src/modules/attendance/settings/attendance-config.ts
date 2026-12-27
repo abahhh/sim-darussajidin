@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { parseObjectConfigSafely } from '../../../common/module-config/module-config.js';
 
 const isoWeekdaySchema = z.number().int().min(1).max(7);
 
@@ -17,7 +18,5 @@ export type AttendanceConfig = z.infer<typeof attendanceConfigSchema>;
 export const DEFAULT_ATTENDANCE_CONFIG: AttendanceConfig = attendanceConfigSchema.parse({});
 
 export function parseAttendanceConfig(raw: unknown): AttendanceConfig {
-  if (!raw || typeof raw !== 'object') return DEFAULT_ATTENDANCE_CONFIG;
-  const parsed = attendanceConfigSchema.safeParse(raw);
-  return parsed.success ? parsed.data : DEFAULT_ATTENDANCE_CONFIG;
+  return parseObjectConfigSafely(attendanceConfigSchema, raw, 'attendance');
 }

@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   ForbiddenException,
   Injectable,
   UnauthorizedException,
@@ -15,6 +16,15 @@ import { setSessionCookie } from './session-cookie.js';
 import { SESSION_COOKIE } from './session-token.js';
 
 export const PASSWORD_CHANGE_REQUIRED = 'PASSWORD_CHANGE_REQUIRED';
+export const SCHOOL_CONTEXT_MISMATCH = 'SCHOOL_CONTEXT_MISMATCH';
+
+const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+const SCHOOL_CONTEXT_EXEMPT_PREFIXES = ['/api/auth/', '/api/platform/', '/api/public/'];
+
+function isSchoolContextExempt(req: Request): boolean {
+  const path = (req.originalUrl || req.url || '').split('?')[0];
+  return SCHOOL_CONTEXT_EXEMPT_PREFIXES.some((prefix) => path.startsWith(prefix));
+}
 
 @Injectable()
 export class SessionGuard implements CanActivate {
@@ -33,6 +43,18 @@ export class SessionGuard implements CanActivate {
     const token = parseCookies(req.headers.cookie)[SESSION_COOKIE];
     const session = token ? await this.auth.validateSession(token) : null;
     if (!token || !session) throw new UnauthorizedException('Sesi tidak valid atau sudah berakhir');
+
+    if (MUTATING_METHODS.has(req.method.toUpperCase()) && !isSchoolContextExempt(req)) {
+      const rawSchoolHeader = req.headers['x-school-id'];
+      const expectedSchoolId = typeof rawSchoolHeader === 'string' ? rawSchoolHeader.trim() : '';
+      if (expectedSchoolId && expectedSchoolId !== session.schoolId) {
+        throw new ConflictException({
+          code: SCHOOL_CONTEXT_MISMATCH,
+          message:
+            'Sekolah aktif sudah berpindah di tab lain. Muat ulang halaman sebelum menyimpan agar data sekolah tidak tertimpa.',
+        });
+      }
+    }
 
     req.authSession = {
       sessionId: session.sessionId,

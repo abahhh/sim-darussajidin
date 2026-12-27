@@ -1,3 +1,5 @@
+import { getTabSchoolId, notifySchoolContextMismatch } from './school-context';
+
 export type ApiErrorDetail = { field: string; messages: string[] };
 
 export class ApiError extends Error {
@@ -23,6 +25,16 @@ type RequestOptions = {
 type ErrorBody = { error?: { code?: unknown; message?: unknown; details?: unknown } };
 
 const REQUEST_TIMEOUT_MS = 25_000;
+const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+function schoolContextHeader(path: string, method: string): Record<string, string> {
+  if (!MUTATING_METHODS.has(method)) return {};
+  if (path.startsWith('/auth/') || path.startsWith('/platform/') || path.startsWith('/public/')) {
+    return {};
+  }
+  const schoolId = getTabSchoolId();
+  return schoolId ? { 'X-School-Id': schoolId } : {};
+}
 
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, signal } = options;
@@ -45,9 +57,12 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
     response = await fetch(`/api${path}`, {
       method,
       credentials: 'same-origin',
-      headers: hasBody
-        ? { 'Content-Type': 'application/json', Accept: 'application/json' }
-        : { Accept: 'application/json' },
+      headers: {
+        ...(hasBody
+          ? { 'Content-Type': 'application/json', Accept: 'application/json' }
+          : { Accept: 'application/json' }),
+        ...schoolContextHeader(path, method),
+      },
       body: hasBody ? JSON.stringify(body) : undefined,
       signal: controller.signal,
     });
@@ -75,6 +90,9 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
     }
     const err = parsed?.error;
     if (err && typeof err.code === 'string' && typeof err.message === 'string') {
+      if (response.status === 409 && err.code === 'SCHOOL_CONTEXT_MISMATCH') {
+        notifySchoolContextMismatch();
+      }
       throw new ApiError(
         response.status,
         err.code,
@@ -117,7 +135,11 @@ export async function apiUpload<T>(path: string, formData: FormData): Promise<T>
     response = await fetch(`/api${path}`, {
       method: 'POST',
       credentials: 'same-origin',
-      headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+      headers: {
+        Accept: 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+        ...schoolContextHeader(path, 'POST'),
+      },
       body: formData,
     });
   } catch {
@@ -133,6 +155,9 @@ export async function apiUpload<T>(path: string, formData: FormData): Promise<T>
     }
     const err = parsed?.error;
     if (err && typeof err.code === 'string' && typeof err.message === 'string') {
+      if (response.status === 409 && err.code === 'SCHOOL_CONTEXT_MISMATCH') {
+        notifySchoolContextMismatch();
+      }
       throw new ApiError(response.status, err.code, err.message);
     }
     throw new ApiError(

@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { z } from 'zod';
+import { parseObjectConfigSafely } from '../../../common/module-config/module-config.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import { dec, round2, ZERO, type Decimal } from '../shared/money.js';
 import { Access } from '../../access/permissions/access.js';
@@ -36,9 +37,7 @@ export type FinanceConfig = z.infer<typeof financeConfigSchema>;
 export const DEFAULT_FINANCE_CONFIG: FinanceConfig = financeConfigSchema.parse({});
 
 export function parseFinanceConfig(raw: unknown): FinanceConfig {
-  if (!raw || typeof raw !== 'object') return DEFAULT_FINANCE_CONFIG;
-  const parsed = financeConfigSchema.safeParse(raw);
-  return parsed.success ? parsed.data : DEFAULT_FINANCE_CONFIG;
+  return parseObjectConfigSafely(financeConfigSchema, raw, 'finance');
 }
 
 export function calculateLateFee(config: FinanceConfig['lateFee'], daysOverdue: number): Decimal {

@@ -13,10 +13,7 @@ import { useUnsavedChanges } from '@/hooks/use-unsaved-changes';
 import { useWebsiteSettings } from '../hooks';
 import { type WebsiteConfig } from '../types';
 import { useSchoolWebsiteHref } from '../use-website-domain';
-import {
-  type WebsiteSettingsFormState,
-  useWebsiteSettingsForm,
-} from './use-website-settings-form';
+import { type WebsiteSettingsFormState, useWebsiteSettingsForm } from './use-website-settings-form';
 import { WebsitePreviewDialog } from './website-preview-dialog';
 
 export type WebsiteSectionContext = {
@@ -32,6 +29,7 @@ export type WebsiteSectionContext = {
 
 function WebsiteSectionForm({
   initialConfig,
+  updatedAt,
   majors,
   teachers,
   extracurriculars,
@@ -48,6 +46,7 @@ function WebsiteSectionForm({
   useTabs = true,
 }: {
   initialConfig: WebsiteConfig;
+  updatedAt?: string | null;
   majors: { code: string; name: string }[];
   teachers: { id: string; name: string; employmentType: string | null; photoUrl: string | null }[];
   extracurriculars: { id: string; name: string; coachName: string; isMandatory: boolean }[];
@@ -63,7 +62,13 @@ function WebsiteSectionForm({
   afterForm?: (ctx: WebsiteSectionContext) => ReactNode;
   useTabs?: boolean;
 }) {
-  const settings = useWebsiteSettingsForm({ initialConfig, majors, initialTab, websiteHref });
+  const settings = useWebsiteSettingsForm({
+    initialConfig,
+    updatedAt,
+    majors,
+    initialTab,
+    websiteHref,
+  });
   const { updateMut, hasUnsavedChanges, tab, setTab, majorUrlError, handleSubmit, onSubmit } =
     settings;
 
@@ -210,8 +215,9 @@ export function WebsiteSectionShell({
         </div>
       ) : (
         <WebsiteSectionForm
-          key={`${JSON.stringify(data.config)}-${data.majors.length}`}
+          key={`${data.schoolSlug ?? ''}-${data.updatedAt ?? ''}-${JSON.stringify(data.config)}-${data.majors.length}`}
           initialConfig={data.config}
+          updatedAt={data.updatedAt}
           majors={data.majors}
           teachers={data.teachers ?? []}
           extracurriculars={data.extracurriculars ?? []}

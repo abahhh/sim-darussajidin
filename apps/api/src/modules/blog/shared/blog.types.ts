@@ -35,6 +35,7 @@ export interface PublicExtracurricularItem {
 
 export interface WebsiteSettingsView {
   schoolSlug: string | null;
+  updatedAt: string | null;
   config: WebsiteConfig;
   majors: { code: string; name: string }[];
   teachers: WebsiteTeacherOption[];

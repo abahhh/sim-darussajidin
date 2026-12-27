@@ -1,12 +1,55 @@
-import { BadRequestException } from '@nestjs/common';
-import type { z } from 'zod';
+import { BadRequestException, Logger } from '@nestjs/common';
+import { z } from 'zod';
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { Access } from '../../modules/access/permissions/access.js';
 import type { ModuleKey } from '../../modules/access/permissions/permissions.js';
 import type { AuditService } from '../../modules/audit/logs/audit.service.js';
 import type { PrismaService } from '../../prisma/prisma.service.js';
 
+const configLogger = new Logger('ModuleConfig');
+
+/**
+ * Mem-parse konfigurasi object berbasis Zod secara aman per-field:
+ * jika 1 field korup/tidak valid, hanya field tersebut yang jatuh ke default,
+ * sedangkan semua field lain yang valid tetap dipertahankan (tidak menghapus seluruh config).
+ */
+export function parseObjectConfigSafely<T extends z.ZodRawShape>(
+  schema: z.ZodObject<T>,
+  raw: unknown,
+  label = 'module',
+): z.infer<z.ZodObject<T>> {
+  const input = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const parsed = schema.safeParse(input);
+  if (parsed.success) return parsed.data;
+
+  const defaults = schema.parse({}) as Record<string, unknown>;
+  const recovered: Record<string, unknown> = { ...defaults };
+  const record = input as Record<string, unknown>;
+  const droppedFields: string[] = [];
+
+  for (const [key, fieldSchema] of Object.entries(schema.shape) as [string, z.ZodType][]) {
+    if (!Object.prototype.hasOwnProperty.call(record, key)) continue;
+    const fieldResult = fieldSchema.safeParse(record[key]);
+    if (fieldResult.success) {
+      recovered[key] = fieldResult.data;
+    } else {
+      droppedFields.push(key);
+    }
+  }
+
+  if (droppedFields.length > 0) {
+    configLogger.warn(
+      `Sebagian field config ${label} tidak valid dan dikembalikan ke default: ${droppedFields.join(', ')}`,
+    );
+  }
+
+  return recovered as z.infer<z.ZodObject<T>>;
+}
+
 export function parseModuleConfig<S extends z.ZodType>(schema: S, raw: unknown): z.infer<S> {
+  if (schema instanceof z.ZodObject) {
+    return parseObjectConfigSafely(schema, raw) as z.infer<S>;
+  }
   const parsed = schema.safeParse(raw && typeof raw === 'object' ? raw : {});
   return parsed.success ? parsed.data : schema.parse({});
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { parseObjectConfigSafely } from '../../../common/module-config/module-config.js';
 import {
   INSTITUTION_TYPES,
   type InstitutionType,
@@ -396,6 +397,5 @@ export type WebsiteConfig = z.infer<typeof websiteConfigSchema>;
 export const DEFAULT_WEBSITE_CONFIG: WebsiteConfig = websiteConfigSchema.parse({});
 
 export function parseWebsiteConfig(raw: unknown): WebsiteConfig {
-  const res = websiteConfigSchema.safeParse(raw && typeof raw === 'object' ? raw : {});
-  return res.success ? res.data : DEFAULT_WEBSITE_CONFIG;
+  return parseObjectConfigSafely(websiteConfigSchema, raw, 'blog.website');
 }

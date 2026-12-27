@@ -118,7 +118,11 @@ export function getWebsiteSettings() {
 }
 
 export function updateWebsiteSettings(
-  body: Partial<WebsiteConfig> & { primaryColor?: string; accentColor?: string },
+  body: Partial<WebsiteConfig> & {
+    primaryColor?: string;
+    accentColor?: string;
+    expectedUpdatedAt?: string;
+  },
 ) {
   return api.put<WebsiteSettingsResponse>('/blog/settings', body);
 }

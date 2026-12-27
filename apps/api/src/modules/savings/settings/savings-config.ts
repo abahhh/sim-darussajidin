@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { parseObjectConfigSafely } from '../../../common/module-config/module-config.js';
 
 const MONEY_RE = /^\d{1,12}(\.\d{1,2})?$/;
 const money = (label: string) =>
@@ -37,7 +38,5 @@ export type SavingsConfig = z.infer<typeof savingsConfigSchema>;
 export const DEFAULT_SAVINGS_CONFIG: SavingsConfig = savingsConfigSchema.parse({});
 
 export function parseSavingsConfig(raw: unknown): SavingsConfig {
-  if (!raw || typeof raw !== 'object') return DEFAULT_SAVINGS_CONFIG;
-  const parsed = savingsConfigSchema.safeParse(raw);
-  return parsed.success ? parsed.data : DEFAULT_SAVINGS_CONFIG;
+  return parseObjectConfigSafely(savingsConfigSchema, raw, 'savings');
 }

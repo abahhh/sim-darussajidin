@@ -293,6 +293,7 @@ export type WebsiteConfig = {
 
 export type WebsiteSettingsResponse = {
   schoolSlug: string | null;
+  updatedAt?: string | null;
   config: WebsiteConfig;
   majors: { code: string; name: string }[];
   teachers?: { id: string; name: string; employmentType: string | null; photoUrl: string | null }[];

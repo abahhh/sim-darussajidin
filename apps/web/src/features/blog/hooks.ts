@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { useMe } from '@/features/auth/use-me';
+
 import * as blogApi from './api';
 
 export function useBlogCategories() {
@@ -110,9 +112,12 @@ export function useDeleteBlogPost() {
 }
 
 export function useWebsiteSettings() {
+  const { data: me } = useMe();
+  const schoolId = me?.school.id ?? '';
   return useQuery({
-    queryKey: ['blog', 'settings'],
+    queryKey: ['blog', 'settings', schoolId],
     queryFn: blogApi.getWebsiteSettings,
+    enabled: Boolean(schoolId),
   });
 }
 

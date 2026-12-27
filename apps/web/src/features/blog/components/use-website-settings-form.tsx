@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
+import { ApiError } from '@/lib/api';
 import { useUpdateWebsiteSettings } from '../hooks';
 import { getInstitutionTerms, RECOMMENDED_LAYOUT } from '../site-terms';
 import {
@@ -27,11 +28,13 @@ import { type SettingsFormValues, settingsSchema } from '../website-settings-sch
 
 export function useWebsiteSettingsForm({
   initialConfig,
+  updatedAt,
   majors,
   initialTab = 'theme',
   websiteHref,
 }: {
   initialConfig: WebsiteConfig;
+  updatedAt?: string | null;
   majors: { code: string; name: string }[];
   initialTab?: string;
   websiteHref?: string;
@@ -98,10 +101,16 @@ export function useWebsiteSettingsForm({
   const [customExtracurriculars, setCustomExtracurriculars] = useState<
     WebsiteCustomExtracurricular[]
   >(() => initialConfig.customExtracurriculars ?? []);
-  const [achievements, setAchievements] = useState<WebsiteAchievementItem[]>(() => initialConfig.achievements ?? []);
-  const [downloads, setDownloads] = useState<WebsiteDownloadItem[]>(() => initialConfig.downloads ?? []);
+  const [achievements, setAchievements] = useState<WebsiteAchievementItem[]>(
+    () => initialConfig.achievements ?? [],
+  );
+  const [downloads, setDownloads] = useState<WebsiteDownloadItem[]>(
+    () => initialConfig.downloads ?? [],
+  );
   const [partnersTitle, setPartnersTitle] = useState(initialConfig.partnersTitle ?? '');
-  const [partners, setPartners] = useState<WebsitePartnerItem[]>(() => initialConfig.partners ?? []);
+  const [partners, setPartners] = useState<WebsitePartnerItem[]>(
+    () => initialConfig.partners ?? [],
+  );
   const [programsTitle, setProgramsTitle] = useState(initialConfig.programsTitle ?? '');
   const programLabel =
     programsTitle.trim() ||
@@ -238,7 +247,10 @@ export function useWebsiteSettingsForm({
         heroTitle: values.heroTitle,
         heroSubtitle: values.heroSubtitle,
         heroImageUrl: values.heroImageUrl || null,
-        heroImages: heroImages.map((u) => u.trim()).filter(Boolean).slice(0, 5),
+        heroImages: heroImages
+          .map((u) => u.trim())
+          .filter(Boolean)
+          .slice(0, 5),
         principalName: values.principalName,
         principalTitle: values.principalTitle,
         principalPhotoUrl: values.principalPhotoUrl || null,
@@ -280,7 +292,12 @@ export function useWebsiteSettingsForm({
         programs: cleanPrograms,
         pages: pages
           .map((p) => ({
-            slug: p.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60),
+            slug: p.slug
+              .trim()
+              .toLowerCase()
+              .replace(/[^a-z0-9-]+/g, '-')
+              .replace(/^-+|-+$/g, '')
+              .slice(0, 60),
             title: p.title.trim(),
             content: p.content,
             showInNav: p.showInNav,
@@ -305,24 +322,64 @@ export function useWebsiteSettingsForm({
           }))
           .filter((item) => item.label.length > 0 && item.target.length > 0),
         events: events
-          .map((ev) => ({ ...ev, id: ev.id.trim() || `ev-${Date.now()}`, title: ev.title.trim(), startDate: ev.startDate.trim(), endDate: ev.endDate.trim(), time: ev.time.trim(), location: ev.location.trim(), description: ev.description.trim() }))
+          .map((ev) => ({
+            ...ev,
+            id: ev.id.trim() || `ev-${Date.now()}`,
+            title: ev.title.trim(),
+            startDate: ev.startDate.trim(),
+            endDate: ev.endDate.trim(),
+            time: ev.time.trim(),
+            location: ev.location.trim(),
+            description: ev.description.trim(),
+          }))
           .filter((ev) => ev.title.length > 0 && ev.startDate.length > 0),
         showTeachersPublic,
         teacherProfiles,
         showExtracurricularsPublic,
         extracurricularExtras,
         customExtracurriculars: customExtracurriculars
-          .map((ex) => ({ ...ex, id: ex.id.trim() || `ex-${Date.now()}`, name: ex.name.trim(), coachName: ex.coachName.trim(), schedule: ex.schedule.trim(), description: ex.description.trim(), photoUrl: ex.photoUrl?.trim() || null }))
+          .map((ex) => ({
+            ...ex,
+            id: ex.id.trim() || `ex-${Date.now()}`,
+            name: ex.name.trim(),
+            coachName: ex.coachName.trim(),
+            schedule: ex.schedule.trim(),
+            description: ex.description.trim(),
+            photoUrl: ex.photoUrl?.trim() || null,
+          }))
           .filter((ex) => ex.name.length > 0),
         achievements: achievements
-          .map((ac) => ({ ...ac, id: ac.id.trim() || `ac-${Date.now()}`, title: ac.title.trim(), studentOrTeam: ac.studentOrTeam.trim(), year: ac.year.trim(), category: ac.category.trim(), description: ac.description.trim(), photoUrl: ac.photoUrl?.trim() || null }))
+          .map((ac) => ({
+            ...ac,
+            id: ac.id.trim() || `ac-${Date.now()}`,
+            title: ac.title.trim(),
+            studentOrTeam: ac.studentOrTeam.trim(),
+            year: ac.year.trim(),
+            category: ac.category.trim(),
+            description: ac.description.trim(),
+            photoUrl: ac.photoUrl?.trim() || null,
+          }))
           .filter((ac) => ac.title.length > 0),
         downloads: downloads
-          .map((dl) => ({ ...dl, id: dl.id.trim() || `dl-${Date.now()}`, title: dl.title.trim(), category: dl.category.trim(), url: dl.url.trim(), description: dl.description.trim(), publishedDate: dl.publishedDate.trim() }))
+          .map((dl) => ({
+            ...dl,
+            id: dl.id.trim() || `dl-${Date.now()}`,
+            title: dl.title.trim(),
+            category: dl.category.trim(),
+            url: dl.url.trim(),
+            description: dl.description.trim(),
+            publishedDate: dl.publishedDate.trim(),
+          }))
           .filter((dl) => dl.title.length > 0 && dl.url.length > 0),
         partnersTitle: partnersTitle.trim(),
         partners: partners
-          .map((p) => ({ id: p.id.trim() || `pt-${Date.now()}`, name: p.name.trim(), logoUrl: p.logoUrl?.trim() || null, category: p.category.trim(), websiteUrl: p.websiteUrl.trim() }))
+          .map((p) => ({
+            id: p.id.trim() || `pt-${Date.now()}`,
+            name: p.name.trim(),
+            logoUrl: p.logoUrl?.trim() || null,
+            category: p.category.trim(),
+            websiteUrl: p.websiteUrl.trim(),
+          }))
           .filter((p) => p.name.length > 0),
         customHtml,
         customCss,
@@ -330,6 +387,7 @@ export function useWebsiteSettingsForm({
         customFooterHtml,
         activeCommunityThemeId,
         installedThemes,
+        ...(updatedAt ? { expectedUpdatedAt: updatedAt } : {}),
       },
       {
         onSuccess: () =>
@@ -341,6 +399,18 @@ export function useWebsiteSettingsForm({
                 }
               : undefined,
           }),
+        onError: (err) => {
+          if (err instanceof ApiError && err.code === 'WEBSITE_CONFIG_CONFLICT') {
+            toast.warning(err.message, {
+              id: 'website-config-conflict',
+              duration: Infinity,
+              action: {
+                label: 'Muat ulang',
+                onClick: () => window.location.reload(),
+              },
+            });
+          }
+        },
       },
     );
   };
@@ -387,12 +457,26 @@ export function useWebsiteSettingsForm({
     successMessage?: string,
   ) => {
     try {
-      await updateMut.mutateAsync(patch);
+      await updateMut.mutateAsync({
+        ...patch,
+        ...(updatedAt ? { expectedUpdatedAt: updatedAt } : {}),
+      });
       if (successMessage) {
         toast.success(successMessage);
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Gagal menyimpan perubahan.');
+      if (err instanceof ApiError && err.code === 'WEBSITE_CONFIG_CONFLICT') {
+        toast.warning(err.message, {
+          id: 'website-config-conflict',
+          duration: Infinity,
+          action: {
+            label: 'Muat ulang',
+            onClick: () => window.location.reload(),
+          },
+        });
+      } else {
+        toast.error(err instanceof Error ? err.message : 'Gagal menyimpan perubahan.');
+      }
       throw err;
     }
   };

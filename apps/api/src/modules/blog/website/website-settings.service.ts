@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { Access } from '../../access/permissions/access.js';
 import { AuditService } from '../../audit/logs/audit.service.js';
@@ -22,7 +22,7 @@ export class WebsiteSettingsService {
       }),
       this.prisma.schoolModule.findUnique({
         where: { schoolId_moduleKey: { schoolId: access.schoolId, moduleKey: 'blog' } },
-        select: { config: true },
+        select: { config: true, updatedAt: true },
       }),
     ]);
     const [majors, teachers, extracurriculars] = await Promise.all([
@@ -32,6 +32,7 @@ export class WebsiteSettingsService {
     ]);
     return {
       schoolSlug: school?.slug ?? null,
+      updatedAt: mod?.updatedAt ? mod.updatedAt.toISOString() : null,
       config: {
         ...parseWebsiteConfig(mod?.config),
         institutionType: toInstitutionType(school?.institutionType),
@@ -83,9 +84,20 @@ export class WebsiteSettingsService {
       }),
       this.prisma.schoolModule.findUnique({
         where: { schoolId_moduleKey: { schoolId: access.schoolId, moduleKey: 'blog' } },
-        select: { config: true },
+        select: { config: true, updatedAt: true },
       }),
     ]);
+    if (
+      dto.expectedUpdatedAt &&
+      mod?.updatedAt &&
+      mod.updatedAt.toISOString() !== dto.expectedUpdatedAt
+    ) {
+      throw new ConflictException({
+        code: 'WEBSITE_CONFIG_CONFLICT',
+        message:
+          'Pengaturan website baru saja diubah di tab atau perangkat lain. Muat ulang halaman sebelum menyimpan agar perubahan terbaru tidak tertimpa.',
+      });
+    }
     const before = parseWebsiteConfig(mod?.config);
     const cleanedMissions =
       dto.missions !== undefined
@@ -183,10 +195,24 @@ export class WebsiteSettingsService {
       ...(dto.installedThemes !== undefined ? { installedThemes: dto.installedThemes } : {}),
     });
 
-    await this.prisma.$transaction(async (tx) => {
-      await tx.schoolModule.update({
+    const updatedAt = await this.prisma.$transaction(async (tx) => {
+      if (dto.expectedUpdatedAt) {
+        const latest = await tx.schoolModule.findUnique({
+          where: { schoolId_moduleKey: { schoolId: access.schoolId, moduleKey: 'blog' } },
+          select: { updatedAt: true },
+        });
+        if (latest?.updatedAt && latest.updatedAt.toISOString() !== dto.expectedUpdatedAt) {
+          throw new ConflictException({
+            code: 'WEBSITE_CONFIG_CONFLICT',
+            message:
+              'Pengaturan website baru saja diubah di tab atau perangkat lain. Muat ulang halaman sebelum menyimpan agar perubahan terbaru tidak tertimpa.',
+          });
+        }
+      }
+      const updated = await tx.schoolModule.update({
         where: { schoolId_moduleKey: { schoolId: access.schoolId, moduleKey: 'blog' } },
         data: { config: merged },
+        select: { updatedAt: true },
       });
       if (dto.primaryColor !== undefined || dto.accentColor !== undefined) {
         await tx.school.update({
@@ -208,6 +234,7 @@ export class WebsiteSettingsService {
         before,
         after: merged,
       });
+      return updated.updatedAt.toISOString();
     });
 
     const [majors, teachers, extracurriculars] = await Promise.all([
@@ -217,6 +244,7 @@ export class WebsiteSettingsService {
     ]);
     return {
       schoolSlug: school?.slug ?? null,
+      updatedAt,
       config: merged,
       majors,
       teachers,
