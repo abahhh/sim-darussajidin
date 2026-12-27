@@ -7,6 +7,15 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
+## [0.1.0-beta.19] - 2026-12-27
+
+### Keamanan Data & Stabilitas Multi-Sekolah
+
+- **Proteksi Global Anti-Timpa Lintas Sekolah di Multi-Tab (`X-School-Id`):** seluruh request mutasi (`POST`, `PUT`, `PATCH`, `DELETE`) pada 20+ modul kini mengirim konteks sekolah aktif milik tab pengirim dan divalidasi di `SessionGuard` — jika tab lain berpindah sekolah, penyimpanan langsung ditolak (`409 SCHOOL_CONTEXT_MISMATCH`) disertai notifikasi *real-time* antar-tab (`BroadcastChannel`) agar data antar-sekolah tidak pernah saling menimpa.
+- **Optimistic Locking Pengaturan Website (`expectedUpdatedAt`):** `GET/PUT /api/blog/settings` kini memverifikasi `updatedAt` secara atomik di database, sehingga pengeditan bersamaan dari beberapa tab, browser, atau admin berbeda untuk sekolah yang sama tidak dapat saling menimpa (`409 WEBSITE_CONFIG_CONFLICT`).
+- **Parser Konfigurasi Tangguh Per-Field (`parseObjectConfigSafely`):** seluruh parser config modul (`website`, `finance`, `savings`, `attendance`, dan `module-config`) kini melakukan pemulihan per-field — jika 1 field korup/tidak valid, hanya field tersebut yang jatuh ke default sementara semua data valid lainnya tetap utuh (tidak lagi mereset seluruh config ke default kosong), dilengkapi isolasi cache query per `schoolId` serta unit test & E2E test otomatis.
+- **Stabilitas Boot Frontend & Pemulihan Chunk Otomatis:** menambahkan `AppHydrateFallback` pada root router (menghilangkan warning `No HydrateFallback` dan layar blank saat memuat chunk awal), membatasi timeout `siteForHost` menjadi 4,5 detik, serta auto-reload 1x saat terjadi *stale chunk* pasca-update (`simschool update`).
+
 ## [0.1.0-beta.18] - 2026-12-27
 
 ### Penyempurnaan Website
