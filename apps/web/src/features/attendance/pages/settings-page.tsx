@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useConfirm } from '@/hooks/use-confirm';
-import { AlertCircle, Loader2, Plus, Trash2 } from 'lucide-react';
+import { AlertCircle, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -14,16 +13,10 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api';
 
-import {
-  attendanceKeys,
-  formatDateId,
-  WEEKDAY_LABELS,
-  type AttendanceSettings,
-  type Holiday,
-} from '../api';
+import { attendanceKeys, WEEKDAY_LABELS, type AttendanceSettings } from '../api';
+import { HolidaysCard } from '../components/holidays-card';
 
 export function Component() {
-  const confirm = useConfirm();
   const qc = useQueryClient();
 
   const settingsQ = useQuery({
@@ -47,40 +40,6 @@ export function Component() {
       setCorrection(null);
       void qc.invalidateQueries({ queryKey: ['attendance', 'day'] });
       toast.success('Pengaturan absensi disimpan');
-    },
-  });
-
-  const holidaysQ = useQuery({
-    queryKey: attendanceKeys.holidays,
-    queryFn: () => api.get<Holiday[]>('/attendance/holidays'),
-  });
-  const [hDate, setHDate] = useState('');
-  const [hEndDate, setHEndDate] = useState('');
-  const [hName, setHName] = useState('');
-  const addMut = useMutation({
-    mutationFn: () =>
-      api.post<Holiday[]>('/attendance/holidays', {
-        date: hDate,
-        ...(hEndDate ? { endDate: hEndDate } : {}),
-        name: hName,
-      }),
-    onSuccess: (created) => {
-      void qc.invalidateQueries({ queryKey: attendanceKeys.holidays });
-      void qc.invalidateQueries({ queryKey: ['attendance', 'day'] });
-      setHDate('');
-      setHEndDate('');
-      setHName('');
-      toast.success(
-        created.length > 1 ? `${created.length} hari libur ditambahkan` : 'Hari libur ditambahkan',
-      );
-    },
-  });
-  const delMut = useMutation({
-    mutationFn: (id: string) => api.delete<void>(`/attendance/holidays/${id}`),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: attendanceKeys.holidays });
-      void qc.invalidateQueries({ queryKey: ['attendance', 'day'] });
-      toast.success('Hari libur dihapus');
     },
   });
 
@@ -169,111 +128,7 @@ export function Component() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Hari Libur</CardTitle>
-            <CardDescription>
-              Tanggal libur otomatis ditandai &ldquo;L&rdquo; dan tidak dihitung dalam persentase
-              kehadiran.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <form
-              className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                addMut.mutate();
-              }}
-            >
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="hol-date">Tanggal mulai</Label>
-                <Input
-                  id="hol-date"
-                  type="date"
-                  required
-                  value={hDate}
-                  onChange={(e) => {
-                    const next = e.target.value;
-                    setHDate(next);
-                    if (hEndDate && next && hEndDate < next) setHEndDate(next);
-                  }}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="hol-end-date">Sampai tanggal (opsional)</Label>
-                <Input
-                  id="hol-end-date"
-                  type="date"
-                  min={hDate || undefined}
-                  value={hEndDate}
-                  onChange={(e) => setHEndDate(e.target.value)}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5 sm:col-span-2">
-                <Label htmlFor="hol-name">Keterangan</Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="hol-name"
-                    required
-                    maxLength={120}
-                    placeholder="Contoh: Libur Natal atau Libur Semester Ganjil"
-                    className="flex-1"
-                    value={hName}
-                    onChange={(e) => setHName(e.target.value)}
-                  />
-                  <Button type="submit" disabled={addMut.isPending}>
-                    <Plus className="size-4" aria-hidden="true" />
-                    Tambah
-                  </Button>
-                </div>
-              </div>
-            </form>
-            {addMut.error && (
-              <Alert variant="destructive">
-                <AlertCircle aria-hidden="true" />
-                <AlertDescription>{addMut.error.message}</AlertDescription>
-              </Alert>
-            )}
-
-            {holidaysQ.isLoading ? (
-              <Skeleton className="h-16 w-full" />
-            ) : (holidaysQ.data ?? []).length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">
-                Belum ada hari libur terdaftar.
-              </p>
-            ) : (
-              <ul
-                className="flex max-h-80 flex-col divide-y overflow-y-auto rounded-lg border"
-                data-testid="att-holidays"
-              >
-                {(holidaysQ.data ?? []).map((h) => (
-                  <li key={h.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-medium">{h.name}</div>
-                      <div className="text-xs text-muted-foreground">{formatDateId(h.date)}</div>
-                    </div>
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="ghost"
-                      aria-label={`Hapus ${h.name}`}
-                      disabled={delMut.isPending}
-                      onClick={() =>
-                        void confirm({
-                          title: `Hapus hari libur "${h.name}"?`,
-                          confirmLabel: 'Hapus',
-                          destructive: true,
-                        }).then((ok) => ok && delMut.mutate(h.id))
-                      }
-                    >
-                      <Trash2 className="size-4" aria-hidden="true" />
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
+        <HolidaysCard />
       </div>
     </div>
   );

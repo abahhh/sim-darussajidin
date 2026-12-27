@@ -7,12 +7,19 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
+## [0.1.0-beta.23] - 2026-12-28
+
+### Absensi — Generator Hari Libur Nasional Indonesia, Pengelompokan Rentang, & Edit Inline
+
+- **Generate Hari Libur Nasional Indonesia 1-Klik (`POST /api/attendance/holidays/generate-indonesia`):** preset lengkap SKB 3 Menteri untuk 2026 & 2027 (termasuk opsi **Sertakan Cuti Bersama**) serta perhitungan kalender dinamis tanpa dependency eksternal untuk tahun 2020–2100 (tanggal tetap, Paskah/Jumat Agung/Kenaikan Gregorian, kalender Hijriah `islamic-umalqura`, dan Tahun Baru Imlek). Tanggal yang sudah diinput manual otomatis dilewati (tidak menimpa data lama).
+- **Tampilan Rentang 1 Baris & Edit/Hapus Rentang Atomik:** tanggal libur berurutan dengan keterangan sama kini otomatis tampil sebagai 1 baris rentang (mis. `14 hari`) di Pengaturan Absensi, dilengkapi edit *inline* tanggal mulai/selesai/keterangan (`PUT /api/attendance/holidays/range` & `PATCH /api/attendance/holidays/:id`) serta hapus 1 rentang sekaligus (`POST /api/attendance/holidays/bulk-delete`).
+
 ## [0.1.0-beta.22] - 2026-12-27
 
 ### Backup & Restore 1-File Lengkap (Database + Media)
 
 - **Backup 1-File Bundle (`simschool backup`):** kini menghasilkan 1 arsip `simschool-YYYYMMDD-HHMMSS.tar.gz` (`chmod 600`) yang membungkus `database.dump`, seluruh folder media `storage/` (logo sekolah, logo lembaga, foto hero, galeri, dokumen PPDB, media CBT — mengecualikan `geoip/` bawaan image), dan `meta.txt`, termasuk fallback aman saat container `api` sedang berhenti.
-- **Restore 1-Perintah Identik & Proteksi Anti-Rusak (`simschool restore`):** otomatis mendeteksi arsip `.tar.gz` (memulihkan DB + seluruh `storage/` sekaligus) sekaligus tetap mendukung file `.dump` lama (*backward-compatible*), mengenali path relatif dari direktori asal user, serta memvalidasi ukuran & header `PGDMP` + `pg_restore -l` **sebelum** menyentuh container atau menjalankan `DROP DATABASE` agar file kosong/korup tidak pernah menghapus data aktif.
+- **Restore 1-Perintah Identik & Proteksi Anti-Rusak (`simschool restore`):** otomatis mendeteksi arsip `.tar.gz` (memulihkan DB + seluruh `storage/` sekaligus) sekaligus tetap mendukung file `.dump` lama (_backward-compatible_), mengenali path relatif dari direktori asal user, serta memvalidasi ukuran & header `PGDMP` + `pg_restore -l` **sebelum** menyentuh container atau menjalankan `DROP DATABASE` agar file kosong/korup tidak pernah menghapus data aktif.
 
 ## [0.1.0-beta.21] - 2026-12-27
 
