@@ -7,6 +7,13 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
+## [0.1.0-beta.22] - 2026-12-27
+
+### Backup & Restore 1-File Lengkap (Database + Media)
+
+- **Backup 1-File Bundle (`simschool backup`):** kini menghasilkan 1 arsip `simschool-YYYYMMDD-HHMMSS.tar.gz` (`chmod 600`) yang membungkus `database.dump`, seluruh folder media `storage/` (logo sekolah, logo lembaga, foto hero, galeri, dokumen PPDB, media CBT — mengecualikan `geoip/` bawaan image), dan `meta.txt`, termasuk fallback aman saat container `api` sedang berhenti.
+- **Restore 1-Perintah Identik & Proteksi Anti-Rusak (`simschool restore`):** otomatis mendeteksi arsip `.tar.gz` (memulihkan DB + seluruh `storage/` sekaligus) sekaligus tetap mendukung file `.dump` lama (*backward-compatible*), mengenali path relatif dari direktori asal user, serta memvalidasi ukuran & header `PGDMP` + `pg_restore -l` **sebelum** menyentuh container atau menjalankan `DROP DATABASE` agar file kosong/korup tidak pernah menghapus data aktif.
+
 ## [0.1.0-beta.21] - 2026-12-27
 
 ### Halaman Lembaga & Berbagi Media Institusi
