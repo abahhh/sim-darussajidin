@@ -29,6 +29,7 @@ export const PAID_MODULE_KEYS: readonly ModuleKey[] = MODULE_KEYS.filter((k) => 
 export const PERMISSIONS = [
   { code: 'tahfizh.grade.read', moduleKey: 'tahfizh', label: 'Lihat rekap nilai semester Tahfizh' },
   { code: 'tahfizh.grade.manage', moduleKey: 'tahfizh', label: 'Kelola rekap nilai semester Tahfizh' },
+  { code: 'tahfizh.grade.publish', moduleKey: 'tahfizh', label: 'Terbitkan dan tarik rapor Tahfizh' },
   { code: 'tahfizh.exam.read', moduleKey: 'tahfizh', label: 'Lihat nilai ujian Tahfizh' },
   { code: 'tahfizh.exam.manage', moduleKey: 'tahfizh', label: 'Input dan ubah nilai ujian Tahfizh' },
   { code: 'tahfizh.recap.read', moduleKey: 'tahfizh', label: 'Lihat rekapitulasi Tahfizh' },

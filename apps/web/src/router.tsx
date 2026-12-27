@@ -192,6 +192,7 @@ const appRoutes: RouteObject[] = [
           { index: true, lazy: () => import('@/features/portal/pages/dashboard-page') },
           { path: 'finance', lazy: () => import('@/features/portal/pages/finance-page') },
           { path: 'attendance', lazy: () => import('@/features/portal/pages/attendance-page') },
+          { path: 'tahfizh', lazy: () => import('@/features/portal/pages/tahfizh-page') },
           { path: 'savings', lazy: () => import('@/features/portal/pages/savings-page') },
           { path: 'discipline', lazy: () => import('@/features/portal/pages/discipline-page') },
           { path: 'safety', lazy: () => import('@/features/portal/pages/safety-page') },

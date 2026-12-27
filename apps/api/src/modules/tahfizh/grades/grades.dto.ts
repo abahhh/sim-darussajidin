@@ -1,4 +1,4 @@
-import { IsInt, IsISO8601, IsOptional, IsString, IsUUID, Max, MaxLength, Min, ValidateIf } from 'class-validator';
+import { IsInt, IsISO8601, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
 export class GradeQueryDto {
   @IsUUID() termId!: string;
   @IsUUID() halaqahId!: string;
@@ -17,4 +17,14 @@ export class SaveGradeDto {
 
 export class ReportQueryDto {
   @IsUUID() termId!: string;
+}
+
+export class ReportVersionDto {
+  @IsISO8601() previousVersion!: string;
+}
+export class PublishReportDto extends ReportVersionDto {
+  @IsString() @MinLength(1) @MaxLength(160) schoolName!: string;
+  @IsString() @MaxLength(160) place!: string;
+  @Matches(/^\d{4}-\d{2}-\d{2}$/) date!: string;
+  @IsString() @MaxLength(160) coordinator!: string;
 }

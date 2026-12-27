@@ -30,7 +30,7 @@ type Source = {
   juzSummaries:{juz:number;count:number;average:number|null}[];
 };
 type Snapshot = Source & {manual:Manual;level:number|string|null;note:string;result:{score:number;grade:string}};
-type GradeData = {source:Source;saved:{snapshot:Snapshot;version:string}|null};
+type GradeData = {source:Source;saved:{snapshot:Snapshot;version:string;publishedAt:string|null}|null};
 const gradeLabel = (n:number) => n>89?'MUMTAZ':n>79?'JAYYID JIDDAN':n>69?'JAYYID':n>59?'MAQBUL':n>49?'DHOIF':'MARDUD';
 const valid = (s:string) => /^\d+$/.test(s) && Number(s)<=100;
 const blocks = (n:number|null) => n===null?'—': [ [Math.floor(n/80),'juz'], [Math.floor(n%80/8),'lembar'], [n%8,'blok'] ].filter(([v])=>v!==0).map(([v,u])=>v+' '+u).join(' ') || '0 blok';
@@ -64,6 +64,7 @@ function GradeEditor({initial,canManage,groupId,studentId,termId}:{initial:Grade
     seriousness:initial.saved?String(initial.saved.snapshot.manual.seriousness):'',
   });
   const [note,setNote]=useState(initial.saved?.snapshot.note??'');
+  const published=!!data.saved?.publishedAt;
   const view=editing||!data.saved?data.source:data.saved.snapshot;
   const level=view.totalBlocks===null?null:Math.min(6,Math.max(1,Math.ceil(view.totalBlocks/400)));
   const automatic=[['Capaian hafalan',view.totals.achievement],['Usaha dan ikhtiar',view.totals.effort],['Kelancaran',view.fluency]] as const;
@@ -72,7 +73,7 @@ function GradeEditor({initial,canManage,groupId,studentId,termId}:{initial:Grade
   const displayed=!editing&&data.saved?data.saved.snapshot.result.score:score;
   const mutation=useMutation({
     mutationFn:()=>api.put<GradeData>(path+'/'+studentId,{ termId,halaqahId:groupId,tajwid:Number(manual.tajwid),akhlak:Number(manual.akhlak),adab:Number(manual.adab),seriousness:Number(manual.seriousness),note,previousVersion:data.saved?.version??null }),
-    onSuccess:(result)=>{setData(result);setEditing(false);qc.setQueryData([...key,'list',termId,groupId,studentId],result);qc.removeQueries({queryKey:[...key,'list'],type:'inactive'});toast.success('Rekap nilai semester tersimpan');},
+    onSuccess:(result)=>{void qc.invalidateQueries({queryKey:['tahfizh','reports']});setData(result);setEditing(false);qc.setQueryData([...key,'list',termId,groupId,studentId],result);qc.removeQueries({queryKey:[...key,'list'],type:'inactive'});toast.success('Rekap nilai semester tersimpan');},
     onError:(e)=>toast.error(errorText(e,'Gagal menyimpan nilai')),
   });
   const refresh=async()=>{
@@ -81,13 +82,14 @@ function GradeEditor({initial,canManage,groupId,studentId,termId}:{initial:Grade
       const result=await api.get<GradeData>(path+'?'+new URLSearchParams({termId,halaqahId:groupId,studentId}));
       setData(result);
       if(result.saved){setManual({tajwid:String(result.saved.snapshot.manual.tajwid),akhlak:String(result.saved.snapshot.manual.akhlak),adab:String(result.saved.snapshot.manual.adab),seriousness:String(result.saved.snapshot.manual.seriousness)});setNote(result.saved.snapshot.note);}
-      setEditing(true);
+      setEditing(!result.saved?.publishedAt);
     }catch(e){toast.error(errorText(e,'Gagal memuat nilai terbaru'));}
   };
   return <div className="space-y-4">
     <Card><CardContent className="space-y-3">
       <div className="flex flex-wrap justify-between gap-3"><div><h2 className="text-lg font-semibold">{view.student.name}</h2><p className="text-sm text-muted-foreground">{view.halaqah.name} · {view.term.year} · {view.term.name}</p></div>
-      {data.saved&&!editing&&canManage&&<Button type="button" variant="outline" onClick={()=>void refresh()}>Perbarui nilai</Button>}</div>
+      {data.saved&&!editing&&canManage&&!published&&<Button type="button" variant="outline" onClick={()=>void refresh()}>Perbarui nilai</Button>}</div>
+      {published&&<p className="rounded-md border p-2 text-sm font-medium">Rapor telah diterbitkan. Tarik rapor di menu Rapor Tahfizh sebelum mengubah nilai.</p>}
       <p className="text-sm">{editing?'Pratinjau nilai terkini (belum disimpan)':data.saved?'Rekap semester tersimpan — tidak berubah otomatis':'Belum ada rekap tersimpan'}</p>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground">Total hafalan</p><p className="text-lg font-semibold">{blocks(view.totalBlocks)}</p></div>
@@ -134,6 +136,6 @@ export function Component(){
     </div></CardContent></Card>
     {options.isLoading&&<p>Memuat pilihan...</p>}
     {options.error&&<p role="alert">{errorText(options.error,'Gagal memuat pilihan')} <Button variant="outline" onClick={()=>void options.refetch()}>Coba lagi</Button></p>}
-    {!termId||!student?<p className="text-sm text-muted-foreground">Pilih tahun pelajaran, semester, halaqah, dan santri.</p>:query.isLoading?<p>Memuat rekap nilai...</p>:query.error?<p role="alert">{errorText(query.error,'Gagal memuat rekap nilai')} <Button variant="outline" onClick={()=>void query.refetch()}>Coba lagi</Button></p>:query.data?<GradeEditor key={termId+':'+groupId+':'+studentId} initial={query.data} canManage={canManage} groupId={groupId} studentId={studentId} termId={termId}/>:null}
+    {!termId||!student?<p className="text-sm text-muted-foreground">Pilih tahun pelajaran, semester, halaqah, dan santri.</p>:query.isLoading?<p>Memuat rekap nilai...</p>:query.error?<p role="alert">{errorText(query.error,'Gagal memuat rekap nilai')} <Button variant="outline" onClick={()=>void query.refetch()}>Coba lagi</Button></p>:query.data?<GradeEditor key={termId+':'+groupId+':'+studentId+':'+(query.data.saved?.version??'new')+':'+(query.data.saved?.publishedAt??'draft')} initial={query.data} canManage={canManage} groupId={groupId} studentId={studentId} termId={termId}/>:null}
   </div>;
 }

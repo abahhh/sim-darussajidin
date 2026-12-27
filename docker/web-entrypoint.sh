@@ -24,3 +24,5 @@ window.__SIMSCHOOL_CONFIG__ = {
   demoAdminPassword: "${DEMO_PASS_ESC}",
 };
 EOF
+
+chmod 0644 /usr/share/nginx/html/runtime-config.js

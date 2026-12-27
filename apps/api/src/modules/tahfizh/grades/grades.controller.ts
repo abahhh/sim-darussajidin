@@ -4,7 +4,7 @@ import { RequireModule } from '../../../common/decorators/require-module.decorat
 import { RequirePermission } from '../../../common/decorators/require-permission.decorator.js';
 import { UuidParam } from '../../../common/pipes/uuid-param.pipe.js';
 import type { Access } from '../../access/permissions/access.js';
-import { GradeQueryDto, SaveGradeDto, ReportQueryDto } from './grades.dto.js';
+import { GradeQueryDto, SaveGradeDto, ReportQueryDto, PublishReportDto, ReportVersionDto } from './grades.dto.js';
 import { TahfizhGradesService } from './grades.service.js';
 
 @Controller('tahfizh/grades')
@@ -20,6 +20,16 @@ export class TahfizhGradesController {
   @Get('reports/:id')
   @RequirePermission('tahfizh.grade.read')
   report(@CurrentAccess() access: Access, @UuidParam('id') id: string) { return this.service.report(access, id); }
+  @Put('reports/:id/publish')
+  @RequirePermission('tahfizh.grade.publish')
+  publish(@CurrentAccess() access: Access, @UuidParam('id') id: string, @Body() dto: PublishReportDto) {
+    return this.service.publish(access, id, dto);
+  }
+  @Put('reports/:id/withdraw')
+  @RequirePermission('tahfizh.grade.publish')
+  withdraw(@CurrentAccess() access: Access, @UuidParam('id') id: string, @Body() dto: ReportVersionDto) {
+    return this.service.withdraw(access, id, dto);
+  }
   @Get()
   @RequirePermission('tahfizh.grade.read')
   read(@CurrentAccess() access: Access, @Query() query: GradeQueryDto) { return this.service.read(access, query); }

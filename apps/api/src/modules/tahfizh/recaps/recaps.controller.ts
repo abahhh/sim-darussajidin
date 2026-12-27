@@ -14,6 +14,9 @@ export class TahfizhRecapsController {
   @Get('options')
   @RequirePermission('tahfizh.recap.read')
   options(@CurrentAccess() access: Access, @Query() query: RecapMonthDto) { return this.service.options(access, query.month); }
+  @Get('dashboard')
+  @RequirePermission('tahfizh.recap.read')
+  dashboard(@CurrentAccess() access: Access, @Query() query: RecapMonthDto) { return this.service.dashboard(access, query.month); }
   @Get()
   @RequirePermission('tahfizh.recap.read')
   list(@CurrentAccess() access: Access, @Query() query: RecapQueryDto) { return this.service.list(access, query); }

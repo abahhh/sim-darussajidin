@@ -11,7 +11,7 @@ export type ReportSnapshot = {
   manual:{tajwid:number;akhlak:number;adab:number;seriousness:number};
   note:string;result:{score:number;grade:string};
 };
-export type Report = {id:string;snapshot:ReportSnapshot;savedAt:string;schoolName:string};
+export type Report = {id:string;snapshot:ReportSnapshot;savedAt:string;schoolName:string;publishedAt?:string|null;publicationSettings?:PrintSettings|null};
 export type PrintSettings = {schoolName:string;place:string;date:string;coordinator:string};
 const fmt = new Intl.NumberFormat('id-ID',{maximumFractionDigits:2});
 const num = (n:number|null|undefined) => n == null ? '—' : fmt.format(n);

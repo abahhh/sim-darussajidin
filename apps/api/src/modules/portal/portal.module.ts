@@ -18,6 +18,7 @@ import { PortalAlumniController } from './modules/portal-alumni.controller.js';
 import { PortalHabitsController } from './modules/portal-habits.controller.js';
 import { PortalPklController } from './modules/portal-pkl.controller.js';
 import { PortalTimetableController } from './modules/portal-timetable.controller.js';
+import { PortalTahfizhController } from './modules/portal-tahfizh.controller.js';
 import { PortalSafetyController } from './modules/portal-safety.controller.js';
 import { PortalCbtMediaController } from './modules/portal-cbt-media.controller.js';
 import { PortalModulesController } from './modules/portal-modules.controller.js';
@@ -54,6 +55,7 @@ import { StudentSessionGuard } from './auth/student-session.guard.js';
     PortalAlumniController,
     PortalPklController,
     PortalTimetableController,
+    PortalTahfizhController,
   ],
   providers: [PortalService, PortalFinanceService, PortalSavingsService, StudentSessionGuard],
 })
