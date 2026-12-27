@@ -178,7 +178,7 @@ export function BentoNewsAndCta({
 
       {ppdbOpen && (
         <BentoSection band={ctaBand} border={surface.borderLight}>
-          <div className="relative overflow-hidden rounded-3xl border border-white/12 bg-zinc-950 px-5 py-6 text-white sm:px-8 sm:py-8">
+          <div className="relative overflow-hidden rounded-3xl border border-white/12 bg-sidebar px-5 py-6 text-white sm:px-8 sm:py-8">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -right-24 -bottom-24 size-80 rounded-full opacity-35 blur-3xl"

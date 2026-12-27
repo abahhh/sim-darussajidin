@@ -106,7 +106,7 @@ export const THEME_SURFACES: Record<WebsiteLayoutPreset, ThemeSurface> = {
   playful: {
     light: THEME_STYLES.playful.bandA,
     tinted: THEME_STYLES.playful.bandB,
-    borderLight: 'border-amber-200/60',
+    borderLight: 'border-sidebar-primary/30',
     borderDark: 'border-white/15',
   },
   prestige: {
@@ -118,7 +118,7 @@ export const THEME_SURFACES: Record<WebsiteLayoutPreset, ThemeSurface> = {
   nature: {
     light: THEME_STYLES.nature.bandA,
     tinted: THEME_STYLES.nature.bandB,
-    borderLight: 'border-emerald-900/10',
+    borderLight: 'border-primary/15',
     borderDark: 'border-white/10',
   },
   vocational: {
@@ -136,7 +136,7 @@ export const THEME_SURFACES: Record<WebsiteLayoutPreset, ThemeSurface> = {
   pkbm: {
     light: THEME_STYLES.pkbm.bandA,
     tinted: THEME_STYLES.pkbm.bandB,
-    borderLight: 'border-sky-900/10',
+    borderLight: 'border-primary/15',
     borderDark: 'border-white/15',
   },
   bento: {

@@ -24,10 +24,8 @@ import {
 function Heading({ kicker, title }: { kicker: string; title: string }) {
   return (
     <div>
-      <div className="text-xs font-semibold tracking-widest text-emerald-700 uppercase">
-        {kicker}
-      </div>
-      <h2 className="mt-2 text-3xl font-bold tracking-tight text-balance text-emerald-950 sm:text-4xl">
+      <div className="text-xs font-semibold tracking-widest text-primary uppercase">{kicker}</div>
+      <h2 className="mt-2 text-3xl font-bold tracking-tight text-balance text-foreground sm:text-4xl">
         {title}
       </h2>
     </div>
@@ -50,11 +48,11 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
   const ppdbBand = data.ppdbOpen ? bands.next() : '';
 
   return (
-    <div className="bg-background text-emerald-950">
+    <div className="bg-background text-foreground">
       <div data-hero-screen className={`flex flex-col ${HERO_FULL_SCREEN_CLASS}`}>
         <section
           id="beranda"
-          className="relative flex min-h-[380px] flex-1 items-end overflow-hidden bg-emerald-950"
+          className="relative flex min-h-[380px] flex-1 items-end overflow-hidden bg-sidebar"
         >
           {heroSlides.length > 0 && (
             <HeroImageSlideshow
@@ -69,18 +67,18 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
             aria-hidden="true"
             className={
               heroSlides.length > 0
-                ? 'absolute inset-0 bg-linear-to-t from-emerald-950/50 via-transparent to-emerald-950/10'
-                : 'absolute inset-0 bg-linear-to-br from-emerald-800 via-emerald-900 to-emerald-950'
+                ? 'absolute inset-0 bg-linear-to-t from-sidebar/55 via-transparent to-sidebar/15'
+                : 'absolute inset-0 bg-linear-to-br from-primary via-sidebar to-slate-950'
             }
           />
           <div className="relative mx-auto w-full max-w-6xl px-4 pt-14 pb-6 md:pt-16 md:pb-8">
-            <div className="max-w-2xl rounded-2xl border border-emerald-900/15 bg-[#f6f4ec]/95 p-4 text-emerald-950 shadow-2xl backdrop-blur-sm sm:p-6">
+            <div className="max-w-2xl rounded-2xl border border-primary/15 bg-[#f6f4ec]/95 p-4 text-foreground shadow-2xl backdrop-blur-sm sm:p-6">
               <Reveal variant="spring" immediate delay={0}>
                 <h1 className="text-[clamp(1.875rem,6vw,3.1rem)] leading-[1.08] font-bold tracking-tight text-balance">
                   {heroTitle}
                 </h1>
                 {website.heroSubtitle && (
-                  <p className="mt-3 line-clamp-2 max-w-lg text-sm leading-relaxed text-emerald-950/75 sm:text-base">
+                  <p className="mt-3 line-clamp-2 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
                     {website.heroSubtitle}
                   </p>
                 )}
@@ -92,7 +90,7 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                       <Button
                         asChild
                         size="lg"
-                        className="h-11 rounded-full bg-emerald-800 px-6 font-semibold text-white hover:bg-emerald-900"
+                        className="h-11 rounded-full bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary/90"
                       >
                         <Link to={ppdbHref(school.slug)}>Daftar SPMB</Link>
                       </Button>
@@ -100,7 +98,7 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                         asChild
                         size="lg"
                         variant="outline"
-                        className="h-11 rounded-full border-emerald-800/30 bg-white/70 px-6 text-emerald-900 hover:bg-emerald-800/10"
+                        className="h-11 rounded-full border-primary/30 bg-white/70 px-6 text-primary hover:bg-primary/10"
                       >
                         <Link to={blogHref(school.slug)}>
                           Berita {terms.unit}
@@ -112,7 +110,7 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                     <Button
                       asChild
                       size="lg"
-                      className="h-11 rounded-full bg-emerald-800 px-6 font-semibold text-white hover:bg-emerald-900"
+                      className="h-11 rounded-full bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary/90"
                     >
                       <Link to={blogHref(school.slug)}>
                         Berita {terms.unit}
@@ -122,7 +120,7 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                   )}
                   <HeroScrollCue
                     tone="light"
-                    className="justify-center border-emerald-800/30 bg-white/70 text-emerald-900 hover:bg-emerald-800/10"
+                    className="justify-center border-primary/30 bg-white/70 text-primary hover:bg-primary/10"
                   />
                 </div>
               </Reveal>
@@ -133,7 +131,7 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
         {statItems.length > 0 && (
           <section
             aria-label={`Data ${terms.unit.toLowerCase()}`}
-            className={`border-t ${surface.borderDark} bg-emerald-900 text-white`}
+            className={`border-t ${surface.borderDark} bg-sidebar text-white`}
           >
             <dl className="mx-auto flex max-w-6xl flex-wrap justify-center gap-3 px-4 py-4 sm:justify-between">
               {statItems.map((item) => (
@@ -141,7 +139,7 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                   key={item.key}
                   className="flex min-w-36 flex-1 flex-col-reverse rounded-xl border border-white/15 bg-white/[0.06] px-5 py-3"
                 >
-                  <dt className="text-xs text-emerald-100/75">{item.label}</dt>
+                  <dt className="text-xs text-white/75">{item.label}</dt>
                   <dd className="text-2xl font-bold tabular-nums">
                     <AnimatedCounter value={item.value} />
                   </dd>
@@ -176,12 +174,12 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                     {website.principalMessage && (
                       <Paragraphs
                         text={website.principalMessage}
-                        className="leading-relaxed text-emerald-950/75"
+                        className="leading-relaxed text-foreground/75"
                       />
                     )}
-                    <div className="border-l-4 border-emerald-600 pl-4">
+                    <div className="border-l-4 border-primary pl-4">
                       <div className="font-semibold">{website.principalName || leader}</div>
-                      <div className="text-sm text-emerald-950/60">{leader}</div>
+                      <div className="text-sm text-muted-foreground">{leader}</div>
                     </div>
                   </div>
                 </div>
@@ -201,8 +199,8 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                   <Heading kicker="Akar & Tujuan" title={`Visi & Misi ${terms.unit}`} />
                   <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
                     {website.vision && (
-                      <div className="flex flex-col gap-3 rounded-xl bg-emerald-50 p-4 sm:p-5">
-                        <div className="text-xs font-semibold tracking-widest text-emerald-700 uppercase">
+                      <div className="flex flex-col gap-3 rounded-xl bg-primary/[0.07] p-4 sm:p-5">
+                        <div className="text-xs font-semibold tracking-widest text-primary uppercase">
                           Visi
                         </div>
                         <p className="text-xl leading-relaxed font-medium text-pretty">
@@ -214,10 +212,10 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                       <ol className="flex flex-col gap-3">
                         {website.missions.map((m, idx) => (
                           <li key={idx} className="flex items-start gap-3">
-                            <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-800 tabular-nums">
+                            <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-bold text-primary tabular-nums">
                               {String(idx + 1).padStart(2, '0')}
                             </span>
-                            <span className="min-w-0 leading-relaxed wrap-break-word text-emerald-950/75">
+                            <span className="min-w-0 leading-relaxed wrap-break-word text-foreground/75">
                               {m}
                             </span>
                           </li>
@@ -244,13 +242,13 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                       key={`${h.title}-${idx}`}
                       className="flex items-start gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md sm:flex-col sm:gap-2.5 sm:p-4"
                     >
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-800 tabular-nums">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-bold text-primary tabular-nums">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                       <div className="min-w-0 flex-1 space-y-1">
                         <h3 className="text-base font-bold">{h.title}</h3>
                         {h.description && (
-                          <p className="text-sm leading-relaxed text-emerald-950/65">
+                          <p className="text-sm leading-relaxed text-muted-foreground">
                             {h.description}
                           </p>
                         )}
@@ -272,7 +270,7 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
               <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4">
                 <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
                   <Heading kicker={`${majors.length} pilihan`} title={terms.program} />
-                  <p className="max-w-md text-emerald-950/65">{terms.programDescription}</p>
+                  <p className="max-w-md text-muted-foreground">{terms.programDescription}</p>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
                   {majors.map((major) => (
@@ -285,20 +283,20 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                         alt={major.name}
                         className="size-20 shrink-0 overflow-hidden rounded-lg sm:h-32 sm:w-full sm:rounded-none"
                         fallback={
-                          <div className="flex size-full items-center justify-center bg-emerald-100">
-                            <span className="text-lg font-bold text-emerald-800 sm:text-xl">
+                          <div className="flex size-full items-center justify-center bg-primary/12">
+                            <span className="text-lg font-bold text-primary sm:text-xl">
                               {major.code}
                             </span>
                           </div>
                         }
                       />
                       <div className="flex min-w-0 flex-1 flex-col gap-1 sm:p-4">
-                        <span className="w-fit rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                        <span className="w-fit rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
                           {major.code}
                         </span>
                         <h3 className="text-base leading-snug font-bold">{major.name}</h3>
                         {major.summary && (
-                          <p className="line-clamp-2 text-xs leading-relaxed text-emerald-950/65">
+                          <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                             {major.summary}
                           </p>
                         )}
@@ -321,14 +319,14 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 <Heading kicker="Kabar Terbaru" title="Berita & Kegiatan" />
                 <Link
                   to={blogHref(school.slug)}
-                  className="inline-flex min-h-11 items-center gap-1.5 font-medium text-emerald-800 hover:underline"
+                  className="inline-flex min-h-11 items-center gap-1.5 font-medium text-primary hover:underline"
                 >
                   Semua berita
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               </div>
               {latestPosts.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-emerald-900/20 py-12 text-center text-sm text-emerald-950/60">
+                <p className="rounded-2xl border border-dashed border-primary/20 py-12 text-center text-sm text-muted-foreground">
                   Belum ada berita yang dipublikasikan.
                 </p>
               ) : (
@@ -345,11 +343,11 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                         imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-105"
                       />
                       <div className="flex min-w-0 flex-col justify-center gap-1.5 py-1 pr-1 sm:py-2 sm:pr-2">
-                        <PostMeta post={post} className="text-emerald-700" />
+                        <PostMeta post={post} className="text-primary" />
                         <h3 className="line-clamp-3 text-base leading-snug font-bold">
                           <Link
                             to={postHref(school.slug, post.slug)}
-                            className="hover:text-emerald-700 hover:underline"
+                            className="hover:text-primary hover:underline"
                           >
                             {post.title}
                           </Link>
@@ -367,14 +365,14 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           <section className={`w-full border-t ${surface.borderLight} ${ppdbBand} py-10 md:py-12`}>
             <Reveal variant="spring">
               <div className="mx-auto max-w-6xl px-4">
-                <div className="rounded-2xl bg-emerald-800 px-5 py-6 text-white sm:px-8 sm:py-8">
+                <div className="rounded-2xl bg-primary px-5 py-6 text-primary-foreground sm:px-8 sm:py-8">
                   <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
                     <div className="max-w-xl">
                       <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
                         SPMB {stats.activeAcademicYear ? `TA ${stats.activeAcademicYear}` : ''}{' '}
                         telah dibuka
                       </h2>
-                      <p className="mt-2 text-emerald-50/85">
+                      <p className="mt-2 opacity-85">
                         Daftar secara online, unggah berkas, dan pantau status seleksi dari mana
                         saja.
                       </p>
@@ -382,7 +380,7 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                     <Button
                       asChild
                       size="lg"
-                      className="h-12 rounded-full bg-white px-6 text-emerald-800 hover:bg-emerald-50"
+                      className="h-12 rounded-full bg-white px-6 text-primary hover:bg-white/90"
                     >
                       <Link to={ppdbHref(school.slug)}>
                         Daftar Sekarang

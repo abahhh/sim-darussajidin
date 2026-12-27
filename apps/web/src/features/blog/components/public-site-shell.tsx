@@ -117,6 +117,9 @@ export function PublicSiteShell({
   }, [redirectTo]);
 
   const website = websiteProp ?? shellHome?.website;
+  const resolvedPrimaryColor = primaryColor ?? shellHome?.school.primaryColor;
+  const resolvedAccentColor = accentColor ?? shellHome?.school.accentColor;
+  const resolvedLogoUrl = logoUrl ?? shellHome?.school.logoUrl;
   const rawMajors = (majorsProp ?? shellHome?.majors ?? []).map((m) => ({
     imageUrl: null,
     summary: '',
@@ -134,9 +137,9 @@ export function PublicSiteShell({
   const variant = SHELL_VARIANTS[website?.layoutPreset ?? 'classic'] ?? SHELL_VARIANTS.classic;
 
   useEffect(() => {
-    applySchoolTheme(primaryColor, accentColor);
-    applySchoolFavicon(logoUrl);
-  }, [primaryColor, accentColor, logoUrl]);
+    applySchoolTheme(resolvedPrimaryColor, resolvedAccentColor);
+    applySchoolFavicon(resolvedLogoUrl);
+  }, [resolvedPrimaryColor, resolvedAccentColor, resolvedLogoUrl]);
 
   useEffect(() => {
     if (hash) return;
@@ -315,15 +318,18 @@ export function PublicSiteShell({
 
   const { Header, Footer } = variant;
   const scopedSiteCss = website?.customCss?.trim()
-    ? sanitizeAndScopeSiteCss(website.customCss, { primaryColor, accentColor })
+    ? sanitizeAndScopeSiteCss(website.customCss, {
+        primaryColor: resolvedPrimaryColor,
+        accentColor: resolvedAccentColor,
+      })
     : '';
   const shellCtxData = {
     school: {
       name: schoolName,
       slug: schoolSlug,
-      logoUrl: logoUrl ?? '',
-      primaryColor: primaryColor ?? '#172554',
-      accentColor: accentColor ?? '#d97706',
+      logoUrl: resolvedLogoUrl ?? '',
+      primaryColor: resolvedPrimaryColor ?? '#172554',
+      accentColor: resolvedAccentColor ?? '#d97706',
     },
     website: {
       tagline: ctx.tagline,
@@ -431,7 +437,7 @@ export function PublicSiteShell({
           role="region"
           aria-label="Pengumuman penting"
           className="relative z-30 text-white"
-          style={{ backgroundColor: primaryColor || 'var(--primary)' }}
+          style={{ backgroundColor: resolvedPrimaryColor || 'var(--primary)' }}
         >
           <div className="mx-auto flex max-w-7xl items-center justify-center gap-3 px-4 py-2 pr-10 text-xs font-medium sm:text-sm">
             <p className="truncate text-center">{annText}</p>
@@ -442,7 +448,7 @@ export function PublicSiteShell({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="shrink-0 rounded-full px-3 py-0.5 text-xs font-semibold text-zinc-950 transition-opacity hover:opacity-90"
-                  style={{ backgroundColor: accentColor || '#fbbf24' }}
+                  style={{ backgroundColor: resolvedAccentColor || '#fbbf24' }}
                 >
                   {annLinkLabel}
                 </a>
@@ -450,7 +456,7 @@ export function PublicSiteShell({
                 <Link
                   to={annResolvedInternal}
                   className="shrink-0 rounded-full px-3 py-0.5 text-xs font-semibold text-zinc-950 transition-opacity hover:opacity-90"
-                  style={{ backgroundColor: accentColor || '#fbbf24' }}
+                  style={{ backgroundColor: resolvedAccentColor || '#fbbf24' }}
                 >
                   {annLinkLabel}
                 </Link>

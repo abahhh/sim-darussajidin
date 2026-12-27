@@ -77,7 +77,7 @@ export function PkbmHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
               <Reveal variant="classic" immediate delay={0} className="flex flex-col gap-5">
                 <div className="flex flex-wrap items-center gap-2">
                   {stats.activeAcademicYear && (
-                    <span className="inline-flex items-center rounded-full border border-sidebar-primary/50 bg-sidebar-primary/15 px-3 py-1 text-xs font-semibold tracking-wide text-amber-100">
+                    <span className="inline-flex items-center rounded-full border border-sidebar-primary/50 bg-sidebar-primary/15 px-3 py-1 text-xs font-semibold tracking-wide text-sidebar-primary">
                       Tahun Ajaran {stats.activeAcademicYear}
                     </span>
                   )}
@@ -141,7 +141,7 @@ export function PkbmHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 </div>
               ) : (
                 <div className="rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur-sm">
-                  <div className="text-xs font-bold tracking-widest text-amber-200 uppercase">
+                  <div className="text-xs font-bold tracking-widest text-sidebar-primary uppercase">
                     Pendidikan Kesetaraan
                   </div>
                   <p className="mt-2 text-xl font-bold leading-snug text-white">
@@ -409,7 +409,7 @@ export function PkbmHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           <Reveal variant="classic">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4">
               <div className="max-w-2xl">
-                <div className="text-xs font-bold tracking-widest text-amber-200 uppercase">
+                <div className="text-xs font-bold tracking-widest text-sidebar-primary uppercase">
                   Penerimaan {terms.student} Baru
                 </div>
                 <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">

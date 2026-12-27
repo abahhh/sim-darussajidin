@@ -24,6 +24,7 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 ### Penyempurnaan Website
 
 - **Hero Full 1 Layar + Tombol _Jelajahi_ di 12 Tema Website:** seluruh 12 tema website sekolah (`classic`, `gradient`, `madrasah`, `nature`, `prestige`, `vocational`, `bento`, `minimal`, `modern-split`, `pkbm`, `playful`, dan `portal`) kini menyesuaikan tinggi hero bersama strip Statistik / Akses Cepat agar pas 1 layar penuh (`100svh` dikurangi tinggi header, banner pengumuman, & ticker secara dinamis), dilengkapi tombol **Jelajahi** yang selaras dengan gaya tiap tema untuk langsung scroll ke konten di bawahnya.
+- **Sinkronisasi Penuh Skema Warna di Seluruh 12 Tema & Shell Website:** seluruh header, footer, ticker pengumuman, hero, dan section pada 12 tema (termasuk `nature`, `prestige`, `playful`, `pkbm`, `vocational`, dan `bento`) kini mengikuti warna utama (`primaryColor`) & warna aksen (`accentColor`) dari **Pengaturan Umum**, disertai fallback warna otomatis di `PublicSiteShell` agar semua sub-halaman publik tetap konsisten.
 
 ## [0.1.0-beta.16] - 2026-12-26
 

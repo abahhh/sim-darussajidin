@@ -70,7 +70,7 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
       <div data-hero-screen className={`flex flex-col ${HERO_FULL_SCREEN_CLASS}`}>
         <section
           id="beranda"
-          className="relative flex min-h-[380px] flex-1 items-center overflow-hidden bg-slate-950 text-white"
+          className="relative flex min-h-[380px] flex-1 items-center overflow-hidden bg-sidebar text-white"
         >
           {heroSlides.length > 0 && (
             <>
@@ -142,7 +142,7 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
         {statItems.length > 0 && (
           <section
             aria-label={`Data ${terms.unit.toLowerCase()}`}
-            className="bg-slate-900 text-white"
+            className="border-t border-white/10 bg-sidebar text-white"
           >
             <dl
               className={`mx-auto grid max-w-6xl grid-cols-2 divide-x divide-sidebar-primary/20 ${STAT_COLS[statItems.length]}`}
@@ -208,7 +208,7 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
         {hasVisionMission(data) && (
           <section
             id="visi-misi"
-            className={`scroll-mt-24 border-t ${surface.borderDark} bg-slate-950 px-4 py-10 text-white md:py-14`}
+            className={`scroll-mt-24 border-t ${surface.borderDark} bg-sidebar px-4 py-10 text-white md:py-14`}
           >
             <Reveal variant="editorial">
               <div className="mx-auto flex max-w-5xl flex-col gap-8">
@@ -263,7 +263,7 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                         className="size-20 shrink-0 overflow-hidden rounded-none sm:h-32 sm:w-full"
                         imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-105"
                         fallback={
-                          <div className="flex size-full items-center justify-center bg-slate-900">
+                          <div className="flex size-full items-center justify-center bg-sidebar">
                             <span className="font-serif text-lg text-sidebar-primary sm:text-2xl">
                               {major.code}
                             </span>
@@ -379,7 +379,7 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
 
         {data.ppdbOpen && (
           <section
-            className={`border-t ${surface.borderDark} bg-slate-950 px-4 py-10 text-center text-white md:py-14`}
+            className={`border-t ${surface.borderDark} bg-sidebar px-4 py-10 text-center text-white md:py-14`}
           >
             <Reveal variant="editorial">
               <div className="mx-auto flex max-w-2xl flex-col items-center gap-5">

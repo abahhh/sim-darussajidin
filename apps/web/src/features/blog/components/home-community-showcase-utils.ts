@@ -26,7 +26,7 @@ export const THEME_STYLES: Record<WebsiteLayoutPreset, ThemeTokens> = {
   },
   vocational: {
     bandA: 'bg-background',
-    bandB: 'bg-zinc-100',
+    bandB: 'bg-primary/[0.06]',
     card: 'rounded-none border border-foreground/15 bg-card shadow-none transition-all duration-200 hover:border-primary/50',
     radius: 'rounded-none',
     heading: 'font-bold uppercase tracking-tight',
@@ -74,7 +74,7 @@ export const THEME_STYLES: Record<WebsiteLayoutPreset, ThemeTokens> = {
   },
   nature: {
     bandA: 'bg-background',
-    bandB: 'bg-[#edf5f0]',
+    bandB: 'bg-primary/[0.06]',
     card: 'rounded-2xl border border-border/95 bg-card shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md',
     radius: 'rounded-xl',
     heading: 'font-bold tracking-tight',
@@ -82,7 +82,7 @@ export const THEME_STYLES: Record<WebsiteLayoutPreset, ThemeTokens> = {
   },
   playful: {
     bandA: 'bg-background',
-    bandB: 'bg-amber-50/75',
+    bandB: 'bg-sidebar-primary/[0.10]',
     card: 'rounded-2xl border border-border/95 bg-card shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md',
     radius: 'rounded-xl',
     heading: 'font-bold tracking-tight',
@@ -98,7 +98,7 @@ export const THEME_STYLES: Record<WebsiteLayoutPreset, ThemeTokens> = {
   },
   pkbm: {
     bandA: 'bg-background',
-    bandB: 'bg-[#eaf3f6]',
+    bandB: 'bg-primary/[0.06]',
     card: 'rounded-xl border border-border/95 bg-card shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md',
     radius: 'rounded-lg',
     heading: 'font-bold tracking-tight',
@@ -106,7 +106,7 @@ export const THEME_STYLES: Record<WebsiteLayoutPreset, ThemeTokens> = {
   },
   bento: {
     bandA: 'bg-background',
-    bandB: 'bg-slate-100/80',
+    bandB: 'bg-primary/[0.06]',
     card: 'rounded-2xl border border-border/95 bg-card shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-md',
     radius: 'rounded-xl',
     heading: 'font-bold tracking-tight',
@@ -165,7 +165,9 @@ export function getInitials(name: string): string {
 export function pickUpcomingEvents(events: WebsiteEventItem[]): WebsiteEventItem[] {
   if (events.length === 0) return [];
   const today = todayYmd();
-  const sortedAsc = [...events].sort((a, b) => (a.startDate || '').localeCompare(b.startDate || ''));
+  const sortedAsc = [...events].sort((a, b) =>
+    (a.startDate || '').localeCompare(b.startDate || ''),
+  );
   const upcoming = sortedAsc.filter((e) => (e.startDate || '') >= today);
   if (upcoming.length > 0) return upcoming.slice(0, 4);
   return [...events]

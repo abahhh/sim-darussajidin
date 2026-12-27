@@ -57,7 +57,7 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
       <div data-hero-screen className={`flex flex-col ${HERO_FULL_SCREEN_CLASS}`}>
         <section
           id="beranda"
-          className="relative flex min-h-[380px] flex-1 flex-col justify-center overflow-hidden bg-zinc-950 text-white"
+          className="relative flex min-h-[380px] flex-1 flex-col justify-center overflow-hidden bg-sidebar text-white"
         >
           {heroSlides.length > 0 && (
             <HeroImageSlideshow
@@ -72,8 +72,8 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
             aria-hidden="true"
             className={
               heroSlides.length > 0
-                ? 'pointer-events-none absolute inset-0 z-[2] bg-linear-to-t from-zinc-950/75 via-zinc-950/30 to-zinc-950/15 md:bg-linear-to-r md:from-zinc-950/75 md:via-zinc-950/35 md:to-transparent'
-                : 'pointer-events-none absolute inset-0 bg-zinc-950'
+                ? 'pointer-events-none absolute inset-0 z-[2] bg-linear-to-t from-sidebar/75 via-sidebar/30 to-sidebar/15 md:bg-linear-to-r md:from-sidebar/75 md:via-sidebar/35 md:to-transparent'
+                : 'pointer-events-none absolute inset-0 bg-sidebar'
             }
           />
           <GridPattern className="pointer-events-none z-[2] text-white/[0.05]" />
@@ -105,7 +105,7 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
                           asChild
                           size="lg"
                           variant="outline"
-                          className="h-12 rounded-none border-white/40 bg-zinc-950/30 px-6 font-bold text-white uppercase backdrop-blur-[2px] hover:bg-white hover:text-slate-950"
+                          className="h-12 rounded-none border-white/40 bg-sidebar/30 px-6 font-bold text-white uppercase backdrop-blur-[2px] hover:bg-white hover:text-slate-950"
                         >
                           <a href="#program">
                             {terms.program}
@@ -117,7 +117,7 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
                           asChild
                           size="lg"
                           variant="outline"
-                          className="h-12 rounded-none border-white/40 bg-zinc-950/30 px-6 font-bold text-white uppercase backdrop-blur-[2px] hover:bg-white hover:text-slate-950"
+                          className="h-12 rounded-none border-white/40 bg-sidebar/30 px-6 font-bold text-white uppercase backdrop-blur-[2px] hover:bg-white hover:text-slate-950"
                         >
                           <Link to={blogHref(school.slug)}>
                             Berita
@@ -149,7 +149,7 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
                       </Link>
                     </Button>
                   )}
-                  <HeroScrollCue className="h-12 justify-center rounded-none border-white/40 bg-zinc-950/30 px-6 font-bold uppercase hover:bg-white hover:text-slate-950" />
+                  <HeroScrollCue className="h-12 justify-center rounded-none border-white/40 bg-sidebar/30 px-6 font-bold uppercase hover:bg-white hover:text-slate-950" />
                 </div>
               </Reveal>
             </div>
@@ -159,7 +159,7 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
         {statItems.length > 0 && (
           <section
             aria-label={`Data ${terms.unit.toLowerCase()}`}
-            className="border-t border-white/10 bg-zinc-950 text-white"
+            className="border-t border-white/10 bg-sidebar text-white"
           >
             <dl
               className={`mx-auto grid max-w-6xl grid-cols-2 divide-x divide-y divide-white/10 border-x border-white/10 lg:divide-y-0 ${STAT_COLS[statItems.length]}`}
@@ -298,7 +298,7 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
                         className="size-20 shrink-0 overflow-hidden rounded-none sm:h-32 sm:w-full"
                         imgClassName="transition-transform duration-500 motion-safe:group-hover:scale-105"
                         fallback={
-                          <div className="relative flex size-full items-center justify-center bg-zinc-950 text-white">
+                          <div className="relative flex size-full items-center justify-center bg-sidebar text-white">
                             <GridPattern className="text-white/[0.07]" />
                             <span className="relative font-mono text-lg font-extrabold sm:text-2xl">
                               {major.code}
@@ -369,7 +369,7 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
 
         {highlights.length > 0 && (
           <section
-            className={`relative overflow-hidden border-t ${surface.borderDark} bg-zinc-950 text-white`}
+            className={`relative overflow-hidden border-t ${surface.borderDark} bg-sidebar text-white`}
           >
             <GridPattern className="text-white/[0.05]" />
             <Reveal variant="snap">

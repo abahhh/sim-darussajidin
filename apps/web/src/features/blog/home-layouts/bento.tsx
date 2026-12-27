@@ -59,7 +59,7 @@ export function BentoHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
       <section
         id="beranda"
         data-hero-screen
-        className={`relative flex ${HERO_FULL_SCREEN_CLASS} flex-col justify-center overflow-hidden bg-zinc-950 text-white`}
+        className={`relative flex ${HERO_FULL_SCREEN_CLASS} flex-col justify-center overflow-hidden bg-sidebar text-white`}
       >
         <div
           aria-hidden="true"
@@ -123,7 +123,7 @@ export function BentoHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                     slides={heroSlides}
                     alt={heroTitle}
                     variant="framed"
-                    className="size-full min-h-60 bg-zinc-900 sm:min-h-72 lg:min-h-[340px]"
+                    className="size-full min-h-60 bg-sidebar/80 sm:min-h-72 lg:min-h-[340px]"
                     imageClassName={HERO_MEDIA_MOTION_CLASS}
                   />
                 ) : (
@@ -138,10 +138,10 @@ export function BentoHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 )}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-zinc-950/80 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-sidebar/80 to-transparent"
                 />
                 <div className="absolute right-4 bottom-4 left-4 flex items-center justify-between gap-2">
-                  <span className="truncate rounded-full border border-white/20 bg-zinc-950/70 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md">
+                  <span className="truncate rounded-full border border-white/20 bg-sidebar/70 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md">
                     {stats.activeAcademicYear ? `TA ${stats.activeAcademicYear}` : school.name}
                   </span>
                 </div>
@@ -229,7 +229,7 @@ export function BentoHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
         <BentoSection id="visi-misi" band={visionBand} border={surface.borderLight}>
           <SectionHeader eyebrow="Arah & Tujuan" title="Visi & Misi" />
           <div className="mt-7 grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className="relative flex flex-col justify-between gap-6 overflow-hidden rounded-3xl border border-white/10 bg-zinc-950 p-5 text-white sm:p-6 lg:col-span-5">
+            <div className="relative flex flex-col justify-between gap-6 overflow-hidden rounded-3xl border border-white/10 bg-sidebar p-5 text-white sm:p-6 lg:col-span-5">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full opacity-35 blur-3xl"

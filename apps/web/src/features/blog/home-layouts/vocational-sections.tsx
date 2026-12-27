@@ -85,7 +85,7 @@ export function VocationalNewsAndCta({
                 {featuredPost && (
                   <Link
                     to={postHref(schoolSlug, featuredPost.slug)}
-                    className="group relative flex min-h-48 flex-col justify-end overflow-hidden bg-zinc-950 text-white"
+                    className="group relative flex min-h-48 flex-col justify-end overflow-hidden bg-sidebar text-white"
                   >
                     <CoverImage
                       src={featuredPost.coverImageUrl}
@@ -161,7 +161,7 @@ export function VocationalNewsAndCta({
               <Button
                 asChild
                 size="lg"
-                className="h-12 w-full rounded-none bg-slate-950 px-8 font-bold text-white uppercase hover:bg-slate-800 md:w-auto"
+                className="h-12 w-full rounded-none bg-sidebar px-8 font-bold text-white uppercase hover:bg-sidebar/90 md:w-auto"
               >
                 <Link to={ppdbHref(schoolSlug)}>
                   Daftar Sekarang

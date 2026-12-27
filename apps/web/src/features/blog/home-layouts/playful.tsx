@@ -29,9 +29,9 @@ const TINTS = [
     solid: 'bg-primary text-primary-foreground',
   },
   {
-    card: 'border border-amber-300/80 bg-amber-100/70 shadow-xs',
-    ink: 'text-amber-900',
-    solid: 'bg-amber-500 text-white',
+    card: 'border border-sidebar-primary/40 bg-sidebar-primary/12 shadow-xs',
+    ink: 'text-foreground',
+    solid: 'bg-sidebar-primary text-sidebar-primary-foreground',
   },
   {
     card: 'border border-border bg-card shadow-xs',
@@ -44,7 +44,7 @@ const tint = (i: number) => TINTS[i % TINTS.length];
 function Heading({ kicker, title, center }: { kicker: string; title: string; center?: boolean }) {
   return (
     <div className={center ? 'text-center' : ''}>
-      <span className="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-900">
+      <span className="inline-flex items-center rounded-full bg-sidebar-primary/20 px-3 py-1 text-xs font-extrabold text-foreground">
         {kicker}
       </span>
       <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-balance text-foreground sm:text-4xl">
@@ -78,7 +78,7 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 controlsClassName="bottom-20 sm:bottom-24"
               />
             ) : (
-              <div className="size-full bg-linear-to-r from-primary via-primary/90 to-amber-500" />
+              <div className="size-full bg-linear-to-r from-primary via-primary/90 to-sidebar-primary" />
             )}
             <div
               aria-hidden="true"
@@ -87,7 +87,7 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           </div>
 
           <div className="relative z-10 mx-auto -mt-16 max-w-4xl px-4 sm:-mt-20">
-            <div className="flex flex-col items-center gap-4 rounded-2xl border border-amber-200/80 bg-card p-5 text-center shadow-xl sm:p-6">
+            <div className="flex flex-col items-center gap-4 rounded-2xl border border-sidebar-primary/35 bg-card p-5 text-center shadow-xl sm:p-6">
               <Reveal
                 variant="spring"
                 immediate
@@ -169,7 +169,7 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           >
             <Reveal variant="spring">
               <div className="mx-auto max-w-6xl px-4">
-                <div className="rounded-2xl border border-amber-300/80 bg-card p-4 shadow-xs sm:p-6">
+                <div className="rounded-2xl border border-sidebar-primary/35 bg-card p-4 shadow-xs sm:p-6">
                   <div className="grid grid-cols-1 items-start gap-5 sm:gap-6 md:grid-cols-3">
                     <div className="flex flex-col items-center gap-3 text-center">
                       <PrincipalPhoto
@@ -213,7 +213,7 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 <Heading kicker="Cita-cita Kami" title={`Visi & Misi ${terms.unit}`} center />
                 {website.vision && (
                   <div className="mx-auto max-w-3xl rounded-2xl bg-primary p-5 text-center text-primary-foreground sm:p-6">
-                    <div className="text-sm font-extrabold text-amber-300">Visi</div>
+                    <div className="text-sm font-extrabold text-sidebar-primary">Visi</div>
                     <p className="mt-2 text-xl leading-relaxed font-bold text-pretty sm:text-2xl">
                       {website.vision}
                     </p>
@@ -346,7 +346,7 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 </Button>
               </div>
               {latestPosts.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-amber-300 py-10 text-center text-sm text-muted-foreground">
+                <p className="rounded-2xl border border-dashed border-sidebar-primary/45 py-10 text-center text-sm text-muted-foreground">
                   Belum ada berita yang dipublikasikan.
                 </p>
               ) : (

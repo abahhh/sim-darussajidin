@@ -71,7 +71,7 @@ export function BentoFooter({ ctx }: { ctx: ShellContext }) {
   const groups = footerGroups(ctx);
   const link = 'text-white/70 hover:text-white';
   return (
-    <footer id="kontak" className="scroll-mt-20 border-t border-white/10 bg-zinc-950 text-white">
+    <footer id="kontak" className="scroll-mt-20 border-t border-white/10 bg-sidebar text-white">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-12">
         <div className="flex flex-col gap-3 lg:col-span-3">
           <div className="flex items-center gap-2.5 text-base font-bold tracking-tight text-white">

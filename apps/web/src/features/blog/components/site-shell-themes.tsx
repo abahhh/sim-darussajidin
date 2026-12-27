@@ -152,7 +152,7 @@ export function PlayfulHeader({ ctx }: { ctx: ShellContext }) {
       <PlayfulStripe />
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
         <Link to={ctx.home} className="flex min-h-11 min-w-0 items-center gap-3">
-          <LogoMark ctx={ctx} className="size-11 rounded-2xl bg-amber-100 text-amber-600" />
+          <LogoMark ctx={ctx} className="size-11 rounded-2xl bg-primary/12 text-primary" />
           <span className="truncate text-base font-extrabold tracking-tight text-primary sm:text-lg">
             {ctx.schoolName}
           </span>
@@ -164,18 +164,24 @@ export function PlayfulHeader({ ctx }: { ctx: ShellContext }) {
             linkClassName={(active) =>
               `inline-flex min-h-10 items-center rounded-2xl px-3.5 text-sm font-bold transition-colors ${
                 active
-                  ? 'bg-amber-100 text-amber-700'
-                  : 'text-slate-600 hover:bg-sky-50 hover:text-sky-700'
+                  ? 'bg-primary/12 text-primary'
+                  : 'text-slate-600 hover:bg-primary/[0.08] hover:text-primary'
               }`
             }
           />
-          <SearchButton ctx={ctx} className="rounded-2xl text-slate-600 hover:bg-sky-50 hover:text-sky-700" />
+          <SearchButton
+            ctx={ctx}
+            className="rounded-2xl text-slate-600 hover:bg-primary/[0.08] hover:text-primary"
+          />
           <Button asChild size="sm" className="ml-2 h-10 rounded-2xl px-4 font-bold">
             <Link to={portalHref(ctx)}>Portal</Link>
           </Button>
         </nav>
         <div className="flex shrink-0 items-center gap-1.5 xl:hidden">
-          <SearchButton ctx={ctx} className="rounded-2xl text-slate-600 hover:bg-sky-50 hover:text-sky-700" />
+          <SearchButton
+            ctx={ctx}
+            className="rounded-2xl text-slate-600 hover:bg-primary/[0.08] hover:text-primary"
+          />
           <MobileMenu ctx={ctx} triggerClassName="rounded-2xl md:inline-flex xl:hidden" />
         </div>
       </div>
@@ -209,7 +215,10 @@ export function PlayfulFooter({ ctx }: { ctx: ShellContext }) {
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-12">
           <div className="flex flex-col gap-3 lg:col-span-3">
             <div className="flex items-center gap-2.5 text-lg font-extrabold text-white">
-              <LogoMark ctx={ctx} className="size-10 rounded-2xl bg-white/15 text-sidebar-primary" />
+              <LogoMark
+                ctx={ctx}
+                className="size-10 rounded-2xl bg-white/15 text-sidebar-primary"
+              />
               {ctx.schoolName}
             </div>
             <p className="text-sm leading-relaxed text-sidebar-foreground/80">{ctx.tagline}</p>
@@ -240,7 +249,7 @@ export function PlayfulFooter({ ctx }: { ctx: ShellContext }) {
 
 export function PrestigeHeader({ ctx }: { ctx: ShellContext }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-sidebar-primary/40 bg-slate-950 text-white">
+    <header className="sticky top-0 z-30 border-b border-sidebar-primary/40 bg-sidebar text-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
         <Link to={ctx.home} className="flex min-h-11 min-w-0 items-center gap-3">
           <LogoMark
@@ -291,7 +300,7 @@ export function PrestigeFooter({ ctx }: { ctx: ShellContext }) {
   const link = 'text-white/80 hover:text-sidebar-primary';
   const title = 'text-xs tracking-[0.16em] text-sidebar-primary uppercase font-normal';
   return (
-    <footer id="kontak" className="scroll-mt-20 border-t border-white/10 bg-slate-950 text-white">
+    <footer id="kontak" className="scroll-mt-20 border-t border-white/10 bg-sidebar text-white">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 border-b border-white/10 px-4 py-12 text-center">
         <LogoMark
           ctx={ctx}
@@ -319,20 +328,18 @@ export function PrestigeFooter({ ctx }: { ctx: ShellContext }) {
 
 export function NatureHeader({ ctx }: { ctx: ShellContext }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-emerald-900/10 bg-[#f6f4ec]/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-primary/15 bg-[#f6f4ec]/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
         <Link to={ctx.home} className="flex min-h-11 min-w-0 items-center gap-3">
           <LogoMark
             ctx={ctx}
-            className="size-10 rounded-[40%_60%_55%_45%] bg-emerald-800 text-emerald-100"
+            className="size-10 rounded-[40%_60%_55%_45%] bg-primary text-primary-foreground"
           />
           <div className="min-w-0">
-            <div className="truncate text-base font-bold tracking-tight text-emerald-950 sm:text-lg">
+            <div className="truncate text-base font-bold tracking-tight text-foreground sm:text-lg">
               {ctx.schoolName}
             </div>
-            <div className="hidden truncate text-xs text-emerald-800/75 sm:block">
-              {ctx.tagline}
-            </div>
+            <div className="hidden truncate text-xs text-primary/80 sm:block">{ctx.tagline}</div>
           </div>
         </Link>
         <nav aria-label="Navigasi utama" className="hidden shrink-0 items-center gap-1 xl:flex">
@@ -342,18 +349,18 @@ export function NatureHeader({ ctx }: { ctx: ShellContext }) {
             linkClassName={(active) =>
               `inline-flex min-h-10 items-center rounded-full px-3.5 text-sm font-medium transition-colors ${
                 active
-                  ? 'bg-emerald-800 text-white'
-                  : 'text-emerald-950/75 hover:bg-emerald-800/10 hover:text-emerald-950'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-foreground/75 hover:bg-primary/10 hover:text-primary'
               }`
             }
           />
           <SearchButton
             ctx={ctx}
-            className="rounded-full text-emerald-950/75 hover:bg-emerald-800/10 hover:text-emerald-950"
+            className="rounded-full text-foreground/75 hover:bg-primary/10 hover:text-primary"
           />
           <Link
             to={loginHref(ctx)}
-            className="ml-2 inline-flex min-h-10 items-center rounded-full border border-emerald-800/30 px-4 text-sm font-medium whitespace-nowrap text-emerald-900 hover:bg-emerald-800/10"
+            className="ml-2 inline-flex min-h-10 items-center rounded-full border border-primary/30 px-4 text-sm font-medium whitespace-nowrap text-primary hover:bg-primary/10"
           >
             Masuk
           </Link>
@@ -361,11 +368,11 @@ export function NatureHeader({ ctx }: { ctx: ShellContext }) {
         <div className="flex shrink-0 items-center gap-1.5 xl:hidden">
           <SearchButton
             ctx={ctx}
-            className="rounded-full text-emerald-950/75 hover:bg-emerald-800/10 hover:text-emerald-950"
+            className="rounded-full text-foreground/75 hover:bg-primary/10 hover:text-primary"
           />
           <MobileMenu
             ctx={ctx}
-            triggerClassName="rounded-full border-emerald-800/30 bg-transparent md:inline-flex xl:hidden"
+            triggerClassName="rounded-full border-primary/30 bg-transparent md:inline-flex xl:hidden"
           />
         </div>
       </div>
@@ -375,35 +382,35 @@ export function NatureHeader({ ctx }: { ctx: ShellContext }) {
 
 export function NatureFooter({ ctx }: { ctx: ShellContext }) {
   const groups = footerGroups(ctx);
-  const link = 'text-emerald-100/85 hover:text-white';
+  const link = 'text-white/80 hover:text-white';
   return (
     <footer
       id="kontak"
-      className="scroll-mt-20 rounded-t-[2.5rem] border-t border-emerald-900/20 bg-emerald-950 text-emerald-50"
+      className="scroll-mt-20 rounded-t-[2.5rem] border-t border-white/15 bg-sidebar text-white"
     >
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-14 sm:grid-cols-2 lg:grid-cols-12">
         <div className="flex flex-col gap-3 lg:col-span-3">
           <div className="flex items-center gap-2.5 text-lg font-bold text-white">
             <LogoMark
               ctx={ctx}
-              className="size-9 rounded-[40%_60%_55%_45%] bg-emerald-800 text-emerald-100"
+              className="size-9 rounded-[40%_60%_55%_45%] bg-primary text-primary-foreground"
             />
             {ctx.schoolName}
           </div>
-          <p className="text-sm leading-relaxed text-emerald-100/80">{ctx.tagline}</p>
+          <p className="text-sm leading-relaxed text-white/75">{ctx.tagline}</p>
         </div>
         <FooterColumns
           groups={groups}
-          titleClassName="text-emerald-300"
+          titleClassName="text-sidebar-primary"
           linkClassName={link}
           wrapClassName="lg:col-span-2"
         />
         <div className="flex flex-col gap-2.5 lg:col-span-3">
-          <div className="text-sm font-semibold text-emerald-300">Kontak {ctx.terms.unit}</div>
-          <ContactList ctx={ctx} className="text-emerald-100/85" iconClassName="text-emerald-400" />
+          <div className="text-sm font-semibold text-sidebar-primary">Kontak {ctx.terms.unit}</div>
+          <ContactList ctx={ctx} className="text-white/80" iconClassName="text-sidebar-primary" />
         </div>
       </div>
-      <div className="border-t border-white/10 px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-center text-xs text-emerald-100/80">
+      <div className="border-t border-white/10 px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-center text-xs text-white/75">
         <SiteCopyright ctx={ctx} />
       </div>
     </footer>
