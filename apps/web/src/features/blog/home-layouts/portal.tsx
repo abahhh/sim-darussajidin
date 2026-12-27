@@ -8,13 +8,14 @@ import { leaderTitle } from '../site-terms';
 import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { AnimatedCounter, Reveal } from './motion';
-import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
+import { CoverImage, HeroScrollCue, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
   buildStats,
   createBandPicker,
   hasPrincipal,
   hasVisionMission,
+  HERO_FULL_SCREEN_CLASS,
   postHref,
   ppdbHref,
   STAT_COLS,
@@ -45,8 +46,13 @@ export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
 
   return (
     <main className="flex flex-1 flex-col">
-      <section id="beranda" aria-labelledby="judul-halaman" className={surface.light}>
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 md:py-10">
+      <section
+        id="beranda"
+        data-hero-screen
+        aria-labelledby="judul-halaman"
+        className={`relative flex ${HERO_FULL_SCREEN_CLASS} flex-col ${surface.light}`}
+      >
+        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-6 px-4 py-8 md:py-10">
           <div className="flex flex-col items-start justify-between gap-3 border-b pb-4 sm:flex-row sm:items-end">
             <Reveal variant="editorial" immediate delay={0}>
               <h1
@@ -62,11 +68,14 @@ export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
               )}
             </Reveal>
             <Reveal variant="editorial" immediate delay={120}>
-              <Button asChild className="h-11 shrink-0 rounded-none">
-                <Link to={data.ppdbOpen ? ppdbHref(school.slug) : blogHref(school.slug)}>
-                  {data.ppdbOpen ? 'SPMB Online Dibuka' : 'Berita Terbaru'}
-                </Link>
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button asChild className="h-11 shrink-0 rounded-none">
+                  <Link to={data.ppdbOpen ? ppdbHref(school.slug) : blogHref(school.slug)}>
+                    {data.ppdbOpen ? 'SPMB Online Dibuka' : 'Berita Terbaru'}
+                  </Link>
+                </Button>
+                <HeroScrollCue tone="light" className="rounded-none" />
+              </div>
             </Reveal>
           </div>
           {heroSlides.length > 0 && (
@@ -74,7 +83,7 @@ export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
               slides={heroSlides}
               alt={heroTitle}
               variant="background"
-              className="h-56 w-full sm:h-72 md:h-[380px] lg:h-[440px]"
+              className="min-h-56 w-full flex-1 sm:min-h-72 md:min-h-[380px]"
             />
           )}
           {statItems.length > 0 && (

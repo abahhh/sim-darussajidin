@@ -10,6 +10,8 @@ export interface HomeLayoutProps {
   terms: InstitutionTerms;
 }
 
+export const HERO_FULL_SCREEN_CLASS = 'min-h-[calc(100svh-var(--site-hero-offset,4.5rem))]';
+
 export function formatDate(iso: string | null) {
   if (!iso) return '';
   return new Date(iso).toLocaleDateString('id-ID', {

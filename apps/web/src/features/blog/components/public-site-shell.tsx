@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MessageCircle, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 
@@ -90,6 +90,7 @@ export function PublicSiteShell({
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [dismissedAnnouncementKey, setDismissedAnnouncementKey] = useState<string | null>(null);
+  const shellRootRef = useRef<HTMLDivElement>(null);
   const { hash, pathname } = useLocation();
 
   useEffect(() => {
@@ -381,8 +382,47 @@ export function PublicSiteShell({
       ? `${base}${annLinkUrl.startsWith('/') ? annLinkUrl : `/${annLinkUrl}`}`
       : '';
 
+  useEffect(() => {
+    const root = shellRootRef.current;
+    if (!root) return;
+
+    const measure = () => {
+      const announcementEl = root.querySelector<HTMLElement>(
+        ':scope > [aria-label="Pengumuman penting"]',
+      );
+      const headerEl = root.querySelector<HTMLElement>('.simschool-site-header header');
+      const tickerEl = root.querySelector<HTMLElement>(
+        '.simschool-site-main > [aria-label="Pengumuman penting"]',
+      );
+      const total =
+        (announcementEl?.getBoundingClientRect().height ?? 0) +
+        (headerEl?.getBoundingClientRect().height ?? 0) +
+        (tickerEl?.getBoundingClientRect().height ?? 0);
+      if (total > 0) {
+        const clamped = Math.min(Math.max(Math.round(total), 0), 260);
+        root.style.setProperty('--site-hero-offset', `${clamped}px`);
+      }
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    for (const el of [
+      root.querySelector(':scope > [aria-label="Pengumuman penting"]'),
+      root.querySelector('.simschool-site-header header'),
+      root.querySelector('.simschool-site-main > [aria-label="Pengumuman penting"]'),
+    ]) {
+      if (el) ro.observe(el);
+    }
+    window.addEventListener('resize', measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [showAnnouncement, customHeaderHtml, website?.layoutPreset, pathname]);
+
   return (
     <div
+      ref={shellRootRef}
       className={`simschool-custom-site flex min-h-svh flex-col text-foreground antialiased ${variant.page}`}
     >
       {scopedSiteCss && <style>{scopedSiteCss}</style>}

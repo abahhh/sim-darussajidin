@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronUp, Megaphone, Newspaper, UserRound } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { cn } from '@/lib/utils';
@@ -391,5 +391,50 @@ export function GridPattern({ className }: { className?: string }) {
         backgroundSize: '40px 40px',
       }}
     />
+  );
+}
+
+export function HeroScrollCue({
+  tone = 'dark',
+  label = 'Jelajahi',
+  className,
+}: {
+  tone?: 'dark' | 'light';
+  label?: string;
+  className?: string;
+}) {
+  const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
+    const screen = e.currentTarget.closest('[data-hero-screen]');
+    const hero = e.currentTarget.closest('section');
+    const target =
+      (screen?.nextElementSibling instanceof HTMLElement ? screen.nextElementSibling : null) ??
+      (hero?.nextElementSibling instanceof HTMLElement ? hero.nextElementSibling : null) ??
+      document.querySelector<HTMLElement>('main section');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollBy({ top: Math.round(window.innerHeight * 0.85), behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleClick}
+      aria-label={label}
+      className={cn(
+        'group inline-flex h-11 items-center gap-2 rounded-full border px-5 text-sm font-semibold backdrop-blur-xs transition-colors focus-visible:ring-2 focus-visible:outline-none',
+        tone === 'dark'
+          ? 'border-white/35 bg-white/10 text-white hover:border-white/60 hover:bg-white/20 focus-visible:ring-white/60'
+          : 'border-foreground/20 bg-background/90 text-foreground hover:border-foreground/40 hover:bg-background focus-visible:ring-primary/50',
+        className,
+      )}
+    >
+      <span>{label}</span>
+      <ChevronDown
+        className="size-4 transition-transform group-hover:translate-y-0.5"
+        aria-hidden="true"
+      />
+    </button>
   );
 }

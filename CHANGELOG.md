@@ -11,15 +11,19 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 
 ### Fitur Baru — Modul ke-20: Generator Jadwal Cerdas (`timetable`)
 
-- **Generator Jadwal Pelajaran Otomatis & Anti-Bentrok:** menyusun jadwal seluruh kelas dalam 1 klik dengan algoritma heuristik multi-percobaan yang mencegah bentrok guru, kelas, dan ruang khusus secara otomatis, dilengkapi diagnostik kapasitas slot dan deteksi konflik *real-time*.
+- **Generator Jadwal Pelajaran Otomatis & Anti-Bentrok:** menyusun jadwal seluruh kelas dalam 1 klik dengan algoritma heuristik multi-percobaan yang mencegah bentrok guru, kelas, dan ruang khusus secara otomatis, dilengkapi diagnostik kapasitas slot dan deteksi konflik _real-time_.
 - **Jadwal Semi Blok (Minggu Ganjil / Genap) & Reguler dalam 1 Proses:** mendukung kelas dengan jadwal berbeda pada **Minggu Ganjil** & **Minggu Genap** bersamaan dengan kelas reguler (**Setiap Minggu**) tanpa bentrok antar-guru.
-- **Pengaturan JP & Jam Belajar per Hari:** mendukung variasi jumlah jam pelajaran (JP), jam mulai, dan durasi per hari (misalnya hari Jumat dengan durasi lebih singkat atau kegiatan keagamaan pagi), istirahat, slot blokir upacara/ekstrakurikuler, Moving Class (*Sesi Paralel*), Gabung Kelas, serta multi-kampus/lokasi.
+- **Pengaturan JP & Jam Belajar per Hari:** mendukung variasi jumlah jam pelajaran (JP), jam mulai, dan durasi per hari (misalnya hari Jumat dengan durasi lebih singkat atau kegiatan keagamaan pagi), istirahat, slot blokir upacara/ekstrakurikuler, Moving Class (_Sesi Paralel_), Gabung Kelas, serta multi-kampus/lokasi.
 - **Integrasi Penuh dengan Data Akademik, Guru, Portal Siswa, & Kop Surat:**
-  - Tarik pembagian mengajar 1-klik langsung dari modul **Akademik & Rapor**, lengkap dengan kunci slot (*pin*) dan edit manual *drag-and-drop*.
-  - Halaman **Jadwal Mengajar Saya (`/timetable/my`)** untuk guru dan menu **Jadwal Pelajaran (`/portal/timetable`)** di Portal Siswa yang langsung menampilkan jadwal berstatus *Dipublikasikan*.
+  - Tarik pembagian mengajar 1-klik langsung dari modul **Akademik & Rapor**, lengkap dengan kunci slot (_pin_) dan edit manual _drag-and-drop_.
+  - Halaman **Jadwal Mengajar Saya (`/timetable/my`)** untuk guru dan menu **Jadwal Pelajaran (`/portal/timetable`)** di Portal Siswa yang langsung menampilkan jadwal berstatus _Dipublikasikan_.
   - Cetak jadwal per kelas, per guru, dan cetak massal semua kelas (A4 siap PDF) serta ekspor CSV dengan **Kop Surat & Penandatangan** otomatis dari **Pengaturan Umum**.
   - Isolasi data penuh per sekolah (`schoolId`) dan panduan pengguna + alur kerja langsung di menu **Panduan** dashboard.
-  - **Seed Data Demo Jadwal Siap Pakai (`seed-timetable-demo.ts`):** menyediakan jadwal berstatus *Dipublikasikan* bebas bentrok, pengaturan hari Jumat lebih singkat, ruang khusus (Lab Komputer & Ruang Praktik), serta contoh kelas **semi blok Minggu Ganjil/Genap** yang otomatis terisi pada server demo.
+  - **Seed Data Demo Jadwal Siap Pakai (`seed-timetable-demo.ts`):** menyediakan jadwal berstatus _Dipublikasikan_ bebas bentrok, pengaturan hari Jumat lebih singkat, ruang khusus (Lab Komputer & Ruang Praktik), serta contoh kelas **semi blok Minggu Ganjil/Genap** yang otomatis terisi pada server demo.
+
+### Penyempurnaan Website
+
+- **Hero Full 1 Layar + Tombol _Jelajahi_ di 12 Tema Website:** seluruh 12 tema website sekolah (`classic`, `gradient`, `madrasah`, `nature`, `prestige`, `vocational`, `bento`, `minimal`, `modern-split`, `pkbm`, `playful`, dan `portal`) kini menyesuaikan tinggi hero bersama strip Statistik / Akses Cepat agar pas 1 layar penuh (`100svh` dikurangi tinggi header, banner pengumuman, & ticker secara dinamis), dilengkapi tombol **Jelajahi** yang selaras dengan gaya tiap tema untuk langsung scroll ke konten di bawahnya.
 
 ## [0.1.0-beta.16] - 2026-12-26
 
@@ -46,12 +50,12 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 
 ### Fitur Baru & Penyempurnaan Website
 
-- **Dukungan Resmi Jenjang Pondok Pesantren (`pesantren`):** terminologi otomatis (*Pondok Pesantren*, *Pengasuh Pondok*, *Santri*, *Ustadz/Ustadzah*, *Marhalah Ula/Wustha/Ulya*, *NSPP*, program *Tahfidzul Qur'an / Kitab Kuning / Bahasa*), data starter otomatis, serta pilihan #12 di `install.sh`.
+- **Dukungan Resmi Jenjang Pondok Pesantren (`pesantren`):** terminologi otomatis (_Pondok Pesantren_, _Pengasuh Pondok_, _Santri_, _Ustadz/Ustadzah_, _Marhalah Ula/Wustha/Ulya_, _NSPP_, program _Tahfidzul Qur'an / Kitab Kuning / Bahasa_), data starter otomatis, serta pilihan #12 di `install.sh`.
 - **Perapian Tampilan 12 Tema Website & Halaman Lembaga:** logo sekolah/lembaga tampil polos tanpa kotak/border, foto sambutan kepala sekolah/madrasah rata atas (`items-start`) & responsif proporsional dengan tombol **Baca selengkapnya** untuk sambutan panjang, serta perbaikan z-index card hero tema Ceria Warna-Warni agar tidak menutupi sticky navbar.
 
 ### Keamanan
 
-- **Pembatasan Endpoint Internal `tls-ask` di Nginx:** menutup akses publik langsung ke `/api/domains/tls-ask` (`403`) di `docker/nginx.conf` agar hanya dapat dipanggil oleh Caddy di jaringan internal Docker (mencegah *DB flood* dan enumerasi domain tanpa mengganggu penerbitan SSL otomatis).
+- **Pembatasan Endpoint Internal `tls-ask` di Nginx:** menutup akses publik langsung ke `/api/domains/tls-ask` (`403`) di `docker/nginx.conf` agar hanya dapat dipanggil oleh Caddy di jaringan internal Docker (mencegah _DB flood_ dan enumerasi domain tanpa mengganggu penerbitan SSL otomatis).
 - **Sanitasi HTML Berbasis Allowlist (`DOMPurify`):** mengganti sanitasi HTML manual pada tema kustom & artikel berita (`custom-template-utils.ts` dan `rich-content.tsx`) dengan `DOMPurify` untuk perlindungan XSS yang lebih ketat terhadap tema komunitas maupun konten HTML.
 
 ## [0.1.0-beta.14] - 2026-12-25

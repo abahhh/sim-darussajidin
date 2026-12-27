@@ -7,13 +7,14 @@ import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { leaderTitle } from '../site-terms';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
-import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
+import { CoverImage, HeroScrollCue, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
   buildStats,
   createBandPicker,
   hasPrincipal,
   hasVisionMission,
+  HERO_FULL_SCREEN_CLASS,
   postHref,
   ppdbHref,
   THEME_SURFACES,
@@ -50,100 +51,106 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
 
   return (
     <div className="bg-background text-emerald-950">
-      <section
-        id="beranda"
-        className="relative flex min-h-[420px] items-end overflow-hidden bg-emerald-950 md:min-h-[520px] lg:min-h-[560px]"
-      >
-        {heroSlides.length > 0 && (
-          <HeroImageSlideshow
-            slides={heroSlides}
-            alt={heroTitle}
-            variant="background"
-            className="absolute inset-0 size-full"
-            imageClassName={HERO_MEDIA_MOTION_CLASS}
+      <div data-hero-screen className={`flex flex-col ${HERO_FULL_SCREEN_CLASS}`}>
+        <section
+          id="beranda"
+          className="relative flex min-h-[380px] flex-1 items-end overflow-hidden bg-emerald-950"
+        >
+          {heroSlides.length > 0 && (
+            <HeroImageSlideshow
+              slides={heroSlides}
+              alt={heroTitle}
+              variant="background"
+              className="absolute inset-0 size-full"
+              imageClassName={HERO_MEDIA_MOTION_CLASS}
+            />
+          )}
+          <div
+            aria-hidden="true"
+            className={
+              heroSlides.length > 0
+                ? 'absolute inset-0 bg-linear-to-t from-emerald-950/50 via-transparent to-emerald-950/10'
+                : 'absolute inset-0 bg-linear-to-br from-emerald-800 via-emerald-900 to-emerald-950'
+            }
           />
-        )}
-        <div
-          aria-hidden="true"
-          className={
-            heroSlides.length > 0
-              ? 'absolute inset-0 bg-linear-to-t from-emerald-950/50 via-transparent to-emerald-950/10'
-              : 'absolute inset-0 bg-linear-to-br from-emerald-800 via-emerald-900 to-emerald-950'
-          }
-        />
-        <div className="relative mx-auto w-full max-w-6xl px-4 pt-14 pb-6 md:pt-16 md:pb-8">
-          <div className="max-w-2xl rounded-2xl border border-emerald-900/15 bg-[#f6f4ec]/95 p-4 text-emerald-950 shadow-2xl backdrop-blur-sm sm:p-6">
-            <Reveal variant="spring" immediate delay={0}>
-              <h1 className="text-[clamp(1.875rem,6vw,3.1rem)] leading-[1.08] font-bold tracking-tight text-balance">
-                {heroTitle}
-              </h1>
-              {website.heroSubtitle && (
-                <p className="mt-3 line-clamp-2 max-w-lg text-sm leading-relaxed text-emerald-950/75 sm:text-base">
-                  {website.heroSubtitle}
-                </p>
-              )}
-            </Reveal>
-            <Reveal variant="spring" immediate delay={120}>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                {data.ppdbOpen ? (
-                  <>
+          <div className="relative mx-auto w-full max-w-6xl px-4 pt-14 pb-6 md:pt-16 md:pb-8">
+            <div className="max-w-2xl rounded-2xl border border-emerald-900/15 bg-[#f6f4ec]/95 p-4 text-emerald-950 shadow-2xl backdrop-blur-sm sm:p-6">
+              <Reveal variant="spring" immediate delay={0}>
+                <h1 className="text-[clamp(1.875rem,6vw,3.1rem)] leading-[1.08] font-bold tracking-tight text-balance">
+                  {heroTitle}
+                </h1>
+                {website.heroSubtitle && (
+                  <p className="mt-3 line-clamp-2 max-w-lg text-sm leading-relaxed text-emerald-950/75 sm:text-base">
+                    {website.heroSubtitle}
+                  </p>
+                )}
+              </Reveal>
+              <Reveal variant="spring" immediate delay={120}>
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                  {data.ppdbOpen ? (
+                    <>
+                      <Button
+                        asChild
+                        size="lg"
+                        className="h-11 rounded-full bg-emerald-800 px-6 font-semibold text-white hover:bg-emerald-900"
+                      >
+                        <Link to={ppdbHref(school.slug)}>Daftar SPMB</Link>
+                      </Button>
+                      <Button
+                        asChild
+                        size="lg"
+                        variant="outline"
+                        className="h-11 rounded-full border-emerald-800/30 bg-white/70 px-6 text-emerald-900 hover:bg-emerald-800/10"
+                      >
+                        <Link to={blogHref(school.slug)}>
+                          Berita {terms.unit}
+                          <ArrowRight className="size-4" aria-hidden="true" />
+                        </Link>
+                      </Button>
+                    </>
+                  ) : (
                     <Button
                       asChild
                       size="lg"
                       className="h-11 rounded-full bg-emerald-800 px-6 font-semibold text-white hover:bg-emerald-900"
-                    >
-                      <Link to={ppdbHref(school.slug)}>Daftar SPMB</Link>
-                    </Button>
-                    <Button
-                      asChild
-                      size="lg"
-                      variant="outline"
-                      className="h-11 rounded-full border-emerald-800/30 bg-white/70 px-6 text-emerald-900 hover:bg-emerald-800/10"
                     >
                       <Link to={blogHref(school.slug)}>
                         Berita {terms.unit}
                         <ArrowRight className="size-4" aria-hidden="true" />
                       </Link>
                     </Button>
-                  </>
-                ) : (
-                  <Button
-                    asChild
-                    size="lg"
-                    className="h-11 rounded-full bg-emerald-800 px-6 font-semibold text-white hover:bg-emerald-900"
-                  >
-                    <Link to={blogHref(school.slug)}>
-                      Berita {terms.unit}
-                      <ArrowRight className="size-4" aria-hidden="true" />
-                    </Link>
-                  </Button>
-                )}
-              </div>
-            </Reveal>
+                  )}
+                  <HeroScrollCue
+                    tone="light"
+                    className="justify-center border-emerald-800/30 bg-white/70 text-emerald-900 hover:bg-emerald-800/10"
+                  />
+                </div>
+              </Reveal>
+            </div>
           </div>
-        </div>
-      </section>
-
-      {statItems.length > 0 && (
-        <section
-          aria-label={`Data ${terms.unit.toLowerCase()}`}
-          className={`border-t ${surface.borderDark} bg-emerald-900 text-white`}
-        >
-          <dl className="mx-auto flex max-w-6xl flex-wrap justify-center gap-3 px-4 py-4 sm:justify-between">
-            {statItems.map((item) => (
-              <div
-                key={item.key}
-                className="flex min-w-36 flex-1 flex-col-reverse rounded-xl border border-white/15 bg-white/[0.06] px-5 py-3"
-              >
-                <dt className="text-xs text-emerald-100/75">{item.label}</dt>
-                <dd className="text-2xl font-bold tabular-nums">
-                  <AnimatedCounter value={item.value} />
-                </dd>
-              </div>
-            ))}
-          </dl>
         </section>
-      )}
+
+        {statItems.length > 0 && (
+          <section
+            aria-label={`Data ${terms.unit.toLowerCase()}`}
+            className={`border-t ${surface.borderDark} bg-emerald-900 text-white`}
+          >
+            <dl className="mx-auto flex max-w-6xl flex-wrap justify-center gap-3 px-4 py-4 sm:justify-between">
+              {statItems.map((item) => (
+                <div
+                  key={item.key}
+                  className="flex min-w-36 flex-1 flex-col-reverse rounded-xl border border-white/15 bg-white/[0.06] px-5 py-3"
+                >
+                  <dt className="text-xs text-emerald-100/75">{item.label}</dt>
+                  <dd className="text-2xl font-bold tabular-nums">
+                    <AnimatedCounter value={item.value} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+      </div>
 
       <main className="flex w-full flex-1 flex-col">
         {hasPrincipal(data) && (

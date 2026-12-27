@@ -7,13 +7,14 @@ import { leaderTitle } from '../site-terms';
 import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { AnimatedCounter, Reveal } from './motion';
-import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
+import { CoverImage, HeroScrollCue, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
   buildStats,
   createBandPicker,
   hasPrincipal,
   hasVisionMission,
+  HERO_FULL_SCREEN_CLASS,
   postHref,
   ppdbHref,
   STAT_COLS,
@@ -58,89 +59,94 @@ export function ModernSplitHomeLayout({ data, heroTitle, terms }: HomeLayoutProp
 
   return (
     <>
-      <section
-        id="beranda"
-        className={`relative overflow-x-clip border-b ${surface.borderLight} bg-primary/[0.06]`}
-      >
-        <div className="relative mx-auto grid min-h-[420px] max-w-6xl grid-cols-1 items-center gap-8 px-4 py-10 md:min-h-[500px] md:grid-cols-12 md:py-14">
-          <div className="flex flex-col gap-6 md:col-span-6">
-            <Reveal variant="classic" immediate delay={0} className="flex flex-col gap-6">
-              <span className="inline-flex w-fit items-center rounded-full border border-primary/20 bg-background/85 px-3.5 py-1 text-sm font-medium text-foreground shadow-xs">
-                {stats.activeAcademicYear ? `Tahun Ajaran ${stats.activeAcademicYear}` : terms.unit}
-              </span>
-              <h1 className="text-4xl leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-                {heroTitle}
-              </h1>
-            </Reveal>
-            <Reveal variant="classic" immediate delay={120} className="flex flex-col gap-6">
-              {website.heroSubtitle && (
-                <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  {website.heroSubtitle}
-                </p>
-              )}
-              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                {data.ppdbOpen && (
+      <div data-hero-screen className={`flex flex-col ${HERO_FULL_SCREEN_CLASS}`}>
+        <section
+          id="beranda"
+          className={`relative flex flex-1 flex-col justify-center overflow-x-clip border-b ${surface.borderLight} bg-primary/[0.06]`}
+        >
+          <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-4 py-10 md:grid-cols-12 md:py-14">
+            <div className="flex flex-col gap-6 md:col-span-6">
+              <Reveal variant="classic" immediate delay={0} className="flex flex-col gap-6">
+                <span className="inline-flex w-fit items-center rounded-full border border-primary/20 bg-background/85 px-3.5 py-1 text-sm font-medium text-foreground shadow-xs">
+                  {stats.activeAcademicYear
+                    ? `Tahun Ajaran ${stats.activeAcademicYear}`
+                    : terms.unit}
+                </span>
+                <h1 className="text-4xl leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+                  {heroTitle}
+                </h1>
+              </Reveal>
+              <Reveal variant="classic" immediate delay={120} className="flex flex-col gap-6">
+                {website.heroSubtitle && (
+                  <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
+                    {website.heroSubtitle}
+                  </p>
+                )}
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                  {data.ppdbOpen && (
+                    <Button
+                      asChild
+                      size="lg"
+                      className="h-12 rounded-full px-7 text-base shadow-lg shadow-primary/25"
+                    >
+                      <Link to={ppdbHref(school.slug)}>Daftar Sekarang</Link>
+                    </Button>
+                  )}
                   <Button
                     asChild
                     size="lg"
-                    className="h-12 rounded-full px-7 text-base shadow-lg shadow-primary/25"
+                    variant={data.ppdbOpen ? 'outline' : 'default'}
+                    className="h-12 rounded-full bg-background/80 px-7 text-base"
                   >
-                    <Link to={ppdbHref(school.slug)}>Daftar Sekarang</Link>
+                    <Link to={blogHref(school.slug)}>Kabar Terbaru</Link>
                   </Button>
-                )}
-                <Button
-                  asChild
-                  size="lg"
-                  variant={data.ppdbOpen ? 'outline' : 'default'}
-                  className="h-12 rounded-full bg-background/80 px-7 text-base"
+                  <HeroScrollCue tone="light" className="h-12 justify-center px-7 text-base" />
+                </div>
+              </Reveal>
+            </div>
+
+            <Reveal variant="classic" immediate delay={180} className="relative md:col-span-6">
+              {heroSlides.length > 0 ? (
+                <HeroImageSlideshow
+                  slides={heroSlides}
+                  alt={heroTitle}
+                  variant="framed"
+                  className={`w-full aspect-[16/10] rounded-2xl border ${surface.borderLight} bg-card shadow-xl`}
+                />
+              ) : (
+                <div
+                  className={`flex aspect-[16/10] items-center justify-center rounded-2xl border ${surface.borderLight} bg-linear-to-br from-primary/20 to-sidebar-primary/30 shadow-xl`}
                 >
-                  <Link to={blogHref(school.slug)}>Kabar Terbaru</Link>
-                </Button>
-              </div>
+                  <GraduationCap className="size-20 text-primary" aria-hidden="true" />
+                </div>
+              )}
             </Reveal>
           </div>
-
-          <Reveal variant="classic" immediate delay={180} className="relative md:col-span-6">
-            {heroSlides.length > 0 ? (
-              <HeroImageSlideshow
-                slides={heroSlides}
-                alt={heroTitle}
-                variant="framed"
-                className={`w-full aspect-[16/10] rounded-2xl border ${surface.borderLight} bg-card shadow-xl`}
-              />
-            ) : (
-              <div
-                className={`flex aspect-[16/10] items-center justify-center rounded-2xl border ${surface.borderLight} bg-linear-to-br from-primary/20 to-sidebar-primary/30 shadow-xl`}
-              >
-                <GraduationCap className="size-20 text-primary" aria-hidden="true" />
-              </div>
-            )}
-          </Reveal>
-        </div>
-      </section>
-
-      {statItems.length > 0 && (
-        <section
-          aria-label={`Data ${terms.unit.toLowerCase()}`}
-          className="w-full bg-background py-8"
-        >
-          <div className="mx-auto max-w-6xl px-4">
-            <dl className={`grid grid-cols-2 gap-3 ${STAT_COLS[statItems.length]}`}>
-              {statItems.map((s, idx) => (
-                <div
-                  key={s.key}
-                  className={`flex flex-col-reverse gap-1 rounded-2xl p-5 sm:p-6 ${TILE_TONES[idx % TILE_TONES.length]}`}
-                >
-                  <dt className="text-sm font-medium text-muted-foreground">{s.label}</dt>
-                  <dd className="text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
-                    <AnimatedCounter value={s.value} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
         </section>
-      )}
+
+        {statItems.length > 0 && (
+          <section
+            aria-label={`Data ${terms.unit.toLowerCase()}`}
+            className="w-full bg-background py-6 md:py-8"
+          >
+            <div className="mx-auto max-w-6xl px-4">
+              <dl className={`grid grid-cols-2 gap-3 ${STAT_COLS[statItems.length]}`}>
+                {statItems.map((s, idx) => (
+                  <div
+                    key={s.key}
+                    className={`flex flex-col-reverse gap-1 rounded-2xl p-5 sm:p-6 ${TILE_TONES[idx % TILE_TONES.length]}`}
+                  >
+                    <dt className="text-sm font-medium text-muted-foreground">{s.label}</dt>
+                    <dd className="text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
+                      <AnimatedCounter value={s.value} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </section>
+        )}
+      </div>
 
       <main className="flex w-full flex-1 flex-col">
         {hasPrincipal(data) && (

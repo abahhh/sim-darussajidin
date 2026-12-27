@@ -5,13 +5,14 @@ import { leaderTitle } from '../site-terms';
 import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { AnimatedCounter, Reveal } from './motion';
-import { Paragraphs, PostMeta, PrincipalPhoto } from './shared';
+import { HeroScrollCue, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
   buildStats,
   createBandPicker,
   hasPrincipal,
   hasVisionMission,
+  HERO_FULL_SCREEN_CLASS,
   postHref,
   ppdbHref,
   STAT_COLS,
@@ -50,68 +51,74 @@ export function MinimalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
 
   return (
     <div className={surface.light}>
-      <section id="beranda" className="mx-auto max-w-5xl px-4 pt-10 pb-8 md:pt-14 md:pb-10">
-        <Reveal variant="editorial" immediate delay={0}>
-          <h1 className="max-w-4xl text-[clamp(2.25rem,8vw,4.5rem)] leading-[1.02] font-semibold tracking-tight text-balance">
-            {heroTitle}
-          </h1>
-        </Reveal>
-        <Reveal variant="editorial" immediate delay={120}>
-          {website.heroSubtitle && (
-            <p className="mt-6 line-clamp-2 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {website.heroSubtitle}
-            </p>
-          )}
-          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm font-medium">
-            {data.ppdbOpen && (
-              <Link
-                to={ppdbHref(school.slug)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-foreground px-6 text-background hover:bg-foreground/85"
-              >
-                Daftar SPMB
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            )}
-            <Link
-              to={blogHref(school.slug)}
-              className="inline-flex min-h-11 items-center gap-1 underline decoration-foreground/30 underline-offset-4 hover:decoration-primary"
-            >
-              Berita terbaru
-              <ArrowUpRight className="size-4" aria-hidden="true" />
-            </Link>
-          </div>
-        </Reveal>
-        {heroSlides.length > 0 && (
-          <HeroImageSlideshow
-            slides={heroSlides}
-            alt={heroTitle}
-            variant="framed"
-            className="mt-8 aspect-[16/9] max-h-[460px] w-full rounded-md sm:min-h-[320px] md:min-h-[400px]"
-          />
-        )}
-      </section>
-
-      {statItems.length > 0 && (
+      <div data-hero-screen className={`flex flex-col ${HERO_FULL_SCREEN_CLASS}`}>
         <section
-          aria-label={`Data ${terms.unit.toLowerCase()}`}
-          className={`border-t ${surface.borderLight} ${surface.tinted}`}
+          id="beranda"
+          className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 pt-10 pb-8 md:pt-14 md:pb-10"
         >
-          <div className="mx-auto max-w-5xl px-4">
-            <dl
-              className={`grid grid-cols-2 divide-x divide-border/60 ${STAT_COLS[statItems.length]}`}
-            >
-              {statItems.map((item) => (
-                <div key={item.key} className="flex flex-col-reverse gap-1 px-4 py-6 first:pl-0">
-                  <dt className="text-xs text-muted-foreground">{item.label}</dt>
-                  <dd className="text-3xl font-light tracking-tight tabular-nums sm:text-4xl">
-                    <AnimatedCounter value={item.value} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+          <Reveal variant="editorial" immediate delay={0}>
+            <h1 className="max-w-4xl text-[clamp(2.25rem,8vw,4.5rem)] leading-[1.02] font-semibold tracking-tight text-balance">
+              {heroTitle}
+            </h1>
+          </Reveal>
+          <Reveal variant="editorial" immediate delay={120}>
+            {website.heroSubtitle && (
+              <p className="mt-6 line-clamp-2 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
+                {website.heroSubtitle}
+              </p>
+            )}
+            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm font-medium">
+              {data.ppdbOpen && (
+                <Link
+                  to={ppdbHref(school.slug)}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-foreground px-6 text-background hover:bg-foreground/85"
+                >
+                  Daftar SPMB
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              )}
+              <Link
+                to={blogHref(school.slug)}
+                className="inline-flex min-h-11 items-center gap-1 underline decoration-foreground/30 underline-offset-4 hover:decoration-primary"
+              >
+                Berita terbaru
+                <ArrowUpRight className="size-4" aria-hidden="true" />
+              </Link>
+              <HeroScrollCue tone="light" />
+            </div>
+          </Reveal>
+          {heroSlides.length > 0 && (
+            <HeroImageSlideshow
+              slides={heroSlides}
+              alt={heroTitle}
+              variant="framed"
+              className="mt-8 aspect-[16/9] max-h-[460px] w-full rounded-md sm:min-h-[320px] md:min-h-[400px]"
+            />
+          )}
         </section>
-      )}
+
+        {statItems.length > 0 && (
+          <section
+            aria-label={`Data ${terms.unit.toLowerCase()}`}
+            className={`border-t ${surface.borderLight} ${surface.tinted}`}
+          >
+            <div className="mx-auto max-w-5xl px-4">
+              <dl
+                className={`grid grid-cols-2 divide-x divide-border/60 ${STAT_COLS[statItems.length]}`}
+              >
+                {statItems.map((item) => (
+                  <div key={item.key} className="flex flex-col-reverse gap-1 px-4 py-6 first:pl-0">
+                    <dt className="text-xs text-muted-foreground">{item.label}</dt>
+                    <dd className="text-3xl font-light tracking-tight tabular-nums sm:text-4xl">
+                      <AnimatedCounter value={item.value} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </section>
+        )}
+      </div>
 
       <main className="flex flex-1 flex-col">
         {hasPrincipal(data) && (

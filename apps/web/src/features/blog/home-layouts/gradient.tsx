@@ -7,13 +7,14 @@ import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { leaderTitle } from '../site-terms';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
-import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
+import { CoverImage, HeroScrollCue, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
   buildStats,
   createBandPicker,
   hasPrincipal,
   hasVisionMission,
+  HERO_FULL_SCREEN_CLASS,
   postHref,
   ppdbHref,
   STAT_COLS,
@@ -49,111 +50,118 @@ export function GradientHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
 
   return (
     <div className="bg-background text-foreground">
-      <section
-        id="beranda"
-        className="relative flex min-h-[420px] items-end overflow-hidden bg-sidebar text-white md:min-h-[520px] lg:min-h-[560px]"
-      >
-        {heroSlides.length > 0 && (
-          <HeroImageSlideshow
-            slides={heroSlides}
-            alt={heroTitle}
-            variant="background"
-            className="absolute inset-0 size-full"
-            imageClassName={HERO_MEDIA_MOTION_CLASS}
+      <div data-hero-screen className={`flex flex-col ${HERO_FULL_SCREEN_CLASS}`}>
+        <section
+          id="beranda"
+          className="relative flex min-h-[380px] flex-1 items-end overflow-hidden bg-sidebar text-white"
+        >
+          {heroSlides.length > 0 && (
+            <HeroImageSlideshow
+              slides={heroSlides}
+              alt={heroTitle}
+              variant="background"
+              className="absolute inset-0 size-full"
+              imageClassName={HERO_MEDIA_MOTION_CLASS}
+            />
+          )}
+          <div
+            aria-hidden="true"
+            className={
+              heroSlides.length > 0
+                ? 'absolute inset-0 bg-linear-to-t from-slate-950/75 via-slate-950/30 to-slate-950/10'
+                : 'absolute inset-0 bg-linear-to-br from-sidebar via-sidebar to-slate-950'
+            }
           />
-        )}
-        <div
-          aria-hidden="true"
-          className={
-            heroSlides.length > 0
-              ? 'absolute inset-0 bg-linear-to-t from-slate-950/75 via-slate-950/30 to-slate-950/10'
-              : 'absolute inset-0 bg-linear-to-br from-sidebar via-sidebar to-slate-950'
-          }
-        />
-        <div className="relative mx-auto w-full max-w-6xl px-4 pt-14 pb-10 lg:pb-12">
-          <div className="flex max-w-2xl flex-col gap-4">
-            <Reveal variant="classic" immediate delay={0}>
-              <h1 className="text-3xl leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.4rem]">
-                {heroTitle}
-              </h1>
-            </Reveal>
-            {website.heroSubtitle && (
-              <Reveal variant="classic" immediate delay={120}>
-                <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-slate-200 sm:text-base">
-                  {website.heroSubtitle}
-                </p>
-              </Reveal>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section
-        aria-label="Akses cepat"
-        className={`border-b ${surface.borderLight} bg-sidebar text-white`}
-      >
-        <div className="mx-auto grid max-w-6xl grid-cols-1 divide-y divide-white/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          {data.ppdbOpen ? (
-            <Link
-              to={ppdbHref(school.slug)}
-              className="group flex items-center justify-between gap-4 bg-sidebar-primary px-6 py-5 text-sidebar-primary-foreground transition-colors hover:bg-sidebar-primary/90"
-            >
-              <div>
-                <div className="text-xs font-bold tracking-widest uppercase opacity-80">
-                  Penerimaan Baru
-                </div>
-                <div className="mt-0.5 text-base font-bold">Daftar SPMB Online</div>
+          <div className="relative mx-auto w-full max-w-6xl px-4 pt-14 pb-10 lg:pb-12">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <div className="flex max-w-2xl flex-col gap-4">
+                <Reveal variant="classic" immediate delay={0}>
+                  <h1 className="text-3xl leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.4rem]">
+                    {heroTitle}
+                  </h1>
+                </Reveal>
+                {website.heroSubtitle && (
+                  <Reveal variant="classic" immediate delay={120}>
+                    <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-slate-200 sm:text-base">
+                      {website.heroSubtitle}
+                    </p>
+                  </Reveal>
+                )}
               </div>
-              <ArrowRight
-                className="size-5 shrink-0 transition-transform group-hover:translate-x-1"
-                aria-hidden="true"
-              />
-            </Link>
-          ) : (
+              <Reveal variant="classic" immediate delay={160} className="shrink-0">
+                <HeroScrollCue label="Jelajahi" />
+              </Reveal>
+            </div>
+          </div>
+        </section>
+
+        <section
+          aria-label="Akses cepat"
+          className={`border-b ${surface.borderLight} bg-sidebar text-white`}
+        >
+          <div className="mx-auto grid max-w-6xl grid-cols-1 divide-y divide-white/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            {data.ppdbOpen ? (
+              <Link
+                to={ppdbHref(school.slug)}
+                className="group flex items-center justify-between gap-4 bg-sidebar-primary px-6 py-5 text-sidebar-primary-foreground transition-colors hover:bg-sidebar-primary/90"
+              >
+                <div>
+                  <div className="text-xs font-bold tracking-widest uppercase opacity-80">
+                    Penerimaan Baru
+                  </div>
+                  <div className="mt-0.5 text-base font-bold">Daftar SPMB Online</div>
+                </div>
+                <ArrowRight
+                  className="size-5 shrink-0 transition-transform group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            ) : (
+              <a
+                href="#profil"
+                className="group flex items-center justify-between gap-4 px-6 py-5 transition-colors hover:bg-white/5"
+              >
+                <div>
+                  <div className="text-xs font-bold tracking-widest text-sidebar-primary uppercase">
+                    Institusi
+                  </div>
+                  <div className="mt-0.5 text-base font-bold">Profil &amp; Sambutan</div>
+                </div>
+                <ArrowUpRight className="size-5 shrink-0 text-white/70" aria-hidden="true" />
+              </a>
+            )}
             <a
-              href="#profil"
+              href={majors.length > 0 ? '#program' : '#profil'}
               className="group flex items-center justify-between gap-4 px-6 py-5 transition-colors hover:bg-white/5"
             >
               <div>
                 <div className="text-xs font-bold tracking-widest text-sidebar-primary uppercase">
-                  Institusi
+                  Akademik
                 </div>
-                <div className="mt-0.5 text-base font-bold">Profil &amp; Sambutan</div>
+                <div className="mt-0.5 text-base font-bold">
+                  {majors.length > 0 ? `${majors.length} ${terms.program}` : 'Visi & Misi'}
+                </div>
+              </div>
+              <ArrowRight
+                className="size-5 shrink-0 text-white/70 transition-transform group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </a>
+            <Link
+              to={blogHref(school.slug)}
+              className="group flex items-center justify-between gap-4 px-6 py-5 transition-colors hover:bg-white/5"
+            >
+              <div>
+                <div className="text-xs font-bold tracking-widest text-sidebar-primary uppercase">
+                  Publikasi
+                </div>
+                <div className="mt-0.5 text-base font-bold">Berita &amp; Pengumuman</div>
               </div>
               <ArrowUpRight className="size-5 shrink-0 text-white/70" aria-hidden="true" />
-            </a>
-          )}
-          <a
-            href={majors.length > 0 ? '#program' : '#profil'}
-            className="group flex items-center justify-between gap-4 px-6 py-5 transition-colors hover:bg-white/5"
-          >
-            <div>
-              <div className="text-xs font-bold tracking-widest text-sidebar-primary uppercase">
-                Akademik
-              </div>
-              <div className="mt-0.5 text-base font-bold">
-                {majors.length > 0 ? `${majors.length} ${terms.program}` : 'Visi & Misi'}
-              </div>
-            </div>
-            <ArrowRight
-              className="size-5 shrink-0 text-white/70 transition-transform group-hover:translate-x-1"
-              aria-hidden="true"
-            />
-          </a>
-          <Link
-            to={blogHref(school.slug)}
-            className="group flex items-center justify-between gap-4 px-6 py-5 transition-colors hover:bg-white/5"
-          >
-            <div>
-              <div className="text-xs font-bold tracking-widest text-sidebar-primary uppercase">
-                Publikasi
-              </div>
-              <div className="mt-0.5 text-base font-bold">Berita &amp; Pengumuman</div>
-            </div>
-            <ArrowUpRight className="size-5 shrink-0 text-white/70" aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
+            </Link>
+          </div>
+        </section>
+      </div>
 
       {statItems.length > 0 && (
         <section

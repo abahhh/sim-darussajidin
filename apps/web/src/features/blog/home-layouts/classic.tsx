@@ -7,13 +7,14 @@ import { leaderTitle } from '../site-terms';
 import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
-import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
+import { CoverImage, HeroScrollCue, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
   buildStats,
   createBandPicker,
   hasPrincipal,
   hasVisionMission,
+  HERO_FULL_SCREEN_CLASS,
   postHref,
   ppdbHref,
   STAT_COLS,
@@ -49,94 +50,97 @@ export function ClassicHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
 
   return (
     <>
-      <section
-        id="beranda"
-        className="relative flex min-h-[420px] flex-col justify-center overflow-hidden bg-sidebar text-white md:min-h-[520px] lg:min-h-[560px]"
-      >
-        {heroSlides.length > 0 && (
-          <>
-            <HeroImageSlideshow
-              slides={heroSlides}
-              alt={heroTitle}
-              variant="background"
-              className="absolute inset-0 bg-transparent"
-              imageClassName={`object-center ${HERO_MEDIA_MOTION_CLASS}`}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-[2] bg-linear-to-t from-black/75 via-black/30 to-black/15 md:bg-linear-to-r md:from-black/75 md:via-black/35 md:to-transparent"
-            />
-          </>
-        )}
+      <div data-hero-screen className={`flex flex-col ${HERO_FULL_SCREEN_CLASS}`}>
+        <section
+          id="beranda"
+          className="relative flex min-h-[380px] flex-1 flex-col justify-center overflow-hidden bg-sidebar text-white"
+        >
+          {heroSlides.length > 0 && (
+            <>
+              <HeroImageSlideshow
+                slides={heroSlides}
+                alt={heroTitle}
+                variant="background"
+                className="absolute inset-0 bg-transparent"
+                imageClassName={`object-center ${HERO_MEDIA_MOTION_CLASS}`}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-[2] bg-linear-to-t from-black/75 via-black/30 to-black/15 md:bg-linear-to-r md:from-black/75 md:via-black/35 md:to-transparent"
+              />
+            </>
+          )}
 
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 py-10 md:py-14">
-          <div className="flex max-w-2xl flex-col gap-5">
-            <Reveal variant="classic" immediate delay={0} className="flex flex-col gap-5">
-              <h1 className="text-3xl leading-[1.1] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.25rem]">
-                {heroTitle}
-              </h1>
-            </Reveal>
+          <div className="relative z-10 mx-auto w-full max-w-6xl px-4 py-10 md:py-14">
+            <div className="flex max-w-2xl flex-col gap-5">
+              <Reveal variant="classic" immediate delay={0} className="flex flex-col gap-5">
+                <h1 className="text-3xl leading-[1.1] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.25rem]">
+                  {heroTitle}
+                </h1>
+              </Reveal>
 
-            <Reveal variant="classic" immediate delay={120} className="flex flex-col gap-5">
-              {website.heroSubtitle && (
-                <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">
-                  {website.heroSubtitle}
-                </p>
-              )}
+              <Reveal variant="classic" immediate delay={120} className="flex flex-col gap-5">
+                {website.heroSubtitle && (
+                  <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">
+                    {website.heroSubtitle}
+                  </p>
+                )}
 
-              <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
-                {data.ppdbOpen ? (
-                  <>
+                <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
+                  {data.ppdbOpen ? (
+                    <>
+                      <Button
+                        asChild
+                        size="lg"
+                        className="h-11 bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
+                      >
+                        <Link to={ppdbHref(school.slug)}>Daftar SPMB Online</Link>
+                      </Button>
+                      <Button
+                        asChild
+                        size="lg"
+                        variant="outline"
+                        className="h-11 border-white/40 bg-black/20 text-white backdrop-blur-xs hover:bg-white/15 hover:text-white"
+                      >
+                        <Link to={blogHref(school.slug)}>Berita &amp; Pengumuman</Link>
+                      </Button>
+                    </>
+                  ) : (
                     <Button
                       asChild
                       size="lg"
                       className="h-11 bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
                     >
-                      <Link to={ppdbHref(school.slug)}>Daftar SPMB Online</Link>
-                    </Button>
-                    <Button
-                      asChild
-                      size="lg"
-                      variant="outline"
-                      className="h-11 border-white/40 bg-black/20 text-white backdrop-blur-xs hover:bg-white/15 hover:text-white"
-                    >
                       <Link to={blogHref(school.slug)}>Berita &amp; Pengumuman</Link>
                     </Button>
-                  </>
-                ) : (
-                  <Button
-                    asChild
-                    size="lg"
-                    className="h-11 bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
-                  >
-                    <Link to={blogHref(school.slug)}>Berita &amp; Pengumuman</Link>
-                  </Button>
-                )}
-              </div>
-            </Reveal>
+                  )}
+                  <HeroScrollCue className="justify-center rounded-md" />
+                </div>
+              </Reveal>
+            </div>
           </div>
-        </div>
-      </section>
-
-      {statItems.length > 0 && (
-        <section aria-label={`Data ${terms.unit.toLowerCase()}`} className="border-b bg-card">
-          <dl
-            className={`mx-auto grid max-w-6xl grid-cols-2 gap-px bg-border ${STAT_COLS[statItems.length]}`}
-          >
-            {statItems.map((item) => (
-              <div
-                key={item.key}
-                className="flex flex-col-reverse gap-0.5 bg-card px-4 py-5 sm:px-6"
-              >
-                <dt className="text-sm font-medium text-muted-foreground">{item.label}</dt>
-                <dd className="text-2xl font-bold tracking-tight text-primary tabular-nums sm:text-3xl">
-                  <AnimatedCounter value={item.value} />
-                </dd>
-              </div>
-            ))}
-          </dl>
         </section>
-      )}
+
+        {statItems.length > 0 && (
+          <section aria-label={`Data ${terms.unit.toLowerCase()}`} className="border-b bg-card">
+            <dl
+              className={`mx-auto grid max-w-6xl grid-cols-2 gap-px bg-border ${STAT_COLS[statItems.length]}`}
+            >
+              {statItems.map((item) => (
+                <div
+                  key={item.key}
+                  className="flex flex-col-reverse gap-0.5 bg-card px-4 py-5 sm:px-6"
+                >
+                  <dt className="text-sm font-medium text-muted-foreground">{item.label}</dt>
+                  <dd className="text-2xl font-bold tracking-tight text-primary tabular-nums sm:text-3xl">
+                    <AnimatedCounter value={item.value} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+      </div>
 
       <main className="flex w-full flex-1 flex-col">
         {hasPrincipal(data) && (

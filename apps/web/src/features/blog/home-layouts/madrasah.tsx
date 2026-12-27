@@ -9,6 +9,7 @@ import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
 import {
   CoverImage,
+  HeroScrollCue,
   IslamicPattern,
   OrnamentDivider,
   Paragraphs,
@@ -22,6 +23,7 @@ import {
   createBandPicker,
   hasPrincipal,
   hasVisionMission,
+  HERO_FULL_SCREEN_CLASS,
   postHref,
   ppdbHref,
   STAT_COLS,
@@ -75,94 +77,95 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
 
   return (
     <>
-      <section
-        id="beranda"
-        className="relative flex min-h-[420px] items-center overflow-hidden bg-sidebar text-white md:min-h-[520px] lg:min-h-[560px]"
-      >
-        {heroSlides.length > 0 && (
-          <HeroImageSlideshow
-            slides={heroSlides}
-            alt={heroTitle}
-            variant="background"
-            className="absolute inset-0"
-            imageClassName={HERO_MEDIA_MOTION_CLASS}
-            controlsClassName="sm:bottom-16"
+      <div data-hero-screen className={`flex flex-col ${HERO_FULL_SCREEN_CLASS}`}>
+        <section
+          id="beranda"
+          className="relative flex min-h-[380px] flex-1 items-center overflow-hidden bg-sidebar text-white"
+        >
+          {heroSlides.length > 0 && (
+            <HeroImageSlideshow
+              slides={heroSlides}
+              alt={heroTitle}
+              variant="background"
+              className="absolute inset-0"
+              imageClassName={HERO_MEDIA_MOTION_CLASS}
+              controlsClassName="sm:bottom-16"
+            />
+          )}
+          <div
+            aria-hidden="true"
+            className={
+              heroSlides.length > 0
+                ? 'pointer-events-none absolute inset-0 z-[2] bg-linear-to-t from-sidebar/75 via-sidebar/35 to-sidebar/15'
+                : 'pointer-events-none absolute inset-0 bg-sidebar'
+            }
           />
-        )}
-        <div
-          aria-hidden="true"
-          className={
-            heroSlides.length > 0
-              ? 'pointer-events-none absolute inset-0 z-[2] bg-linear-to-t from-sidebar/75 via-sidebar/35 to-sidebar/15'
-              : 'pointer-events-none absolute inset-0 bg-sidebar'
-          }
-        />
-        <IslamicPattern className="pointer-events-none z-[2] text-white/[0.06]" />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-4 z-[2] rounded-2xl border border-sidebar-primary/35 md:inset-8"
-        />
-        <div className="relative z-10 mx-auto w-full max-w-4xl px-6 pt-12 pb-20 text-center md:pt-14 md:pb-24">
-          <div className="mx-auto flex flex-col items-center gap-5">
-            <Reveal
-              variant="editorial"
-              immediate
-              delay={0}
-              className="flex flex-col items-center gap-5"
-            >
-              <p
-                lang="ar"
-                dir="rtl"
-                className="font-serif text-2xl leading-loose text-sidebar-primary sm:text-3xl"
+          <IslamicPattern className="pointer-events-none z-[2] text-white/[0.06]" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-4 z-[2] rounded-2xl border border-sidebar-primary/35 md:inset-8"
+          />
+          <div className="relative z-10 mx-auto w-full max-w-4xl px-6 pt-12 pb-20 text-center md:pt-14 md:pb-24">
+            <div className="mx-auto flex flex-col items-center gap-5">
+              <Reveal
+                variant="editorial"
+                immediate
+                delay={0}
+                className="flex flex-col items-center gap-5"
               >
-                بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
-              </p>
-              <h1 className="font-serif text-[clamp(2rem,7vw,2.75rem)] leading-tight font-bold text-balance sm:text-5xl lg:text-6xl">
-                {heroTitle}
-              </h1>
-              <OrnamentDivider className="text-sidebar-primary" />
-              {website.heroSubtitle && (
-                <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-white/90 sm:text-base">
-                  {website.heroSubtitle}
+                <p
+                  lang="ar"
+                  dir="rtl"
+                  className="font-serif text-2xl leading-loose text-sidebar-primary sm:text-3xl"
+                >
+                  بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
                 </p>
-              )}
-            </Reveal>
-            <Reveal variant="editorial" immediate delay={120}>
-              <div className="flex w-full flex-col justify-center gap-3 pt-2 sm:w-auto sm:flex-row sm:flex-wrap">
-                {data.ppdbOpen ? (
-                  <>
+                <h1 className="font-serif text-[clamp(2rem,7vw,2.75rem)] leading-tight font-bold text-balance sm:text-5xl lg:text-6xl">
+                  {heroTitle}
+                </h1>
+                <OrnamentDivider className="text-sidebar-primary" />
+                {website.heroSubtitle && (
+                  <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-white/90 sm:text-base">
+                    {website.heroSubtitle}
+                  </p>
+                )}
+              </Reveal>
+              <Reveal variant="editorial" immediate delay={120}>
+                <div className="flex w-full flex-col justify-center gap-3 pt-2 sm:w-auto sm:flex-row sm:flex-wrap">
+                  {data.ppdbOpen ? (
+                    <>
+                      <Button
+                        asChild
+                        size="lg"
+                        className="h-12 rounded-full bg-sidebar-primary px-7 text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
+                      >
+                        <Link to={ppdbHref(school.slug)}>Daftar SPMB Online</Link>
+                      </Button>
+                      <Button
+                        asChild
+                        size="lg"
+                        variant="outline"
+                        className="h-12 rounded-full border-white/40 bg-slate-950/25 px-7 text-white backdrop-blur-[2px] hover:bg-white/15 hover:text-white"
+                      >
+                        <Link to={blogHref(school.slug)}>Berita &amp; Pengumuman</Link>
+                      </Button>
+                    </>
+                  ) : (
                     <Button
                       asChild
                       size="lg"
                       className="h-12 rounded-full bg-sidebar-primary px-7 text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
                     >
-                      <Link to={ppdbHref(school.slug)}>Daftar SPMB Online</Link>
-                    </Button>
-                    <Button
-                      asChild
-                      size="lg"
-                      variant="outline"
-                      className="h-12 rounded-full border-white/40 bg-slate-950/25 px-7 text-white backdrop-blur-[2px] hover:bg-white/15 hover:text-white"
-                    >
                       <Link to={blogHref(school.slug)}>Berita &amp; Pengumuman</Link>
                     </Button>
-                  </>
-                ) : (
-                  <Button
-                    asChild
-                    size="lg"
-                    className="h-12 rounded-full bg-sidebar-primary px-7 text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
-                  >
-                    <Link to={blogHref(school.slug)}>Berita &amp; Pengumuman</Link>
-                  </Button>
-                )}
-              </div>
-            </Reveal>
+                  )}
+                  <HeroScrollCue className="h-12 justify-center px-7" />
+                </div>
+              </Reveal>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <main className="flex flex-1 flex-col">
         {statItems.length > 0 && (
           <div className="bg-background pb-6">
             <div className="relative z-10 mx-auto -mt-12 w-full max-w-5xl px-4">
@@ -186,7 +189,9 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
             </div>
           </div>
         )}
+      </div>
 
+      <main className="flex flex-1 flex-col">
         {hasPrincipal(data) && (
           <section
             id="sambutan"

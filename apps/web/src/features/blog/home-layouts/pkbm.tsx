@@ -7,13 +7,14 @@ import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { leaderTitle } from '../site-terms';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
-import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
+import { CoverImage, HeroScrollCue, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
   buildStats,
   createBandPicker,
   hasPrincipal,
   hasVisionMission,
+  HERO_FULL_SCREEN_CLASS,
   postHref,
   ppdbHref,
   STAT_COLS,
@@ -62,131 +63,134 @@ export function PkbmHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
 
   return (
     <>
-      <section
-        id="beranda"
-        className="relative overflow-hidden bg-linear-to-br from-sidebar via-sidebar to-slate-950 text-white"
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-sidebar-primary/20 blur-3xl"
-        />
-        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 md:py-16 lg:grid-cols-12">
-          <div className="flex flex-col gap-5 lg:col-span-7">
-            <Reveal variant="classic" immediate delay={0} className="flex flex-col gap-5">
-              <div className="flex flex-wrap items-center gap-2">
-                {stats.activeAcademicYear && (
-                  <span className="inline-flex items-center rounded-full border border-sidebar-primary/50 bg-sidebar-primary/15 px-3 py-1 text-xs font-semibold tracking-wide text-amber-100">
-                    Tahun Ajaran {stats.activeAcademicYear}
+      <div data-hero-screen className={`flex flex-col ${HERO_FULL_SCREEN_CLASS}`}>
+        <section
+          id="beranda"
+          className="relative flex flex-1 flex-col justify-center overflow-hidden bg-linear-to-br from-sidebar via-sidebar to-slate-950 text-white"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-sidebar-primary/20 blur-3xl"
+          />
+          <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-10 md:py-16 lg:grid-cols-12">
+            <div className="flex flex-col gap-5 lg:col-span-7">
+              <Reveal variant="classic" immediate delay={0} className="flex flex-col gap-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  {stats.activeAcademicYear && (
+                    <span className="inline-flex items-center rounded-full border border-sidebar-primary/50 bg-sidebar-primary/15 px-3 py-1 text-xs font-semibold tracking-wide text-amber-100">
+                      Tahun Ajaran {stats.activeAcademicYear}
+                    </span>
+                  )}
+                  <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white/90">
+                    Paket A &middot; Paket B &middot; Paket C
                   </span>
+                </div>
+
+                <h1 className="text-[clamp(1.9rem,6vw,2.75rem)] leading-[1.12] font-extrabold tracking-tight text-balance sm:text-5xl">
+                  {heroTitle}
+                </h1>
+
+                {website.heroSubtitle && (
+                  <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">
+                    {website.heroSubtitle}
+                  </p>
                 )}
-                <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white/90">
-                  Paket A &middot; Paket B &middot; Paket C
-                </span>
-              </div>
+              </Reveal>
 
-              <h1 className="text-[clamp(1.9rem,6vw,2.75rem)] leading-[1.12] font-extrabold tracking-tight text-balance sm:text-5xl">
-                {heroTitle}
-              </h1>
-
-              {website.heroSubtitle && (
-                <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">
-                  {website.heroSubtitle}
-                </p>
-              )}
-            </Reveal>
-
-            <Reveal variant="classic" immediate delay={120}>
-              <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
-                {data.ppdbOpen && (
+              <Reveal variant="classic" immediate delay={120}>
+                <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
+                  {data.ppdbOpen && (
+                    <Button
+                      asChild
+                      size="lg"
+                      className="h-11 bg-sidebar-primary font-semibold text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
+                    >
+                      <Link to={ppdbHref(school.slug)}>Daftar {terms.student} Baru</Link>
+                    </Button>
+                  )}
                   <Button
                     asChild
                     size="lg"
-                    className="h-11 bg-sidebar-primary font-semibold text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
+                    variant={data.ppdbOpen ? 'outline' : 'default'}
+                    className={
+                      data.ppdbOpen
+                        ? 'h-11 border-white/35 bg-white/5 text-white hover:bg-white/15 hover:text-white'
+                        : 'h-11 bg-white text-slate-950 hover:bg-white/90'
+                    }
                   >
-                    <Link to={ppdbHref(school.slug)}>Daftar {terms.student} Baru</Link>
+                    <a href="#program">
+                      Lihat {terms.program}
+                      <ArrowRight className="size-4" aria-hidden="true" />
+                    </a>
                   </Button>
-                )}
-                <Button
-                  asChild
-                  size="lg"
-                  variant={data.ppdbOpen ? 'outline' : 'default'}
-                  className={
-                    data.ppdbOpen
-                      ? 'h-11 border-white/35 bg-white/5 text-white hover:bg-white/15 hover:text-white'
-                      : 'h-11 bg-white text-slate-950 hover:bg-white/90'
-                  }
-                >
-                  <a href="#program">
-                    Lihat {terms.program}
-                    <ArrowRight className="size-4" aria-hidden="true" />
-                  </a>
-                </Button>
-              </div>
+                  <HeroScrollCue className="justify-center rounded-md border-white/35 bg-white/5 hover:bg-white/15" />
+                </div>
+              </Reveal>
+            </div>
+
+            <Reveal variant="classic" immediate delay={180} className="lg:col-span-5">
+              {heroSlides.length > 0 ? (
+                <div className="overflow-hidden rounded-2xl border-2 border-white/20 bg-black/20 shadow-2xl">
+                  <HeroImageSlideshow
+                    slides={heroSlides}
+                    alt={heroTitle}
+                    variant="framed"
+                    className="w-full aspect-[16/10]"
+                    imageClassName={HERO_MEDIA_MOTION_CLASS}
+                  />
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur-sm">
+                  <div className="text-xs font-bold tracking-widest text-amber-200 uppercase">
+                    Pendidikan Kesetaraan
+                  </div>
+                  <p className="mt-2 text-xl font-bold leading-snug text-white">
+                    Ijazah Resmi &amp; Jadwal Belajar Fleksibel
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-white/80">
+                    Mendukung pembelajaran tatap muka, tutorial, dan mandiri bagi pekerja maupun
+                    peserta belajar dari berbagai usia.
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {['Paket A (Setara SD)', 'Paket B (Setara SMP)', 'Paket C (Setara SMA)'].map(
+                      (label) => (
+                        <span
+                          key={label}
+                          className="rounded-lg bg-white/15 px-2.5 py-1 text-xs font-semibold text-white"
+                        >
+                          {label}
+                        </span>
+                      ),
+                    )}
+                  </div>
+                </div>
+              )}
             </Reveal>
           </div>
-
-          <Reveal variant="classic" immediate delay={180} className="lg:col-span-5">
-            {heroSlides.length > 0 ? (
-              <div className="overflow-hidden rounded-2xl border-2 border-white/20 bg-black/20 shadow-2xl">
-                <HeroImageSlideshow
-                  slides={heroSlides}
-                  alt={heroTitle}
-                  variant="framed"
-                  className="w-full aspect-[16/10]"
-                  imageClassName={HERO_MEDIA_MOTION_CLASS}
-                />
-              </div>
-            ) : (
-              <div className="rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur-sm">
-                <div className="text-xs font-bold tracking-widest text-amber-200 uppercase">
-                  Pendidikan Kesetaraan
-                </div>
-                <p className="mt-2 text-xl font-bold leading-snug text-white">
-                  Ijazah Resmi &amp; Jadwal Belajar Fleksibel
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-white/80">
-                  Mendukung pembelajaran tatap muka, tutorial, dan mandiri bagi pekerja maupun
-                  peserta belajar dari berbagai usia.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {['Paket A (Setara SD)', 'Paket B (Setara SMP)', 'Paket C (Setara SMA)'].map(
-                    (label) => (
-                      <span
-                        key={label}
-                        className="rounded-lg bg-white/15 px-2.5 py-1 text-xs font-semibold text-white"
-                      >
-                        {label}
-                      </span>
-                    ),
-                  )}
-                </div>
-              </div>
-            )}
-          </Reveal>
-        </div>
-      </section>
-
-      {statItems.length > 0 && (
-        <section
-          aria-label={`Statistik ${terms.unit}`}
-          className={`border-t ${surface.borderLight} ${statsBand}`}
-        >
-          <dl
-            className={`mx-auto grid max-w-6xl grid-cols-2 divide-x divide-y divide-slate-200/80 sm:divide-y-0 ${STAT_COLS[statItems.length]}`}
-          >
-            {statItems.map((item) => (
-              <div key={item.label} className="px-4 py-6 text-center">
-                <dt className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                  {item.label}
-                </dt>
-                <dd className="mt-1 text-2xl font-extrabold text-primary tabular-nums sm:text-3xl">
-                  <AnimatedCounter value={item.value} />
-                </dd>
-              </div>
-            ))}
-          </dl>
         </section>
-      )}
+
+        {statItems.length > 0 && (
+          <section
+            aria-label={`Statistik ${terms.unit}`}
+            className={`border-t ${surface.borderLight} ${statsBand}`}
+          >
+            <dl
+              className={`mx-auto grid max-w-6xl grid-cols-2 divide-x divide-y divide-slate-200/80 sm:divide-y-0 ${STAT_COLS[statItems.length]}`}
+            >
+              {statItems.map((item) => (
+                <div key={item.label} className="px-4 py-6 text-center">
+                  <dt className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                    {item.label}
+                  </dt>
+                  <dd className="mt-1 text-2xl font-extrabold text-primary tabular-nums sm:text-3xl">
+                    <AnimatedCounter value={item.value} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+      </div>
 
       {hasPrincipal(data) && (
         <section

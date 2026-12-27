@@ -5,13 +5,14 @@ import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { leaderTitle } from '../site-terms';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
-import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
+import { CoverImage, HeroScrollCue, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
   buildStats,
   createBandPicker,
   hasPrincipal,
   hasVisionMission,
+  HERO_FULL_SCREEN_CLASS,
   postHref,
   ppdbHref,
   STAT_COLS,
@@ -66,98 +67,101 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
 
   return (
     <div className="bg-background">
-      <section
-        id="beranda"
-        className="relative flex min-h-[420px] items-center overflow-hidden bg-slate-950 text-white md:min-h-[520px] lg:min-h-[560px]"
-      >
-        {heroSlides.length > 0 && (
-          <>
-            <HeroImageSlideshow
-              slides={heroSlides}
-              alt={heroTitle}
-              variant="background"
-              className="absolute inset-0 bg-transparent"
-              imageClassName={HERO_MEDIA_MOTION_CLASS}
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-linear-to-t from-slate-950/75 via-slate-950/35 to-slate-950/15"
-            />
-          </>
-        )}
-        <div
-          aria-hidden="true"
-          className="absolute inset-4 border border-sidebar-primary/30 md:inset-8"
-        />
-        <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-6 px-8 py-12 text-center md:py-14">
-          <Reveal
-            variant="editorial"
-            immediate
-            delay={0}
-            className="flex flex-col items-center gap-6"
-          >
-            <h1 className="font-serif text-[clamp(2.25rem,7vw,4rem)] leading-[1.08] text-balance">
-              {heroTitle}
-            </h1>
-            <GoldRule />
-            {website.heroSubtitle && (
-              <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">
-                {website.heroSubtitle}
-              </p>
-            )}
-          </Reveal>
-          <Reveal variant="editorial" immediate delay={120}>
-            <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-              {data.ppdbOpen ? (
-                <>
-                  <Link
-                    to={ppdbHref(school.slug)}
-                    className={`${goldBtn} justify-center bg-sidebar-primary text-slate-950 hover:bg-sidebar-primary/90`}
-                  >
-                    Pendaftaran Dibuka
-                  </Link>
+      <div data-hero-screen className={`flex flex-col ${HERO_FULL_SCREEN_CLASS}`}>
+        <section
+          id="beranda"
+          className="relative flex min-h-[380px] flex-1 items-center overflow-hidden bg-slate-950 text-white"
+        >
+          {heroSlides.length > 0 && (
+            <>
+              <HeroImageSlideshow
+                slides={heroSlides}
+                alt={heroTitle}
+                variant="background"
+                className="absolute inset-0 bg-transparent"
+                imageClassName={HERO_MEDIA_MOTION_CLASS}
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-linear-to-t from-slate-950/75 via-slate-950/35 to-slate-950/15"
+              />
+            </>
+          )}
+          <div
+            aria-hidden="true"
+            className="absolute inset-4 border border-sidebar-primary/30 md:inset-8"
+          />
+          <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-6 px-8 py-12 text-center md:py-14">
+            <Reveal
+              variant="editorial"
+              immediate
+              delay={0}
+              className="flex flex-col items-center gap-6"
+            >
+              <h1 className="font-serif text-[clamp(2.25rem,7vw,4rem)] leading-[1.08] text-balance">
+                {heroTitle}
+              </h1>
+              <GoldRule />
+              {website.heroSubtitle && (
+                <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">
+                  {website.heroSubtitle}
+                </p>
+              )}
+            </Reveal>
+            <Reveal variant="editorial" immediate delay={120}>
+              <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+                {data.ppdbOpen ? (
+                  <>
+                    <Link
+                      to={ppdbHref(school.slug)}
+                      className={`${goldBtn} justify-center bg-sidebar-primary text-slate-950 hover:bg-sidebar-primary/90`}
+                    >
+                      Pendaftaran Dibuka
+                    </Link>
+                    <Link
+                      to={blogHref(school.slug)}
+                      className={`${goldBtn} justify-center text-sidebar-primary hover:bg-white/5`}
+                    >
+                      Kabar {terms.unit}
+                    </Link>
+                  </>
+                ) : (
                   <Link
                     to={blogHref(school.slug)}
-                    className={`${goldBtn} justify-center text-sidebar-primary hover:bg-white/5`}
+                    className={`${goldBtn} justify-center bg-sidebar-primary text-slate-950 hover:bg-sidebar-primary/90`}
                   >
                     Kabar {terms.unit}
                   </Link>
-                </>
-              ) : (
-                <Link
-                  to={blogHref(school.slug)}
-                  className={`${goldBtn} justify-center bg-sidebar-primary text-slate-950 hover:bg-sidebar-primary/90`}
-                >
-                  Kabar {terms.unit}
-                </Link>
-              )}
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {statItems.length > 0 && (
-        <section
-          aria-label={`Data ${terms.unit.toLowerCase()}`}
-          className="bg-slate-900 text-white"
-        >
-          <dl
-            className={`mx-auto grid max-w-6xl grid-cols-2 divide-x divide-sidebar-primary/20 ${STAT_COLS[statItems.length]}`}
-          >
-            {statItems.map((item) => (
-              <div
-                key={item.key}
-                className="flex flex-col-reverse items-center gap-1 px-4 py-6 text-center"
-              >
-                <dt className="text-xs tracking-[0.2em] text-white/60 uppercase">{item.label}</dt>
-                <dd className="font-serif text-4xl text-sidebar-primary tabular-nums">
-                  <AnimatedCounter value={item.value} />
-                </dd>
+                )}
+                <HeroScrollCue className="min-h-11 justify-center rounded-none border-sidebar-primary/60 bg-transparent px-6 text-xs tracking-[0.2em] text-sidebar-primary uppercase hover:border-sidebar-primary hover:bg-white/5 hover:text-sidebar-primary" />
               </div>
-            ))}
-          </dl>
+            </Reveal>
+          </div>
         </section>
-      )}
+
+        {statItems.length > 0 && (
+          <section
+            aria-label={`Data ${terms.unit.toLowerCase()}`}
+            className="bg-slate-900 text-white"
+          >
+            <dl
+              className={`mx-auto grid max-w-6xl grid-cols-2 divide-x divide-sidebar-primary/20 ${STAT_COLS[statItems.length]}`}
+            >
+              {statItems.map((item) => (
+                <div
+                  key={item.key}
+                  className="flex flex-col-reverse items-center gap-1 px-4 py-6 text-center"
+                >
+                  <dt className="text-xs tracking-[0.2em] text-white/60 uppercase">{item.label}</dt>
+                  <dd className="font-serif text-4xl text-sidebar-primary tabular-nums">
+                    <AnimatedCounter value={item.value} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+      </div>
 
       <main className="flex flex-1 flex-col">
         {hasPrincipal(data) && (

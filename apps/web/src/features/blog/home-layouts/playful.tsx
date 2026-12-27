@@ -7,13 +7,14 @@ import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { leaderTitle } from '../site-terms';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
-import { CoverImage, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
+import { CoverImage, HeroScrollCue, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
   buildStats,
   createBandPicker,
   hasPrincipal,
   hasVisionMission,
+  HERO_FULL_SCREEN_CLASS,
   postHref,
   ppdbHref,
   STAT_COLS,
@@ -64,95 +65,101 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
 
   return (
     <div className="bg-background text-foreground">
-      <section id="beranda" className="relative">
-        <div className="relative h-56 w-full overflow-hidden bg-primary sm:h-72 md:h-[380px] lg:h-[440px]">
-          {heroSlides.length > 0 ? (
-            <HeroImageSlideshow
-              slides={heroSlides}
-              alt={heroTitle}
-              variant="framed"
-              className="size-full"
-              imageClassName={`size-full object-cover ${HERO_MEDIA_MOTION_CLASS}`}
-              controlsClassName="bottom-20 sm:bottom-24"
+      <div data-hero-screen className={`flex flex-col ${HERO_FULL_SCREEN_CLASS}`}>
+        <section id="beranda" className="relative flex flex-1 flex-col">
+          <div className="relative min-h-56 w-full flex-1 overflow-hidden bg-primary sm:min-h-64">
+            {heroSlides.length > 0 ? (
+              <HeroImageSlideshow
+                slides={heroSlides}
+                alt={heroTitle}
+                variant="framed"
+                className="size-full"
+                imageClassName={`size-full object-cover ${HERO_MEDIA_MOTION_CLASS}`}
+                controlsClassName="bottom-20 sm:bottom-24"
+              />
+            ) : (
+              <div className="size-full bg-linear-to-r from-primary via-primary/90 to-amber-500" />
+            )}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-linear-to-t from-black/45 via-transparent to-transparent"
             />
-          ) : (
-            <div className="size-full bg-linear-to-r from-primary via-primary/90 to-amber-500" />
-          )}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-linear-to-t from-black/45 via-transparent to-transparent"
-          />
-        </div>
-
-        <div className="relative z-10 mx-auto -mt-16 max-w-4xl px-4 sm:-mt-20">
-          <div className="flex flex-col items-center gap-4 rounded-2xl border border-amber-200/80 bg-card p-5 text-center shadow-xl sm:p-6">
-            <Reveal
-              variant="spring"
-              immediate
-              delay={0}
-              className="flex flex-col items-center gap-4"
-            >
-              <h1 className="max-w-3xl text-[clamp(1.875rem,6vw,3.1rem)] leading-[1.1] font-extrabold tracking-tight text-balance text-foreground">
-                {heroTitle}
-              </h1>
-            </Reveal>
-            <Reveal
-              variant="spring"
-              immediate
-              delay={120}
-              className="flex flex-col items-center gap-4"
-            >
-              {website.heroSubtitle && (
-                <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  {website.heroSubtitle}
-                </p>
-              )}
-              <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row sm:flex-wrap">
-                {data.ppdbOpen && (
-                  <Button asChild size="lg" className="h-12 rounded-xl px-7 text-base font-bold">
-                    <Link to={ppdbHref(school.slug)}>Daftar Sekarang</Link>
-                  </Button>
-                )}
-                <Button
-                  asChild
-                  size="lg"
-                  variant={data.ppdbOpen ? 'outline' : 'default'}
-                  className={
-                    data.ppdbOpen
-                      ? 'h-12 rounded-xl border-border/75 bg-card px-7 text-base font-bold text-foreground hover:bg-muted/50'
-                      : 'h-12 rounded-xl px-7 text-base font-bold'
-                  }
-                >
-                  <Link to={blogHref(school.slug)}>Kabar {terms.unit}</Link>
-                </Button>
-              </div>
-            </Reveal>
           </div>
-        </div>
-      </section>
 
-      {statItems.length > 0 && (
-        <section
-          aria-label={`Data ${terms.unit.toLowerCase()}`}
-          className="w-full bg-background py-8"
-        >
-          <div className="mx-auto max-w-6xl px-4">
-            <dl className={`grid grid-cols-2 gap-3 ${STAT_COLS[statItems.length]}`}>
-              {statItems.map((item, idx) => (
-                <div
-                  key={item.key}
-                  className={`flex flex-col-reverse items-center gap-1 rounded-2xl px-4 py-5 text-center ${tint(idx).card}`}
-                >
-                  <dt className={`text-sm font-bold ${tint(idx).ink}`}>{item.label}</dt>
-                  <dd className="text-3xl font-extrabold text-foreground tabular-nums">
-                    <AnimatedCounter value={item.value} />
-                  </dd>
+          <div className="relative z-10 mx-auto -mt-16 max-w-4xl px-4 sm:-mt-20">
+            <div className="flex flex-col items-center gap-4 rounded-2xl border border-amber-200/80 bg-card p-5 text-center shadow-xl sm:p-6">
+              <Reveal
+                variant="spring"
+                immediate
+                delay={0}
+                className="flex flex-col items-center gap-4"
+              >
+                <h1 className="max-w-3xl text-[clamp(1.875rem,6vw,3.1rem)] leading-[1.1] font-extrabold tracking-tight text-balance text-foreground">
+                  {heroTitle}
+                </h1>
+              </Reveal>
+              <Reveal
+                variant="spring"
+                immediate
+                delay={120}
+                className="flex flex-col items-center gap-4"
+              >
+                {website.heroSubtitle && (
+                  <p className="line-clamp-2 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
+                    {website.heroSubtitle}
+                  </p>
+                )}
+                <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row sm:flex-wrap">
+                  {data.ppdbOpen && (
+                    <Button asChild size="lg" className="h-12 rounded-xl px-7 text-base font-bold">
+                      <Link to={ppdbHref(school.slug)}>Daftar Sekarang</Link>
+                    </Button>
+                  )}
+                  <Button
+                    asChild
+                    size="lg"
+                    variant={data.ppdbOpen ? 'outline' : 'default'}
+                    className={
+                      data.ppdbOpen
+                        ? 'h-12 rounded-xl border-border/75 bg-card px-7 text-base font-bold text-foreground hover:bg-muted/50'
+                        : 'h-12 rounded-xl px-7 text-base font-bold'
+                    }
+                  >
+                    <Link to={blogHref(school.slug)}>Kabar {terms.unit}</Link>
+                  </Button>
+                  <HeroScrollCue
+                    tone="light"
+                    className="h-12 justify-center rounded-xl border-border/75 bg-card px-7 text-base font-bold hover:bg-muted/50"
+                  />
                 </div>
-              ))}
-            </dl>
+              </Reveal>
+            </div>
           </div>
         </section>
-      )}
+
+        {statItems.length > 0 && (
+          <section
+            aria-label={`Data ${terms.unit.toLowerCase()}`}
+            className="w-full bg-background py-6 md:py-8"
+          >
+            <div className="mx-auto max-w-6xl px-4">
+              <dl className={`grid grid-cols-2 gap-3 ${STAT_COLS[statItems.length]}`}>
+                {statItems.map((item, idx) => (
+                  <div
+                    key={item.key}
+                    className={`flex flex-col-reverse items-center gap-1 rounded-2xl px-4 py-5 text-center ${tint(idx).card}`}
+                  >
+                    <dt className={`text-sm font-bold ${tint(idx).ink}`}>{item.label}</dt>
+                    <dd className="text-3xl font-extrabold text-foreground tabular-nums">
+                      <AnimatedCounter value={item.value} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </section>
+        )}
+      </div>
 
       <main className="flex w-full flex-1 flex-col">
         {hasPrincipal(data) && (
