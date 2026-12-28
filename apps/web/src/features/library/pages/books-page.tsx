@@ -2,14 +2,14 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-import { useConfirm } from '@/components/confirm-dialog';
+import { useConfirm } from '@/hooks/use-confirm';
 import { DataTable, type DataTableColumn } from '@/components/data-table';
 import { FilterBar, SearchFilter, SelectFilter } from '@/components/filter-bar';
 import { FormDialog, type FormField, type FormValues } from '@/components/form-dialog';
 import { ExcelImportButton } from '@/components/excel-import-button';
 import { ExcelExportButton } from '@/components/excel-export-button';
 import { PageHeader } from '@/components/layout/page-header';
-import { RowActionButton, RowActions } from '@/components/row-actions';
+import { RowActions } from '@/components/row-actions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -64,7 +64,7 @@ export function Component() {
   const remove = useDeleteBook();
   const bulkRemove = useBulkDeleteBooks();
   const confirm = useConfirm();
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const [editing, setEditing] = useState<Book | 'new' | null>(null);
 
   const handleDelete = useCallback(
@@ -79,7 +79,11 @@ export function Component() {
       if (!ok) return;
       try {
         await remove.mutateAsync(b.id);
-        setSelectedIds((prev) => prev.filter((id) => id !== b.id));
+        setSelectedIds((prev) => {
+          const next = new Set(prev);
+          next.delete(b.id);
+          return next;
+        });
         toast.success(`Buku "${b.title}" dihapus`);
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Gagal menghapus buku');
@@ -88,34 +92,37 @@ export function Component() {
     [confirm, remove],
   );
 
-  const handleBulkDelete = useCallback(async () => {
-    if (selectedIds.length === 0) return;
-    const ok = await confirm({
-      title: `Hapus ${selectedIds.length} buku terpilih?`,
-      description:
-        'Buku yang belum memiliki riwayat peminjaman akan dihapus permanen. Buku yang sudah pernah dipinjam akan otomatis dilewati.',
-      confirmLabel: `Hapus (${selectedIds.length})`,
-      destructive: true,
-    });
-    if (!ok) return;
-    try {
-      const res = await bulkRemove.mutateAsync(selectedIds);
-      setSelectedIds([]);
-      if (res.deletedCount > 0 && res.skipped.length === 0) {
-        toast.success(`${res.deletedCount} buku berhasil dihapus`);
-      } else if (res.deletedCount > 0) {
-        toast.warning(
-          `${res.deletedCount} buku dihapus, ${res.skipped.length} dilewati karena sudah ada riwayat peminjaman`,
-        );
-      } else {
-        toast.error(
-          'Tidak ada buku yang dapat dihapus karena semua sudah memiliki riwayat peminjaman',
-        );
+  const handleBulkDelete = useCallback(
+    async (rows: Book[], clearSelection: () => void) => {
+      if (rows.length === 0) return;
+      const ok = await confirm({
+        title: `Hapus ${rows.length} buku terpilih?`,
+        description:
+          'Buku yang belum memiliki riwayat peminjaman akan dihapus permanen. Buku yang sudah pernah dipinjam akan otomatis dilewati.',
+        confirmLabel: `Hapus (${rows.length})`,
+        destructive: true,
+      });
+      if (!ok) return;
+      try {
+        const res = await bulkRemove.mutateAsync(rows.map((r) => r.id));
+        clearSelection();
+        if (res.deletedCount > 0 && res.skipped.length === 0) {
+          toast.success(`${res.deletedCount} buku berhasil dihapus`);
+        } else if (res.deletedCount > 0) {
+          toast.warning(
+            `${res.deletedCount} buku dihapus, ${res.skipped.length} dilewati karena sudah ada riwayat peminjaman`,
+          );
+        } else {
+          toast.error(
+            'Tidak ada buku yang dapat dihapus karena semua sudah memiliki riwayat peminjaman',
+          );
+        }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Gagal menghapus buku');
       }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Gagal menghapus buku');
-    }
-  }, [bulkRemove, confirm, selectedIds]);
+    },
+    [bulkRemove, confirm],
+  );
   const initial = useMemo<FormValues>(() => {
     const b = editing && editing !== 'new' ? editing : null;
     return {
@@ -181,14 +188,18 @@ export function Component() {
         mobile: 'actions',
         cell: (b) =>
           canManage ? (
-            <RowActions label={b.title}>
-              <RowActionButton icon={Pencil} onClick={() => setEditing(b)}>
-                Ubah
-              </RowActionButton>
-              <RowActionButton icon={Trash2} destructive onClick={() => void handleDelete(b)}>
-                Hapus
-              </RowActionButton>
-            </RowActions>
+            <RowActions
+              label={b.title}
+              items={[
+                { label: 'Ubah', icon: Pencil, onSelect: () => setEditing(b) },
+                {
+                  label: 'Hapus',
+                  icon: Trash2,
+                  destructive: true,
+                  onSelect: () => void handleDelete(b),
+                },
+              ]}
+            />
           ) : null,
       },
     ],
@@ -240,17 +251,19 @@ export function Component() {
             selectedIds={selectedIds}
             onSelectionChange={setSelectedIds}
             bulkActions={
-              canManage && selectedIds.length > 0 ? (
-                <Button
-                  size="sm"
-                  variant="destructive"
-                  disabled={bulkRemove.isPending}
-                  onClick={() => void handleBulkDelete()}
-                >
-                  <Trash2 className="size-4" aria-hidden="true" />
-                  Hapus Terpilih ({selectedIds.length})
-                </Button>
-              ) : undefined
+              canManage
+                ? (selectedRows, clearSelection) => (
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      disabled={bulkRemove.isPending}
+                      onClick={() => void handleBulkDelete(selectedRows, clearSelection)}
+                    >
+                      <Trash2 className="size-4" aria-hidden="true" />
+                      Hapus Terpilih ({selectedRows.length})
+                    </Button>
+                  )
+                : undefined
             }
             isLoading={isLoading}
             error={error}

@@ -1,7 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import { useConfirm } from '@/components/confirm-dialog';
+import { useConfirm } from '@/hooks/use-confirm';
 import { DataTable, type DataTableColumn } from '@/components/data-table';
 import { FilterBar, SearchFilter } from '@/components/filter-bar';
 import { PageHeader } from '@/components/layout/page-header';

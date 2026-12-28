@@ -188,7 +188,12 @@ describe('Safe Delete & Bulk Delete across Core and Master Modules (E2E)', () =>
       data: { schoolId: school.id, name: 'Wali Kosong' },
     });
     await prisma.studentGuardian.create({
-      data: { schoolId: school.id, studentId: sBusy.id, guardianId: gLinked.id, relation: 'FATHER' },
+      data: {
+        schoolId: school.id,
+        studentId: sBusy.id,
+        guardianId: gLinked.id,
+        relation: 'FATHER',
+      },
     });
     await api().delete(`/api/core/guardians/${gLinked.id}`).set('Cookie', cookie).expect(409);
     await api().delete(`/api/core/guardians/${gEmpty.id}`).set('Cookie', cookie).expect(204);
