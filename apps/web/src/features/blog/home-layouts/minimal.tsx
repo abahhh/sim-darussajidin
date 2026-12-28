@@ -5,6 +5,7 @@ import { leaderTitle } from '../site-terms';
 import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { AnimatedCounter, Reveal } from './motion';
+import { PpdbCountdownBadge, PpdbStepsStrip } from './ppdb-banner-extras';
 import { HeroScrollCue, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
@@ -306,19 +307,25 @@ export function MinimalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
             return (
               <section className={`border-t ${surface.borderDark} bg-foreground text-background`}>
                 <Reveal variant="editorial">
-                  <div className="mx-auto flex w-full max-w-5xl flex-col items-start gap-6 px-4 py-10 md:flex-row md:items-end md:justify-between md:py-12">
-                    <h2 className="max-w-xl text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-                      Penerimaan Murid Baru{' '}
-                      {stats.activeAcademicYear ? `TA ${stats.activeAcademicYear}` : ''} telah
-                      dibuka.
-                    </h2>
-                    <Link
-                      to={ppdbHref(school.slug)}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-background px-6 text-sm font-medium text-foreground hover:bg-background/90"
-                    >
-                      Daftar sekarang
-                      <ArrowRight className="size-4" aria-hidden="true" />
-                    </Link>
+                  <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-10 md:py-12">
+                    <div className="flex flex-col items-start gap-6 md:flex-row md:items-end md:justify-between">
+                      <div>
+                        <PpdbCountdownBadge endDate={data.ppdbPeriodEndDate} tone="dark" />
+                        <h2 className="max-w-xl text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+                          Penerimaan Murid Baru{' '}
+                          {stats.activeAcademicYear ? `TA ${stats.activeAcademicYear}` : ''} telah
+                          dibuka.
+                        </h2>
+                      </div>
+                      <Link
+                        to={ppdbHref(school.slug)}
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-background px-6 text-sm font-medium text-foreground hover:bg-background/90"
+                      >
+                        Daftar sekarang
+                        <ArrowRight className="size-4" aria-hidden="true" />
+                      </Link>
+                    </div>
+                    <PpdbStepsStrip show={website.showPpdbStepsOnHome !== false} tone="dark" />
                   </div>
                 </Reveal>
               </section>

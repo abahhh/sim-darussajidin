@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import type { InstitutionTerms } from '../site-terms';
 import type { BlogPostListItem } from '../types';
 import { Reveal } from './motion';
+import { PpdbCountdownBadge, PpdbStepsStrip } from './ppdb-banner-extras';
 import { CoverImage, PostMeta } from './shared';
 import { blogHref, postHref, ppdbHref, type ThemeSurface } from './utils';
 
@@ -68,6 +69,8 @@ export function BentoNewsAndCta({
   featuredPost,
   secondaryPosts,
   ppdbOpen,
+  ppdbPeriodEndDate,
+  showPpdbStepsOnHome,
   newsBand,
   ctaBand,
   surface,
@@ -78,6 +81,8 @@ export function BentoNewsAndCta({
   featuredPost: BlogPostListItem | null;
   secondaryPosts: BlogPostListItem[];
   ppdbOpen?: boolean;
+  ppdbPeriodEndDate?: string | null;
+  showPpdbStepsOnHome?: boolean;
   newsBand: string;
   ctaBand: string;
   surface: ThemeSurface;
@@ -184,25 +189,31 @@ export function BentoNewsAndCta({
               className="pointer-events-none absolute -right-24 -bottom-24 size-80 rounded-full opacity-35 blur-3xl"
               style={{ background: 'var(--primary)' }}
             />
-            <div className="relative z-10 flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-              <div className="max-w-2xl">
-                <div className="inline-flex rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 font-mono text-[11px] font-semibold tracking-widest text-sidebar-primary uppercase">
-                  SPMB Dibuka
+            <div className="relative z-10 space-y-6">
+              <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+                <div className="max-w-2xl">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="inline-flex rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 font-mono text-[11px] font-semibold tracking-widest text-sidebar-primary uppercase">
+                      SPMB Dibuka
+                    </div>
+                    <PpdbCountdownBadge endDate={ppdbPeriodEndDate} tone="dark" />
+                  </div>
+                  <h2 className="mt-3 text-2xl font-bold tracking-tight text-balance sm:text-3xl">
+                    Siap Bergabung dengan {schoolName}?
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-white/75 sm:text-base">
+                    Pendaftaran {terms.student.toLowerCase()} baru dilakukan secara daring dengan
+                    proses yang cepat dan transparan.
+                  </p>
                 </div>
-                <h2 className="mt-3 text-2xl font-bold tracking-tight text-balance sm:text-3xl">
-                  Siap Bergabung dengan {schoolName}?
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-white/75 sm:text-base">
-                  Pendaftaran {terms.student.toLowerCase()} baru dilakukan secara daring dengan
-                  proses yang cepat dan transparan.
-                </p>
+                <Button asChild size="lg" className="h-11 shrink-0 rounded-full px-7 font-semibold">
+                  <Link to={ppdbHref(schoolSlug)}>
+                    Daftar SPMB Sekarang
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                </Button>
               </div>
-              <Button asChild size="lg" className="h-11 shrink-0 rounded-full px-7 font-semibold">
-                <Link to={ppdbHref(schoolSlug)}>
-                  Daftar SPMB Sekarang
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
-              </Button>
+              <PpdbStepsStrip show={showPpdbStepsOnHome !== false} tone="dark" />
             </div>
           </div>
         </BentoSection>

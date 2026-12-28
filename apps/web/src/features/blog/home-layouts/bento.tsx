@@ -382,6 +382,8 @@ export function BentoHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
         featuredPost={featuredPost}
         secondaryPosts={secondaryPosts}
         ppdbOpen={data.ppdbOpen}
+        ppdbPeriodEndDate={data.ppdbPeriodEndDate}
+        showPpdbStepsOnHome={website.showPpdbStepsOnHome !== false}
         newsBand={newsBand}
         ctaBand={ctaBand}
         surface={surface}

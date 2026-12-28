@@ -5,6 +5,7 @@ import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { leaderTitle } from '../site-terms';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
+import { PpdbCountdownBadge, PpdbStepsStrip } from './ppdb-banner-extras';
 import { CoverImage, HeroScrollCue, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
@@ -275,22 +276,26 @@ export function EditorialHomeLayout({ data, heroTitle, terms }: HomeLayoutProps)
 
       {data.ppdbOpen && (
         <section className="border-t border-zinc-200 bg-zinc-950 py-14 text-white">
-          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center">
-            <div>
-              <h2 className="font-serif text-3xl font-semibold">
-                Penerimaan {terms.student} Baru Dibuka
-              </h2>
-              <p className="mt-2 text-sm text-zinc-400">
-                Pendaftaran resmi secara daring melalui portal SPMB {school.name}.
-              </p>
+          <div className="mx-auto max-w-6xl space-y-6 px-4">
+            <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+              <div>
+                <PpdbCountdownBadge endDate={data.ppdbPeriodEndDate} tone="dark" />
+                <h2 className="font-serif text-3xl font-semibold">
+                  Penerimaan {terms.student} Baru Dibuka
+                </h2>
+                <p className="mt-2 text-sm text-zinc-400">
+                  Pendaftaran resmi secara daring melalui portal SPMB {school.name}.
+                </p>
+              </div>
+              <Link
+                to={ppdbHref(school.slug)}
+                className="inline-flex h-11 shrink-0 items-center gap-2 bg-white px-6 text-sm font-semibold text-zinc-950 hover:bg-zinc-200"
+              >
+                Daftar SPMB
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
             </div>
-            <Link
-              to={ppdbHref(school.slug)}
-              className="inline-flex h-11 shrink-0 items-center gap-2 bg-white px-6 text-sm font-semibold text-zinc-950 hover:bg-zinc-200"
-            >
-              Daftar SPMB
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
+            <PpdbStepsStrip show={website.showPpdbStepsOnHome !== false} tone="dark" />
           </div>
         </section>
       )}

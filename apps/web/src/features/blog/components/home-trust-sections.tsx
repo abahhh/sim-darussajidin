@@ -68,7 +68,9 @@ export function HomeTrustSections({
 
   const embedUrl =
     website.showProfileVideoOnHome !== false ? toYoutubeEmbedUrl(website.profileVideoUrl) : null;
-  const showPpdbSteps = website.showPpdbStepsOnHome !== false && !!data.ppdbOpen;
+  const hasNativePpdbBanner = preset !== 'modern-split' && preset !== 'portal';
+  const showPpdbSteps =
+    !hasNativePpdbBanner && website.showPpdbStepsOnHome !== false && !!data.ppdbOpen;
   const remainingDays = daysUntil(data.ppdbPeriodEndDate);
   const testimonials =
     website.showTestimonialsOnHome !== false

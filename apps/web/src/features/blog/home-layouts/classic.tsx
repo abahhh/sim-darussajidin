@@ -7,6 +7,7 @@ import { leaderTitle } from '../site-terms';
 import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
+import { PpdbCountdownBadge, PpdbStepsStrip } from './ppdb-banner-extras';
 import { CoverImage, HeroScrollCue, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
@@ -424,26 +425,31 @@ export function ClassicHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
           >
             <Reveal variant="classic">
               <div className="mx-auto max-w-6xl px-4">
-                <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-sidebar px-5 py-6 text-white sm:px-8 sm:py-8 md:flex-row md:items-center">
-                  <div className="max-w-xl">
-                    <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                      Penerimaan Murid Baru{' '}
-                      {stats.activeAcademicYear ? `TA ${stats.activeAcademicYear}` : ''}
-                    </h2>
-                    <p className="mt-1.5 text-sm text-white/80 sm:text-base">
-                      Daftar secara online, unggah berkas, dan pantau status seleksi dari mana saja.
-                    </p>
+                <div className="rounded-2xl bg-sidebar px-5 py-6 text-white sm:px-8 sm:py-8">
+                  <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+                    <div className="max-w-xl">
+                      <PpdbCountdownBadge endDate={data.ppdbPeriodEndDate} tone="dark" />
+                      <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                        Penerimaan Murid Baru{' '}
+                        {stats.activeAcademicYear ? `TA ${stats.activeAcademicYear}` : ''}
+                      </h2>
+                      <p className="mt-1.5 text-sm text-white/80 sm:text-base">
+                        Daftar secara online, unggah berkas, dan pantau status seleksi dari mana
+                        saja.
+                      </p>
+                    </div>
+                    <Button
+                      asChild
+                      size="lg"
+                      className="h-11 w-full shrink-0 bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90 md:w-auto"
+                    >
+                      <Link to={ppdbHref(school.slug)}>
+                        Daftar Sekarang
+                        <ArrowRight className="size-4" aria-hidden="true" />
+                      </Link>
+                    </Button>
                   </div>
-                  <Button
-                    asChild
-                    size="lg"
-                    className="h-11 w-full shrink-0 bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90 md:w-auto"
-                  >
-                    <Link to={ppdbHref(school.slug)}>
-                      Daftar Sekarang
-                      <ArrowRight className="size-4" aria-hidden="true" />
-                    </Link>
-                  </Button>
+                  <PpdbStepsStrip show={website.showPpdbStepsOnHome !== false} tone="dark" />
                 </div>
               </div>
             </Reveal>

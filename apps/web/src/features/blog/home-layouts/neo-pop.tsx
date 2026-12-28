@@ -5,6 +5,7 @@ import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { leaderTitle } from '../site-terms';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
+import { PpdbCountdownBadge, PpdbStepsStrip } from './ppdb-banner-extras';
 import { CoverImage, HeroScrollCue, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
@@ -275,12 +276,14 @@ export function NeoPopHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
       {data.ppdbOpen && (
         <section className="mx-auto max-w-6xl px-4 py-12">
           <div className="rounded-3xl border-2 border-zinc-900 bg-sidebar-primary p-8 text-center shadow-[7px_7px_0_0_#18181b] sm:p-12">
+            <PpdbCountdownBadge endDate={data.ppdbPeriodEndDate} tone="light" />
             <h2 className="text-2xl font-black text-zinc-950 sm:text-3xl">
               Yuk Daftar {terms.student} Baru!
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm font-medium text-zinc-900 sm:text-base">
               Pendaftaran online {school.name} sudah dibuka. Klik tombol di bawah untuk mulai.
             </p>
+            <PpdbStepsStrip show={website.showPpdbStepsOnHome !== false} tone="light" />
             <Link
               to={ppdbHref(school.slug)}
               className="mt-6 inline-flex h-12 items-center gap-2 rounded-xl border-2 border-zinc-900 bg-primary px-8 text-sm font-extrabold text-primary-foreground shadow-[4px_4px_0_0_#18181b]"

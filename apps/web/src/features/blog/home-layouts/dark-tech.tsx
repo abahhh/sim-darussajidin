@@ -7,6 +7,7 @@ import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { leaderTitle } from '../site-terms';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
+import { PpdbCountdownBadge, PpdbStepsStrip } from './ppdb-banner-extras';
 import { CoverImage, HeroScrollCue, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
@@ -308,12 +309,14 @@ export function DarkTechHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
       {data.ppdbOpen && (
         <section className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
           <div className="rounded-2xl border border-primary/40 bg-linear-to-r from-primary/20 via-zinc-900 to-zinc-950 p-8 text-center sm:p-12">
+            <PpdbCountdownBadge endDate={data.ppdbPeriodEndDate} tone="dark" />
             <h2 className="text-2xl font-bold text-white sm:text-3xl">
               Bergabung di {school.name}
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm text-zinc-300 sm:text-base">
               Pendaftaran {terms.student} baru dibuka secara daring.
             </p>
+            <PpdbStepsStrip show={website.showPpdbStepsOnHome !== false} tone="dark" />
             <Button asChild size="lg" className="mt-6 h-11 rounded-lg px-7 font-semibold">
               <Link to={ppdbHref(school.slug)}>
                 Daftar Sekarang

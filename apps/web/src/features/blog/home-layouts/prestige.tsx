@@ -5,6 +5,7 @@ import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { leaderTitle } from '../site-terms';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
+import { PpdbCountdownBadge, PpdbStepsStrip } from './ppdb-banner-extras';
 import { CoverImage, HeroScrollCue, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
@@ -383,8 +384,9 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
             className={`border-t ${surface.borderDark} bg-sidebar px-4 py-10 text-center text-white md:py-14`}
           >
             <Reveal variant="editorial">
-              <div className="mx-auto flex max-w-2xl flex-col items-center gap-5">
+              <div className="mx-auto flex max-w-3xl flex-col items-center gap-5">
                 <GoldRule />
+                <PpdbCountdownBadge endDate={data.ppdbPeriodEndDate} tone="dark" />
                 <h2 className="font-serif text-3xl tracking-tight text-balance sm:text-4xl">
                   Penerimaan Murid Baru{' '}
                   {stats.activeAcademicYear ? `TA ${stats.activeAcademicYear}` : ''}
@@ -392,6 +394,9 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                 <p className="text-white/70">
                   Daftar secara online, unggah berkas, dan pantau status seleksi dari mana saja.
                 </p>
+                <div className="w-full">
+                  <PpdbStepsStrip show={website.showPpdbStepsOnHome !== false} tone="dark" />
+                </div>
                 <Link
                   to={ppdbHref(school.slug)}
                   className={`${goldBtn} bg-sidebar-primary text-slate-950 hover:bg-sidebar-primary/90`}

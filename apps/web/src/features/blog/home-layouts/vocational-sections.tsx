@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 
 import type { BlogPostListItem } from '../types';
 import { Reveal } from './motion';
+import { PpdbCountdownBadge, PpdbStepsStrip } from './ppdb-banner-extras';
 import { CoverImage, GridPattern, PostMeta } from './shared';
 import { blogHref, postHref, ppdbHref, type ThemeSurface } from './utils';
 
@@ -42,6 +43,8 @@ export function VocationalNewsAndCta({
   newsIndex,
   latestPosts,
   ppdbOpen,
+  ppdbPeriodEndDate,
+  showPpdbStepsOnHome,
   newsBand,
   surface,
 }: {
@@ -49,6 +52,8 @@ export function VocationalNewsAndCta({
   newsIndex: string;
   latestPosts: BlogPostListItem[];
   ppdbOpen?: boolean;
+  ppdbPeriodEndDate?: string | null;
+  showPpdbStepsOnHome?: boolean;
   newsBand: string;
   surface: ThemeSurface;
 }) {
@@ -149,25 +154,29 @@ export function VocationalNewsAndCta({
           className={`border-t ${surface.borderDark} bg-sidebar-primary text-sidebar-primary-foreground`}
         >
           <Reveal variant="snap">
-            <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-5 px-4 py-10 md:flex-row md:items-center">
-              <div>
-                <h2 className="text-2xl font-extrabold tracking-tight uppercase sm:text-3xl">
-                  SPMB Telah Dibuka
-                </h2>
-                <p className="mt-1 text-sm opacity-85 sm:text-base">
-                  Daftar secara online, unggah berkas, dan pantau status seleksi dari mana saja.
-                </p>
+            <div className="mx-auto max-w-6xl space-y-6 px-4 py-10">
+              <div className="flex flex-col items-start justify-between gap-5 md:flex-row md:items-center">
+                <div>
+                  <PpdbCountdownBadge endDate={ppdbPeriodEndDate} tone="light" />
+                  <h2 className="text-2xl font-extrabold tracking-tight uppercase sm:text-3xl">
+                    SPMB Telah Dibuka
+                  </h2>
+                  <p className="mt-1 text-sm opacity-85 sm:text-base">
+                    Daftar secara online, unggah berkas, dan pantau status seleksi dari mana saja.
+                  </p>
+                </div>
+                <Button
+                  asChild
+                  size="lg"
+                  className="h-12 w-full rounded-none bg-sidebar px-8 font-bold text-white uppercase hover:bg-sidebar/90 md:w-auto"
+                >
+                  <Link to={ppdbHref(schoolSlug)}>
+                    Daftar Sekarang
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                </Button>
               </div>
-              <Button
-                asChild
-                size="lg"
-                className="h-12 w-full rounded-none bg-sidebar px-8 font-bold text-white uppercase hover:bg-sidebar/90 md:w-auto"
-              >
-                <Link to={ppdbHref(schoolSlug)}>
-                  Daftar Sekarang
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
-              </Button>
+              <PpdbStepsStrip show={showPpdbStepsOnHome !== false} tone="light" />
             </div>
           </Reveal>
         </section>

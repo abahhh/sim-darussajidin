@@ -7,6 +7,7 @@ import { leaderTitle } from '../site-terms';
 import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
+import { PpdbCountdownBadge, PpdbStepsStrip } from './ppdb-banner-extras';
 import {
   CoverImage,
   HeroScrollCue,
@@ -438,8 +439,9 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
               <div className="mx-auto w-full max-w-6xl px-4 py-10 md:py-12">
                 <div className="relative overflow-hidden rounded-3xl bg-sidebar px-5 py-6 text-center text-white sm:px-8 sm:py-8">
                   <IslamicPattern className="text-white/[0.06]" />
-                  <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-4">
+                  <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-4">
                     <StarOrnament className="size-6 text-sidebar-primary" />
+                    <PpdbCountdownBadge endDate={data.ppdbPeriodEndDate} tone="dark" />
                     <h2 className="font-serif text-2xl font-bold tracking-tight sm:text-3xl">
                       Penerimaan Murid Baru Telah Dibuka
                     </h2>
@@ -447,6 +449,9 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                       Bergabunglah bersama keluarga besar {school.name}. Daftar online, unggah
                       berkas, dan pantau hasil seleksi dari rumah.
                     </p>
+                    <div className="w-full">
+                      <PpdbStepsStrip show={website.showPpdbStepsOnHome !== false} tone="dark" />
+                    </div>
                     <Button
                       asChild
                       size="lg"

@@ -410,6 +410,8 @@ export function VocationalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps
           newsIndex={no('news')}
           latestPosts={latestPosts}
           ppdbOpen={data.ppdbOpen}
+          ppdbPeriodEndDate={data.ppdbPeriodEndDate}
+          showPpdbStepsOnHome={website.showPpdbStepsOnHome !== false}
           newsBand={newsBand}
           surface={surface}
         />

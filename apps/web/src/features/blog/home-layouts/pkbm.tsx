@@ -7,6 +7,7 @@ import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { leaderTitle } from '../site-terms';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
+import { PpdbCountdownBadge, PpdbStepsStrip } from './ppdb-banner-extras';
 import { CoverImage, HeroScrollCue, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
@@ -414,29 +415,33 @@ export function PkbmHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
       {data.ppdbOpen && (
         <section className={`border-t ${surface.borderDark} bg-sidebar py-10 text-white`}>
           <Reveal variant="classic">
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4">
-              <div className="max-w-2xl">
-                <div className="text-xs font-bold tracking-widest text-sidebar-primary uppercase">
-                  Penerimaan {terms.student} Baru
+            <div className="mx-auto max-w-6xl space-y-6 px-4">
+              <div className="flex flex-wrap items-center justify-between gap-6">
+                <div className="max-w-2xl">
+                  <PpdbCountdownBadge endDate={data.ppdbPeriodEndDate} tone="dark" />
+                  <div className="text-xs font-bold tracking-widest text-sidebar-primary uppercase">
+                    Penerimaan {terms.student} Baru
+                  </div>
+                  <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
+                    Lanjutkan Pendidikan Bersama {school.name}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-white/85 sm:text-base">
+                    Pendaftaran {terms.program} dibuka secara daring dengan alur yang mudah dan
+                    transparan.
+                  </p>
                 </div>
-                <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
-                  Lanjutkan Pendidikan Bersama {school.name}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-white/85 sm:text-base">
-                  Pendaftaran {terms.program} dibuka secara daring dengan alur yang mudah dan
-                  transparan.
-                </p>
+                <Button
+                  asChild
+                  size="lg"
+                  className="h-11 bg-sidebar-primary font-semibold text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
+                >
+                  <Link to={ppdbHref(school.slug)}>
+                    Daftar Online Sekarang
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                </Button>
               </div>
-              <Button
-                asChild
-                size="lg"
-                className="h-11 bg-sidebar-primary font-semibold text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
-              >
-                <Link to={ppdbHref(school.slug)}>
-                  Daftar Online Sekarang
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
-              </Button>
+              <PpdbStepsStrip show={website.showPpdbStepsOnHome !== false} tone="dark" />
             </div>
           </Reveal>
         </section>

@@ -7,6 +7,7 @@ import { HeroImageSlideshow } from '../components/hero-image-slideshow';
 import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
 import { leaderTitle } from '../site-terms';
 import { AnimatedCounter, HERO_MEDIA_MOTION_CLASS, Reveal } from './motion';
+import { PpdbCountdownBadge, PpdbStepsStrip } from './ppdb-banner-extras';
 import { CoverImage, HeroScrollCue, Paragraphs, PostMeta, PrincipalPhoto } from './shared';
 import {
   blogHref,
@@ -369,6 +370,7 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 <div className="rounded-2xl bg-primary px-5 py-6 text-primary-foreground sm:px-8 sm:py-8">
                   <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
                     <div className="max-w-xl">
+                      <PpdbCountdownBadge endDate={data.ppdbPeriodEndDate} tone="dark" />
                       <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
                         SPMB {stats.activeAcademicYear ? `TA ${stats.activeAcademicYear}` : ''}{' '}
                         telah dibuka
@@ -389,6 +391,7 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                       </Link>
                     </Button>
                   </div>
+                  <PpdbStepsStrip show={website.showPpdbStepsOnHome !== false} tone="dark" />
                 </div>
               </div>
             </Reveal>
