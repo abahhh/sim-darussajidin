@@ -1,0 +1,169 @@
+/*
+ * Site-wide theme design tokens & component styling for ALL 16 public school themes.
+ * Scoped to `[data-site-theme="..."]` on PublicSiteShell so every subpage
+ * (/blog, /blog/:slug post detail, /agenda, /guru, /ekskul, /prestasi, /unduhan, /galeri, /p/:slug, /ppdb)
+ * shares one cohesive visual language from navbar down to cards, buttons, and article prose.
+ */
+
+/* ── 1. LIQUID GLASS (Apple iOS 26 Frosted Glass) ────────────────────────── */
+[data-site-theme='liquid-glass'] {
+  --radius: 1.25rem;
+  --card: rgba(255, 255, 255, 0.72);
+  --border: rgba(255, 255, 255, 0.65);
+}
+
+[data-site-theme='liquid-glass'] .simschool-site-main [data-slot='card'],
+[data-site-theme='liquid-glass'] .simschool-site-main article[class*='border'] {
+  background: rgba(255, 255, 255, 0.68);
+  border-color: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+  border-radius: 1.5rem;
+}
+
+[data-site-theme='liquid-glass'] .simschool-site-main [data-slot='button'] {
+  border-radius: 9999px;
+  backdrop-filter: blur(12px);
+}
+
+[data-site-theme='liquid-glass'] .simschool-site-main [data-slot='badge'] {
+  border-radius: 9999px;
+  backdrop-filter: blur(8px);
+}
+
+/* ── 2. DARK TECH (Vercel / Linear Full Dark Mode) ───────────────────────── */
+[data-site-theme='dark-tech'] {
+  color-scheme: dark;
+  --background: #09090b;
+  --foreground: #f4f4f5;
+  --card: #18181b;
+  --card-foreground: #f4f4f5;
+  --popover: #18181b;
+  --popover-foreground: #f4f4f5;
+  --secondary: #27272a;
+  --secondary-foreground: #f4f4f5;
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
+  --border: #27272a;
+  --input: #27272a;
+  --radius: 0.75rem;
+}
+
+[data-site-theme='dark-tech'] .simschool-site-main [data-slot='card'] {
+  background-color: rgba(24, 24, 27, 0.85);
+  border-color: #27272a;
+  color: #f4f4f5;
+}
+
+[data-site-theme='dark-tech'] .simschool-site-main .prose {
+  color: #d4d4d8;
+}
+
+[data-site-theme='dark-tech'] .simschool-site-main .prose h1,
+[data-site-theme='dark-tech'] .simschool-site-main .prose h2,
+[data-site-theme='dark-tech'] .simschool-site-main .prose h3,
+[data-site-theme='dark-tech'] .simschool-site-main .prose strong {
+  color: #ffffff;
+}
+
+/* ── 3. NEO-POP CREATIVE (Figma / Neo-Brutalist Pop) ─────────────────────── */
+[data-site-theme='neo-pop'] {
+  --background: #fffdf4;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --border: #18181b;
+  --radius: 0.875rem;
+}
+
+[data-site-theme='neo-pop'] .simschool-site-main [data-slot='card'] {
+  border: 2px solid #18181b;
+  box-shadow: 5px 5px 0 0 #18181b;
+  border-radius: 1rem;
+  background-color: #ffffff;
+}
+
+[data-site-theme='neo-pop'] .simschool-site-main [data-slot='button'] {
+  border: 2px solid #18181b;
+  box-shadow: 3px 3px 0 0 #18181b;
+  font-weight: 800;
+  border-radius: 0.75rem;
+}
+
+[data-site-theme='neo-pop'] .simschool-site-main [data-slot='badge'] {
+  border: 1.5px solid #18181b;
+  font-weight: 800;
+}
+
+[data-site-theme='neo-pop'] .simschool-site-main h1,
+[data-site-theme='neo-pop'] .simschool-site-main h2 {
+  font-weight: 900;
+}
+
+/* ── 4. SWISS EDITORIAL (Apple Newsroom / Magazine) ──────────────────────── */
+[data-site-theme='editorial'] {
+  --background: #fcfcfb;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --border: #e4e4e7;
+  --radius: 0px;
+}
+
+[data-site-theme='editorial'] .simschool-site-main [data-slot='card'],
+[data-site-theme='editorial'] .simschool-site-main [data-slot='button'],
+[data-site-theme='editorial'] .simschool-site-main [data-slot='badge'] {
+  border-radius: 0px;
+  box-shadow: none;
+}
+
+[data-site-theme='editorial'] .simschool-site-main h1,
+[data-site-theme='editorial'] .simschool-site-main h2 {
+  font-family: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+}
+
+/* ── 5. CONSISTENT SUBPAGE POLISH FOR ALL OTHER 12 BUILT-IN THEMES ───────── */
+[data-site-theme='prestige'] .simschool-site-main h1,
+[data-site-theme='prestige'] .simschool-site-main h2,
+[data-site-theme='madrasah'] .simschool-site-main h1,
+[data-site-theme='madrasah'] .simschool-site-main h2,
+[data-site-theme='portal'] .simschool-site-main h1,
+[data-site-theme='portal'] .simschool-site-main h2 {
+  font-family: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+}
+
+[data-site-theme='prestige'] {
+  --background: #faf8f3;
+  --radius: 0.25rem;
+}
+
+[data-site-theme='madrasah'] {
+  --background: #fbfaf6;
+}
+
+[data-site-theme='nature'] {
+  --background: #f6f4ec;
+  --radius: 1rem;
+}
+
+[data-site-theme='playful'] {
+  --background: #fffaf0;
+  --radius: 1.25rem;
+}
+
+[data-site-theme='playful'] .simschool-site-main [data-slot='button'] {
+  border-radius: 9999px;
+}
+
+[data-site-theme='vocational'],
+[data-site-theme='minimal'],
+[data-site-theme='portal'] {
+  --radius: 0.25rem;
+}
+
+[data-site-theme='bento'] {
+  --radius: 1.25rem;
+}
+
+[data-site-theme='modern-split'] .simschool-site-main [data-slot='button'] {
+  border-radius: 9999px;
+}

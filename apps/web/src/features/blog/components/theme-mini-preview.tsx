@@ -21,11 +21,21 @@ export function ThemeMiniPreview({
         className="flex h-5 items-center justify-between px-3"
         style={{
           backgroundColor:
-            layout === 'minimal' || layout === 'portal' || layout === 'modern-split'
+            layout === 'minimal' ||
+            layout === 'portal' ||
+            layout === 'modern-split' ||
+            layout === 'editorial' ||
+            layout === 'neo-pop'
               ? '#ffffff'
-              : primaryColor,
+              : layout === 'dark-tech'
+                ? '#09090b'
+                : primaryColor,
           borderBottom:
-            layout === 'minimal' || layout === 'portal' ? '1px solid #e2e8f0' : undefined,
+            layout === 'minimal' || layout === 'portal' || layout === 'editorial'
+              ? '1px solid #e2e8f0'
+              : layout === 'neo-pop'
+                ? '2px solid #18181b'
+                : undefined,
         }}
       >
         <div className="flex items-center gap-1.5">
@@ -34,7 +44,11 @@ export function ThemeMiniPreview({
             className="h-1.5 w-12 rounded-full opacity-80"
             style={{
               backgroundColor:
-                layout === 'minimal' || layout === 'portal' || layout === 'modern-split'
+                layout === 'minimal' ||
+                layout === 'portal' ||
+                layout === 'modern-split' ||
+                layout === 'editorial' ||
+                layout === 'neo-pop'
                   ? '#0f172a'
                   : '#ffffff',
             }}
@@ -130,18 +144,12 @@ export function ThemeMiniPreview({
         <div className="flex h-[calc(100%-1.25rem)] flex-col gap-1.5 bg-zinc-950 p-2.5">
           <div className="grid flex-1 grid-cols-12 gap-1.5">
             <div className="col-span-7 flex flex-col justify-between rounded-lg border border-white/15 bg-white/[0.06] p-2">
-              <span
-                className="h-1.5 w-10 rounded-full"
-                style={{ backgroundColor: accentColor }}
-              />
+              <span className="h-1.5 w-10 rounded-full" style={{ backgroundColor: accentColor }} />
               <div className="space-y-1">
                 <span className="block h-2.5 w-5/6 rounded-xs bg-white" />
                 <span className="block h-1.5 w-2/3 rounded-xs bg-white/45" />
               </div>
-              <span
-                className="h-3 w-12 rounded-full"
-                style={{ backgroundColor: primaryColor }}
-              />
+              <span className="h-3 w-12 rounded-full" style={{ backgroundColor: primaryColor }} />
             </div>
             <div
               className="col-span-5 rounded-lg border border-white/15"
@@ -217,6 +225,67 @@ export function ThemeMiniPreview({
           <span className="h-3 w-40 rounded-xs bg-white" />
           <span className="h-1.5 w-28 rounded-xs bg-white/60" />
           <span className="mt-1 h-3.5 w-14 rounded-full" style={{ backgroundColor: accentColor }} />
+        </div>
+      ) : layout === 'liquid-glass' ? (
+        <div
+          className="relative flex h-[calc(100%-1.25rem)] items-end p-3"
+          style={{
+            background: `radial-gradient(circle at 20% 20%, ${accentColor}, transparent 60%), linear-gradient(135deg, ${primaryColor}, #0f172a)`,
+          }}
+        >
+          <div className="w-full space-y-1.5 rounded-2xl border border-white/35 bg-white/20 p-3 shadow-lg backdrop-blur-md">
+            <span className="block h-1.5 w-12 rounded-full bg-white/75" />
+            <span className="block h-3 w-3/4 rounded bg-white" />
+            <div className="flex gap-1.5 pt-0.5">
+              <span className="h-3.5 w-14 rounded-full bg-white" />
+              <span className="h-3.5 w-12 rounded-full border border-white/40 bg-white/20" />
+            </div>
+          </div>
+        </div>
+      ) : layout === 'dark-tech' ? (
+        <div className="grid h-[calc(100%-1.25rem)] grid-cols-12 items-center gap-3 bg-zinc-950 px-4 py-3">
+          <div className="col-span-6 space-y-2">
+            <span
+              className="block h-1.5 w-12 rounded-full"
+              style={{ backgroundColor: accentColor }}
+            />
+            <span className="block h-3 w-4/5 rounded bg-white" />
+            <span className="block h-1.5 w-3/4 rounded bg-zinc-500" />
+            <span className="block h-4 w-14 rounded" style={{ backgroundColor: primaryColor }} />
+          </div>
+          <div
+            className="col-span-6 h-24 rounded-xl border border-zinc-800"
+            style={{ background: `linear-gradient(135deg, ${primaryColor}55, #18181b)` }}
+          />
+        </div>
+      ) : layout === 'editorial' ? (
+        <div className="flex h-[calc(100%-1.25rem)] flex-col gap-2 bg-[#fcfcfb] px-4 py-2.5">
+          <div className="border-b border-zinc-200 pb-1.5">
+            <span className="block h-3.5 w-4/5 bg-zinc-950" />
+            <span className="mt-1 block h-1.5 w-1/2 bg-zinc-400" />
+          </div>
+          <div
+            className="flex-1"
+            style={{ background: `linear-gradient(135deg, ${primaryColor}, #18181b)` }}
+          />
+        </div>
+      ) : layout === 'neo-pop' ? (
+        <div className="grid h-[calc(100%-1.25rem)] grid-cols-12 items-center gap-3 bg-[#fffdf4] px-4 py-3">
+          <div className="col-span-6 space-y-2">
+            <span
+              className="block h-2 w-12 rounded-full border border-zinc-900"
+              style={{ backgroundColor: accentColor }}
+            />
+            <span className="block h-3 w-4/5 bg-zinc-950" />
+            <span
+              className="block h-4 w-14 rounded-md border-2 border-zinc-900 shadow-[2px_2px_0_0_#18181b]"
+              style={{ backgroundColor: primaryColor }}
+            />
+          </div>
+          <div
+            className="col-span-6 h-24 rounded-xl border-2 border-zinc-900 shadow-[4px_4px_0_0_#18181b]"
+            style={{ background: `linear-gradient(135deg, ${primaryColor}44, ${accentColor}88)` }}
+          />
         </div>
       ) : (
         /* classic & gradient: bottom-left full-bleed editorial + quick strip */

@@ -145,6 +145,30 @@ export const THEME_SURFACES: Record<WebsiteLayoutPreset, ThemeSurface> = {
     borderLight: 'border-border/80',
     borderDark: 'border-white/10',
   },
+  'liquid-glass': {
+    light: THEME_STYLES['liquid-glass'].bandA,
+    tinted: THEME_STYLES['liquid-glass'].bandB,
+    borderLight: 'border-white/50',
+    borderDark: 'border-white/20',
+  },
+  'dark-tech': {
+    light: THEME_STYLES['dark-tech'].bandA,
+    tinted: THEME_STYLES['dark-tech'].bandB,
+    borderLight: 'border-zinc-800',
+    borderDark: 'border-zinc-800',
+  },
+  editorial: {
+    light: THEME_STYLES.editorial.bandA,
+    tinted: THEME_STYLES.editorial.bandB,
+    borderLight: 'border-zinc-200',
+    borderDark: 'border-white/15',
+  },
+  'neo-pop': {
+    light: THEME_STYLES['neo-pop'].bandA,
+    tinted: THEME_STYLES['neo-pop'].bandB,
+    borderLight: 'border-zinc-900',
+    borderDark: 'border-zinc-900',
+  },
 };
 
 export function createBandPicker(

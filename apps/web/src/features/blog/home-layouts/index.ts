@@ -53,4 +53,10 @@ export const HOME_LAYOUTS: Record<
   gradient: lazy(() => import('./gradient').then((m) => ({ default: m.GradientHomeLayout }))),
   pkbm: lazy(() => import('./pkbm').then((m) => ({ default: m.PkbmHomeLayout }))),
   bento: lazy(() => import('./bento').then((m) => ({ default: m.BentoHomeLayout }))),
+  'liquid-glass': lazy(() =>
+    import('./liquid-glass').then((m) => ({ default: m.LiquidGlassHomeLayout })),
+  ),
+  'dark-tech': lazy(() => import('./dark-tech').then((m) => ({ default: m.DarkTechHomeLayout }))),
+  editorial: lazy(() => import('./editorial').then((m) => ({ default: m.EditorialHomeLayout }))),
+  'neo-pop': lazy(() => import('./neo-pop').then((m) => ({ default: m.NeoPopHomeLayout }))),
 };

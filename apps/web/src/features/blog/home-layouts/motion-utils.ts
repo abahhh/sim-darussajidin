@@ -8,11 +8,15 @@ export function getMotionPreset(preset: WebsiteLayoutPreset): MotionPreset {
     case 'madrasah':
     case 'minimal':
     case 'portal':
+    case 'editorial':
       return 'editorial';
     case 'vocational':
+    case 'dark-tech':
       return 'snap';
     case 'playful':
     case 'nature':
+    case 'liquid-glass':
+    case 'neo-pop':
       return 'spring';
     default:
       return 'classic';

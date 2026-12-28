@@ -13,27 +13,11 @@ import {
   renderSanitizedCustomBlock,
   sanitizeAndScopeSiteCss,
 } from '../home-layouts/custom-template-utils';
-import {
-  GradientFooter,
-  GradientHeader,
-  MinimalFooter,
-  MinimalHeader,
-  NatureFooter,
-  NatureHeader,
-  PlayfulFooter,
-  PlayfulHeader,
-  PrestigeFooter,
-  PrestigeHeader,
-} from './site-shell-themes';
 import { getInstitutionTerms, leaderTitle, resolvePrograms } from '../site-terms';
-import type { WebsiteConfig, WebsiteLayoutPreset } from '../types';
-import { BentoHeader, BentoFooter } from '../site/bento-shell';
-import { ClassicHeader, ClassicFooter } from '../site/classic-shell';
-import { MadrasahHeader, MadrasahFooter } from '../site/madrasah-shell';
-import { ModernHeader, ModernFooter } from '../site/modern-shell';
-import { PortalHeader, PortalFooter } from '../site/portal-shell';
+import type { WebsiteConfig } from '../types';
 import type { ShellContext } from '../site/shell-types';
-import { VocationalHeader, VocationalFooter } from '../site/vocational-shell';
+import { SHELL_VARIANTS } from './shell-variants';
+import './public-site-themes.css';
 
 type PublicSiteShellProps = {
   schoolSlug: string;
@@ -47,28 +31,6 @@ type PublicSiteShellProps = {
   activeAcademicYear?: string | null;
   ppdbOpen?: boolean;
   children: ReactNode;
-};
-
-const SHELL_VARIANTS: Record<
-  WebsiteLayoutPreset,
-  {
-    Header: (p: { ctx: ShellContext }) => ReactNode;
-    Footer: (p: { ctx: ShellContext }) => ReactNode;
-    page: string;
-  }
-> = {
-  classic: { Header: ClassicHeader, Footer: ClassicFooter, page: 'bg-background' },
-  'modern-split': { Header: ModernHeader, Footer: ModernFooter, page: 'bg-background' },
-  portal: { Header: PortalHeader, Footer: PortalFooter, page: 'bg-background' },
-  vocational: { Header: VocationalHeader, Footer: VocationalFooter, page: 'bg-zinc-50' },
-  madrasah: { Header: MadrasahHeader, Footer: MadrasahFooter, page: 'bg-[#fbfaf6]' },
-  minimal: { Header: MinimalHeader, Footer: MinimalFooter, page: 'bg-white' },
-  playful: { Header: PlayfulHeader, Footer: PlayfulFooter, page: 'bg-[#fffaf0]' },
-  prestige: { Header: PrestigeHeader, Footer: PrestigeFooter, page: 'bg-[#faf8f3]' },
-  nature: { Header: NatureHeader, Footer: NatureFooter, page: 'bg-[#f6f4ec]' },
-  gradient: { Header: GradientHeader, Footer: GradientFooter, page: 'bg-slate-50' },
-  pkbm: { Header: ClassicHeader, Footer: ClassicFooter, page: 'bg-[#f3f8f9]' },
-  bento: { Header: BentoHeader, Footer: BentoFooter, page: 'bg-background' },
 };
 
 export function PublicSiteShell({
@@ -434,6 +396,7 @@ export function PublicSiteShell({
   return (
     <div
       ref={shellRootRef}
+      data-site-theme={website?.layoutPreset ?? 'classic'}
       className={`simschool-custom-site flex min-h-svh flex-col text-foreground antialiased ${variant.page}`}
     >
       {scopedSiteCss && <style>{scopedSiteCss}</style>}

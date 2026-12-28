@@ -196,5 +196,60 @@ export function LayoutWireframe({ id }: { id: WebsiteLayoutPreset }) {
           </div>
         </div>
       );
+    case 'liquid-glass':
+      return (
+        <div className="relative flex flex-1 flex-col justify-end overflow-hidden rounded-lg bg-linear-to-br from-sky-500 via-primary to-indigo-900 p-1.5">
+          <div className="absolute -top-2 -left-2 size-8 rounded-full bg-white/30 blur-md" />
+          <div className="rounded-lg border border-white/40 bg-white/20 p-1.5 backdrop-blur-md">
+            <div className="h-1 w-8 rounded-full bg-white/75" />
+            <div className="mt-1 h-1.5 w-3/4 rounded bg-white/95" />
+            <div className="mt-1 flex gap-1">
+              <div className="h-2 w-7 rounded-full bg-white" />
+              <div className="h-2 w-7 rounded-full border border-white/40 bg-white/20" />
+            </div>
+          </div>
+        </div>
+      );
+    case 'dark-tech':
+      return (
+        <div className="flex flex-1 flex-col gap-1 rounded bg-zinc-950 p-1.5">
+          <div className="grid flex-1 grid-cols-2 gap-1.5">
+            <div className="flex flex-col justify-center gap-1">
+              <div className="h-1 w-8 rounded-full bg-primary" />
+              <div className="h-1.5 w-full rounded bg-white/90" />
+              <div className="h-1 w-3/4 rounded bg-zinc-500" />
+              <div className="mt-0.5 h-2 w-8 rounded bg-primary" />
+            </div>
+            <div className="rounded border border-zinc-700 bg-zinc-900" />
+          </div>
+          <div className="grid h-2 grid-cols-4 gap-1 border-t border-zinc-800 pt-0.5">
+            <div className="rounded bg-zinc-800" />
+            <div className="rounded bg-zinc-800" />
+            <div className="rounded bg-zinc-800" />
+            <div className="rounded bg-zinc-800" />
+          </div>
+        </div>
+      );
+    case 'editorial':
+      return (
+        <div className="flex flex-1 flex-col gap-1 bg-[#fcfcfb] p-1">
+          <div className="border-b border-zinc-200 pb-1">
+            <div className="h-2 w-4/5 bg-zinc-900" />
+            <div className="mt-0.5 h-1 w-1/2 bg-zinc-400" />
+          </div>
+          <div className="flex-1 bg-zinc-800" />
+        </div>
+      );
+    case 'neo-pop':
+      return (
+        <div className="grid flex-1 grid-cols-2 gap-1.5 rounded bg-[#fffdf4] p-1.5">
+          <div className="flex flex-col justify-center gap-1">
+            <div className="h-1.5 w-8 rounded-full border border-zinc-900 bg-amber-300" />
+            <div className="h-2 w-full bg-zinc-900" />
+            <div className="mt-0.5 h-2.5 w-9 rounded border border-zinc-900 bg-primary shadow-[2px_2px_0_0_#18181b]" />
+          </div>
+          <div className="rounded-lg border border-zinc-900 bg-primary/25 shadow-[2px_2px_0_0_#18181b]" />
+        </div>
+      );
   }
 }

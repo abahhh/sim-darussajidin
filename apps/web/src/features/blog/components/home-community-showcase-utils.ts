@@ -112,6 +112,38 @@ export const THEME_STYLES: Record<WebsiteLayoutPreset, ThemeTokens> = {
     heading: 'font-bold tracking-tight',
     eyebrow: 'text-primary',
   },
+  'liquid-glass': {
+    bandA: 'bg-transparent',
+    bandB: 'bg-white/40 backdrop-blur-md',
+    card: 'rounded-3xl border border-white/60 bg-white/65 shadow-[0_8px_32px_rgba(15,23,42,0.08)] backdrop-blur-xl transition-all duration-200 hover:bg-white/80 hover:shadow-[0_12px_40px_rgba(15,23,42,0.12)]',
+    radius: 'rounded-2xl',
+    heading: 'font-semibold tracking-tight',
+    eyebrow: 'text-primary',
+  },
+  'dark-tech': {
+    bandA: 'bg-zinc-950 text-zinc-100',
+    bandB: 'bg-zinc-900/70 text-zinc-100',
+    card: 'rounded-2xl border border-zinc-800 bg-zinc-900/80 text-zinc-100 transition-all duration-200 hover:border-primary/60',
+    radius: 'rounded-xl',
+    heading: 'font-bold tracking-tight text-white',
+    eyebrow: 'text-sidebar-primary',
+  },
+  editorial: {
+    bandA: 'bg-[#fcfcfb]',
+    bandB: 'bg-zinc-100/70',
+    card: 'rounded-none border-t border-zinc-200 bg-transparent pt-5 transition-colors hover:border-foreground',
+    radius: 'rounded-none',
+    heading: 'font-serif font-semibold tracking-tight',
+    eyebrow: 'text-primary',
+  },
+  'neo-pop': {
+    bandA: 'bg-[#fffdf4]',
+    bandB: 'bg-sidebar-primary/15',
+    card: 'rounded-2xl border-2 border-zinc-900 bg-white shadow-[4px_4px_0_0_#18181b] transition-transform duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5',
+    radius: 'rounded-xl',
+    heading: 'font-extrabold tracking-tight',
+    eyebrow: 'text-primary',
+  },
 };
 
 export const LEVEL_LABELS: Record<WebsiteAchievementItem['level'], string> = {

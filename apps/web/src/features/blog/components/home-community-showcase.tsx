@@ -1,5 +1,6 @@
-import { Clock, ExternalLink, FileText, MapPin } from 'lucide-react';
+import { ArrowRight, Clock, ExternalLink, FileText, MapPin } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router';
 
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -45,8 +46,9 @@ export function HomeCommunityShowcase({
     website.showExtracurricularsPublic === false
       ? []
       : (data.publicExtracurriculars ?? []).slice(0, 6);
-  const teachers =
-    website.showTeachersPublic === false ? [] : (data.publicTeachers ?? []).slice(0, 6);
+  const allTeachers = website.showTeachersPublic === false ? [] : (data.publicTeachers ?? []);
+  const teachers = allTeachers.slice(0, 6);
+  const moreTeachersCount = Math.max(0, allTeachers.length - teachers.length);
 
   const galleryPhotos = (website.albums ?? []).flatMap((album) =>
     (album.photos ?? [])
@@ -310,7 +312,9 @@ export function HomeCommunityShowcase({
                     eyebrow="Tenaga Pendidik"
                     title="Guru & Tendik"
                     href={`${base}/guru`}
-                    linkLabel="Semua PTK"
+                    linkLabel={
+                      moreTeachersCount > 0 ? `+${moreTeachersCount} Guru Lainnya` : 'Semua PTK'
+                    }
                     theme={theme}
                   />
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -353,6 +357,20 @@ export function HomeCommunityShowcase({
                       );
                     })}
                   </div>
+                  {moreTeachersCount > 0 && (
+                    <div className="flex justify-center pt-1">
+                      <Link
+                        to={`${base}/guru`}
+                        className={cn(
+                          'inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-foreground transition-all hover:text-primary',
+                          theme.card,
+                        )}
+                      >
+                        <span>Lihat +{moreTeachersCount} Guru &amp; Tendik Lainnya</span>
+                        <ArrowRight className="size-3.5" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

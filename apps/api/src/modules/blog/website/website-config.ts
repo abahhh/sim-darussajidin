@@ -75,6 +75,10 @@ export const WEBSITE_LAYOUT_PRESETS = [
   'gradient',
   'pkbm',
   'bento',
+  'liquid-glass',
+  'dark-tech',
+  'editorial',
+  'neo-pop',
 ] as const;
 export type WebsiteLayoutPreset = (typeof WEBSITE_LAYOUT_PRESETS)[number];
 

@@ -20,6 +20,10 @@ const PRESETS = [
   'gradient',
   'pkbm',
   'bento',
+  'liquid-glass',
+  'dark-tech',
+  'editorial',
+  'neo-pop',
 ] as const;
 
 test.describe('Audit 12 Tema Website & Hero Section (Playwright E2E)', () => {
@@ -86,7 +90,14 @@ test.describe('Audit 12 Tema Website & Hero Section (Playwright E2E)', () => {
       expect(screenBox?.height ?? 0, `${preset}: hero screen height >= 450`).toBeGreaterThanOrEqual(
         450,
       );
+
+      // Verify site-wide theme attribute is active on shell
+      await expect(page.locator(`[data-site-theme="${preset}"]`).first()).toBeVisible();
     }
+
+    // Verify subpage (/blog) inherits active theme (neo-pop was last saved)
+    await page.goto(`${SITE_URL}/blog`, { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-site-theme="neo-pop"]').first()).toBeVisible();
 
     expect(errors).toEqual([]);
   });

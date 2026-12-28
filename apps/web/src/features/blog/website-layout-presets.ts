@@ -77,4 +77,28 @@ export const LAYOUT_PRESET_OPTIONS: {
     description:
       'Grid modular asimetris ala Apple & Linear: ubin berkontras tinggi, aksen bercahaya halus, dan tata letak bersih untuk sekolah modern maupun sekolah IT.',
   },
+  {
+    id: 'liquid-glass',
+    name: 'Liquid Glass',
+    description:
+      'Gaya iOS 26 kekinian: navbar kaca melayang (backdrop-blur), kartu transparan berkilau halus, dan hero full-screen yang terasa mewah & futuristik.',
+  },
+  {
+    id: 'dark-tech',
+    name: 'Dark Tech',
+    description:
+      'Dark mode penuh ala Vercel & Linear: latar gelap elegan, aksen cahaya halus, dan garis presisi. Sangat cocok untuk SMK IT/RPL/TKJ & sekolah digital.',
+  },
+  {
+    id: 'editorial',
+    name: 'Swiss Editorial',
+    description:
+      'Gaya majalah & Apple Newsroom: tipografi display besar, layout asimetris lapang, dan fokus kuat pada fotografi serta cerita prestasi sekolah.',
+  },
+  {
+    id: 'neo-pop',
+    name: 'Neo-Pop Creative',
+    description:
+      'Gaya kreatif Gen-Z ala Figma: warna kontras ceria, border tegas, dan bayangan geometris yang berkarakter untuk sekolah kreatif & SMK desain.',
+  },
 ];

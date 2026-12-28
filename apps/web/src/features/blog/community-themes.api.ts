@@ -184,6 +184,46 @@ export const BUILTIN_THEME_SHOWCASE: BuiltinThemeShowcase[] = [
     primaryColor: '#2563eb',
     accentColor: '#38bdf8',
   },
+  {
+    id: 'liquid-glass',
+    name: 'Liquid Glass',
+    description:
+      'Estetika kaca cair ala iOS 26: kartu transparan frosted glass, kilau specular, dan hero layar penuh modern untuk sekolah unggulan.',
+    category: 'sma-smk',
+    styleTag: 'iOS 26 Glass',
+    primaryColor: '#0284c7',
+    accentColor: '#38bdf8',
+  },
+  {
+    id: 'dark-tech',
+    name: 'Dark Tech',
+    description:
+      'Dark mode penuh ala Vercel & Linear dengan grid halus, cahaya ambient, dan tipografi modern untuk SMK IT/RPL/TKJ dan sekolah digital.',
+    category: 'sma-smk',
+    styleTag: 'Dark Mode IT',
+    primaryColor: '#6366f1',
+    accentColor: '#22d3ee',
+  },
+  {
+    id: 'editorial',
+    name: 'Swiss Editorial',
+    description:
+      'Tata letak majalah modern ala Apple Newsroom: tipografi display besar, garis tipis presisi, dan fotografi lapang untuk sekolah modern & internasional.',
+    category: 'umum',
+    styleTag: 'Editorial Modern',
+    primaryColor: '#18181b',
+    accentColor: '#e11d48',
+  },
+  {
+    id: 'neo-pop',
+    name: 'Neo-Pop Creative',
+    description:
+      'Gaya neo-brutalist ceria ala Figma: border tegas, hard shadow geometris, dan warna kontras yang hidup untuk sekolah kreatif & SMK DKV.',
+    category: 'sd-tk',
+    styleTag: 'Neo-Pop Gen-Z',
+    primaryColor: '#7c3aed',
+    accentColor: '#facc15',
+  },
 ];
 
 export const OFFICIAL_THEME_HUB_API = 'https://simschool.web.id/api/public/themes';

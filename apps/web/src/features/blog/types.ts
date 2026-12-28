@@ -89,7 +89,11 @@ export type WebsiteLayoutPreset =
   | 'nature'
   | 'gradient'
   | 'pkbm'
-  | 'bento';
+  | 'bento'
+  | 'liquid-glass'
+  | 'dark-tech'
+  | 'editorial'
+  | 'neo-pop';
 
 export type { InstitutionType } from '@/lib/institution';
 
