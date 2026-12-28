@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Patch, Post, Query } from '@nestjs/common';
 import { CurrentAccess } from '../../../common/decorators/current-access.decorator.js';
 import { RequireModule } from '../../../common/decorators/require-module.decorator.js';
 import { RequirePermission } from '../../../common/decorators/require-permission.decorator.js';
@@ -36,5 +36,11 @@ export class FeeTypesController {
     @CurrentAccess() access: Access,
   ): Promise<FeeTypeView> {
     return this.service.update(access, id, dto);
+  }
+
+  @RequirePermission('finance.fee_type.manage')
+  @Delete(':id')
+  remove(@UuidParam() id: string, @CurrentAccess() access: Access): Promise<{ deleted: true }> {
+    return this.service.remove(access, id);
   }
 }

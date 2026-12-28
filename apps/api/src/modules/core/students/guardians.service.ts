@@ -258,4 +258,27 @@ export class GuardiansService {
       });
     });
   }
+
+  async remove(access: Access, id: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const current = await tx.guardian.findFirst({
+        where: { id, schoolId: access.schoolId },
+        select: { id: true, name: true, _count: { select: { students: true } } },
+      });
+      if (!current) throw new NotFoundException('Wali murid tidak ditemukan');
+      if (current._count.students > 0) {
+        throw new ConflictException({
+          code: 'GUARDIAN_IN_USE',
+          message: `Wali murid "${current.name}" masih tertaut ke ${current._count.students} siswa. Lepas tautan terlebih dahulu.`,
+        });
+      }
+      await tx.guardian.delete({ where: { id } });
+      await this.audit.logAccess(tx, access, {
+        action: 'core.guardian.delete',
+        entity: 'guardian',
+        entityId: id,
+        before: { name: current.name },
+      });
+    });
+  }
 }

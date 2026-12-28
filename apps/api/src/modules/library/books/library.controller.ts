@@ -1,9 +1,22 @@
-import { Body, Controller, Get, Patch, Post, Put, Query, StreamableFile } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Patch,
+  Post,
+  Put,
+  Query,
+  StreamableFile,
+} from '@nestjs/common';
 import { CurrentAccess } from '../../../common/decorators/current-access.decorator.js';
 import { RequireModule } from '../../../common/decorators/require-module.decorator.js';
 import { RequirePermission } from '../../../common/decorators/require-permission.decorator.js';
 import { excelStream } from '../../../common/excel/excel.util.js';
-import { readModuleConfig, writeModuleConfig } from '../../../common/module-config/module-config.js';
+import {
+  readModuleConfig,
+  writeModuleConfig,
+} from '../../../common/module-config/module-config.js';
 import { UuidParam } from '../../../common/pipes/uuid-param.pipe.js';
 import { RateLimit } from '../../../common/rate-limit/rate-limit.decorator.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
@@ -11,6 +24,7 @@ import type { Access } from '../../access/permissions/access.js';
 import { AuditService } from '../../audit/logs/audit.service.js';
 import {
   BookDto,
+  BulkDeleteBooksDto,
   CreateLoanDto,
   ListBooksQueryDto,
   ListLoansQueryDto,
@@ -53,6 +67,18 @@ export class LibraryController {
   @Patch('books/:id')
   updateBook(@CurrentAccess() access: Access, @UuidParam() id: string, @Body() dto: BookDto) {
     return this.books.update(access, id, dto);
+  }
+
+  @RequirePermission('library.book.manage')
+  @Post('books/bulk-delete')
+  bulkDeleteBooks(@CurrentAccess() access: Access, @Body() dto: BulkDeleteBooksDto) {
+    return this.books.bulkRemove(access, dto.ids);
+  }
+
+  @RequirePermission('library.book.manage')
+  @Delete('books/:id')
+  deleteBook(@CurrentAccess() access: Access, @UuidParam() id: string) {
+    return this.books.remove(access, id);
   }
 
   @RequirePermission('library.loan.read')

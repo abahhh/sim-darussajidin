@@ -351,4 +351,40 @@ export class PklPlacementsService {
       return updated;
     });
   }
+
+  async remove(access: Access, id: string): Promise<{ deleted: true }> {
+    const existing = await this.prisma.pklPlacement.findFirst({
+      where: { id, schoolId: access.schoolId },
+      include: {
+        student: { select: { name: true } },
+        _count: { select: { journals: true } },
+      },
+    });
+    if (!existing) throw new NotFoundException('Data penempatan PKL tidak ditemukan.');
+    if (existing._count.journals > 0) {
+      throw new ConflictException(
+        `Penempatan ${existing.student.name} sudah memiliki ${existing._count.journals} jurnal PKL. Ubah status menjadi Dibatalkan jika diperlukan.`,
+      );
+    }
+    if (
+      existing.status === 'COMPLETED' ||
+      existing.finalScore !== null ||
+      existing.schoolScore !== null ||
+      existing.industryScore !== null
+    ) {
+      throw new ConflictException(
+        `Penempatan ${existing.student.name} sudah selesai atau memiliki nilai PKL sehingga tidak dapat dihapus.`,
+      );
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.pklPlacement.delete({ where: { id } });
+      await this.audit.logAccess(tx, access, {
+        action: 'pkl.placement.delete',
+        entity: 'pkl_placement',
+        entityId: id,
+        before: { studentId: existing.studentId, partnerId: existing.partnerId },
+      });
+    });
+    return { deleted: true };
+  }
 }

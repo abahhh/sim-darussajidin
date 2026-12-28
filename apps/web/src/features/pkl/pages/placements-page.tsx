@@ -1,6 +1,7 @@
-import { Award, Plus, Printer } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Award, Plus, Printer, Trash2 } from 'lucide-react';
+import { useCallback, useMemo, useState } from 'react';
 
+import { useConfirm } from '@/components/confirm-dialog';
 import { DataTable, type DataTableColumn } from '@/components/data-table';
 import { FilterBar, SearchFilter, SelectFilter } from '@/components/filter-bar';
 import { PageHeader } from '@/components/layout/page-header';
@@ -13,18 +14,14 @@ import { formatDateId } from '@/features/core/types';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useUrlNumber, useUrlState } from '@/hooks/use-url-state';
 
-import { usePklOptions, usePklPlacements } from '../hooks';
+import { usePklMutations, usePklOptions, usePklPlacements } from '../hooks';
 import {
   CreatePlacementDialog,
   EditPlacementDialog,
   GradePlacementDialog,
 } from '../components/placement-dialogs';
 import { printPklIntroLetter, printPklRecap } from '../print-pkl';
-import {
-  PLACEMENT_STATUS_LABEL,
-  type PklPlacement,
-  type PklPlacementStatus,
-} from '../types';
+import { PLACEMENT_STATUS_LABEL, type PklPlacement, type PklPlacementStatus } from '../types';
 
 const STATUS_FILTERS = ['ALL', 'REGISTERED', 'ACTIVE', 'COMPLETED', 'CANCELLED'] as const;
 
@@ -44,6 +41,22 @@ export function Component() {
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState<PklPlacement | null>(null);
   const [grading, setGrading] = useState<PklPlacement | null>(null);
+  const { deletePlacement } = usePklMutations();
+  const confirm = useConfirm();
+
+  const handleDelete = useCallback(
+    async (r: PklPlacement) => {
+      const ok = await confirm({
+        title: `Hapus penempatan PKL ${r.student.name}?`,
+        description: 'Penempatan hanya dapat dihapus jika belum memiliki jurnal atau nilai PKL.',
+        confirmLabel: 'Hapus',
+        destructive: true,
+      });
+      if (!ok) return;
+      deletePlacement.mutate(r.id);
+    },
+    [confirm, deletePlacement],
+  );
 
   const { data: opts } = usePklOptions(true);
   const { data, isLoading, isFetching, error, refetch } = usePklPlacements({
@@ -152,11 +165,22 @@ export function Component() {
                 Nilai
               </Button>
             )}
+            {canManage && (
+              <Button
+                size="sm"
+                variant="ghost"
+                title="Hapus penempatan"
+                className="text-destructive hover:text-destructive"
+                onClick={() => void handleDelete(r)}
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            )}
           </div>
         ),
       },
     ],
-    [canGrade, me],
+    [canGrade, canManage, handleDelete, me],
   );
 
   return (

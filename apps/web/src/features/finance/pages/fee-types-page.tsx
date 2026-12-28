@@ -1,32 +1,23 @@
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-
-import { RowActions, RowActionButton } from '@/components/row-actions';
-import { FilterBar, FilterField } from '@/components/filter-bar';
 import { useMemo, useState } from 'react';
-
 import { toast } from 'sonner';
 
 import { DataTable, type DataTableColumn } from '@/components/data-table';
-
+import { FilterBar, FilterField } from '@/components/filter-bar';
 import { PageHeader } from '@/components/layout/page-header';
-
+import { RowActionButton, RowActions } from '@/components/row-actions';
 import { SearchableSelect } from '@/components/searchable-select';
-
 import { Badge } from '@/components/ui/badge';
-
 import { Button } from '@/components/ui/button';
-
 import { Card, CardContent } from '@/components/ui/card';
-
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-
 import { useMe } from '@/features/auth/use-me';
-
 import { useAcademicYears } from '@/features/core/hooks';
-
 import { formatRupiah } from '@/lib/format';
+import { ALL } from '@/lib/select-values';
 
 import {
+  useDeleteFeeType,
   useDeleteStudentDiscount,
   useDiscounts,
   useFeeRules,
@@ -42,7 +33,6 @@ import {
   type FeeType,
   type StudentDiscount,
 } from '../types';
-import { ALL } from '@/lib/select-values';
 import { DiscountSheet } from '../components/discount-sheet';
 import { FeeRuleSheet } from '../components/fee-rule-sheet';
 import { FeeTypeSheet } from '../components/fee-type-sheet';
@@ -110,6 +100,7 @@ export function Component() {
     refetch: refetchSd,
   } = useStudentDiscounts({ page: 1, pageSize: 100 });
   const { mutate: deleteStudentDiscount } = useDeleteStudentDiscount();
+  const { mutate: deleteFeeType } = useDeleteFeeType();
 
   const feeTypeColumns = useMemo<DataTableColumn<FeeType>[]>(() => {
     const cols: DataTableColumn<FeeType>[] = [
@@ -154,22 +145,41 @@ export function Component() {
         align: 'right',
         hideable: false,
         cell: (ft) => (
-          <RowActions label={ft.name}>
-            <RowActionButton
-              icon={Pencil}
-              onClick={() => {
-                setEditFt(ft);
-                setFtSheet(true);
-              }}
-            >
-              Ubah
-            </RowActionButton>
-          </RowActions>
+          <RowActions
+            label={ft.name}
+            items={[
+              {
+                label: 'Ubah',
+                icon: Pencil,
+                onSelect: () => {
+                  setEditFt(ft);
+                  setFtSheet(true);
+                },
+              },
+              {
+                label: 'Hapus',
+                icon: Trash2,
+                destructive: true,
+                confirm: {
+                  title: `Hapus jenis biaya "${ft.name}"?`,
+                  description:
+                    'Jenis biaya hanya dapat dihapus jika belum dipakai di aturan tarif, diskon, atau tagihan.',
+                  confirmLabel: 'Hapus',
+                  destructive: true,
+                },
+                onSelect: () =>
+                  deleteFeeType(ft.id, {
+                    onSuccess: () => toast.success(`Jenis biaya "${ft.name}" dihapus`),
+                    onError: (err) => toast.error(err.message),
+                  }),
+              },
+            ]}
+          />
         ),
       });
     }
     return cols;
-  }, [canManage]);
+  }, [canManage, deleteFeeType]);
   const feeRuleColumns = useFeeRuleColumns({ canManage, rulesRes, setEditRule, setRuleSheet });
 
   const discountColumns = useMemo<DataTableColumn<Discount>[]>(() => {

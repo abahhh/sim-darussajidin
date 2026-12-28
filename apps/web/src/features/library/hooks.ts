@@ -37,6 +37,16 @@ export function useSaveBook() {
   });
 }
 
+export function useDeleteBook() {
+  const invalidate = useInvalidate();
+  return useMutation({ mutationFn: l.deleteBook, onSuccess: invalidate });
+}
+
+export function useBulkDeleteBooks() {
+  const invalidate = useInvalidate();
+  return useMutation({ mutationFn: l.bulkDeleteBooks, onSuccess: invalidate });
+}
+
 export function useCreateLoan() {
   const invalidate = useInvalidate();
   return useMutation({ mutationFn: l.createLoan, onSuccess: invalidate });

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Patch, Post, Query } from '@nestjs/common';
 import { CurrentAccess } from '../../../common/decorators/current-access.decorator.js';
 import { RequireModule } from '../../../common/decorators/require-module.decorator.js';
 import { RequirePermission } from '../../../common/decorators/require-permission.decorator.js';
@@ -34,6 +34,12 @@ export class LetterTemplatesController {
   @Patch('settings/templates/:id')
   update(@CurrentAccess() access: Access, @UuidParam() id: string, @Body() dto: LetterTemplateDto) {
     return this.templates.update(access, id, dto);
+  }
+
+  @RequirePermission('letters.settings.manage')
+  @Delete('settings/templates/:id')
+  remove(@CurrentAccess() access: Access, @UuidParam() id: string) {
+    return this.templates.remove(access, id);
   }
 
   @RequirePermission('letters.outgoing.manage')

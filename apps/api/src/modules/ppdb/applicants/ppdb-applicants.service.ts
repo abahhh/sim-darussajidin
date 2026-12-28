@@ -1,5 +1,10 @@
 import crypto from 'node:crypto';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { paginated, toPrismaPage, type Paginated } from '../../../common/pagination/index.js';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
@@ -195,5 +200,20 @@ export class PpdbApplicantsService {
         ...(isDecision && { decidedAt: now, decidedById: access.userId }),
       },
     });
+  }
+
+  async removeApplicant(access: Access, applicantId: string): Promise<{ deleted: true }> {
+    const existing = await this.prisma.ppdbApplicant.findFirst({
+      where: { id: applicantId, schoolId: access.schoolId },
+      select: { id: true, fullName: true, status: true, convertedStudentId: true },
+    });
+    if (!existing) throw new NotFoundException('Data pendaftar tidak ditemukan');
+    if (existing.status === 'ENROLLED' || existing.convertedStudentId) {
+      throw new ConflictException(
+        `Pendaftar "${existing.fullName}" sudah dikonversi menjadi siswa aktif sehingga tidak dapat dihapus.`,
+      );
+    }
+    await this.prisma.ppdbApplicant.delete({ where: { id: applicantId } });
+    return { deleted: true };
   }
 }

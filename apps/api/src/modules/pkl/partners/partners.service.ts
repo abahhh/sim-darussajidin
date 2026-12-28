@@ -304,4 +304,50 @@ export class PklPartnersService {
       throw err;
     }
   }
+
+  async remove(access: Access, id: string): Promise<{ deleted: true }> {
+    const existing = await this.prisma.pklPartner.findFirst({
+      where: { id, schoolId: access.schoolId },
+      include: { _count: { select: { placements: true } } },
+    });
+    if (!existing) throw new NotFoundException('Mitra DUDI tidak ditemukan.');
+    if (existing._count.placements > 0) {
+      throw new ConflictException(
+        `Mitra "${existing.name}" masih memiliki ${existing._count.placements} data penempatan PKL. Nonaktifkan mitra jika sudah tidak bekerja sama.`,
+      );
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.pklPartner.delete({ where: { id } });
+      await this.audit.logAccess(tx, access, {
+        action: 'pkl.partner.delete',
+        entity: 'pkl_partner',
+        entityId: id,
+        before: { name: existing.name },
+      });
+    });
+    return { deleted: true };
+  }
+
+  async removePeriod(access: Access, id: string): Promise<{ deleted: true }> {
+    const existing = await this.prisma.pklPeriod.findFirst({
+      where: { id, schoolId: access.schoolId },
+      include: { _count: { select: { placements: true } } },
+    });
+    if (!existing) throw new NotFoundException('Periode PKL tidak ditemukan.');
+    if (existing._count.placements > 0) {
+      throw new ConflictException(
+        `Periode "${existing.name}" masih memiliki ${existing._count.placements} penempatan siswa.`,
+      );
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.pklPeriod.delete({ where: { id } });
+      await this.audit.logAccess(tx, access, {
+        action: 'pkl.period.delete',
+        entity: 'pkl_period',
+        entityId: id,
+        before: { name: existing.name },
+      });
+    });
+    return { deleted: true };
+  }
 }

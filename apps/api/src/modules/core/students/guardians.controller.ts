@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Patch, Post, Query } from '@nestjs/common';
 import { CurrentAccess } from '../../../common/decorators/current-access.decorator.js';
 import { RequireModule } from '../../../common/decorators/require-module.decorator.js';
 import { RequirePermission } from '../../../common/decorators/require-permission.decorator.js';
@@ -36,5 +36,12 @@ export class GuardiansController {
     @CurrentAccess() access: Access,
   ): Promise<GuardianView> {
     return this.guardians.update(access, id, dto);
+  }
+
+  @RequirePermission('core.student.update')
+  @HttpCode(204)
+  @Delete(':id')
+  remove(@UuidParam() id: string, @CurrentAccess() access: Access): Promise<void> {
+    return this.guardians.remove(access, id);
   }
 }

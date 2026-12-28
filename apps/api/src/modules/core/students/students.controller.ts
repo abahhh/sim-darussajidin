@@ -30,6 +30,7 @@ import { UuidParam } from '../../../common/pipes/uuid-param.pipe.js';
 import { RateLimit } from '../../../common/rate-limit/rate-limit.decorator.js';
 import type { Access } from '../../access/permissions/access.js';
 import {
+  BulkDeleteStudentsDto,
   BulkPromoteStudentsDto,
   CreateEnrollmentDto,
   CreateStudentDto,
@@ -47,6 +48,7 @@ import {
   type PromotionClassroomSummary,
 } from './promotion.service.js';
 import { GuardiansService, type GuardianView } from './guardians.service.js';
+import { StudentDeleteService, type BulkDeleteResult } from './student-delete.service.js';
 import {
   MAX_STUDENT_PHOTO_BYTES,
   StudentPhotoService,
@@ -65,6 +67,7 @@ export class StudentsController {
     private readonly enrollments: EnrollmentsService,
     private readonly promotion: PromotionService,
     private readonly guardians: GuardiansService,
+    private readonly studentDelete: StudentDeleteService,
     private readonly profiles: StudentProfileService,
     private readonly photoService: StudentPhotoService,
   ) {}
@@ -178,6 +181,22 @@ export class StudentsController {
   @Post()
   create(@Body() dto: CreateStudentDto, @CurrentAccess() access: Access): Promise<StudentDetail> {
     return this.students.create(access, dto);
+  }
+
+  @RequirePermission('core.student.update')
+  @Post('bulk-delete')
+  bulkDelete(
+    @Body() dto: BulkDeleteStudentsDto,
+    @CurrentAccess() access: Access,
+  ): Promise<BulkDeleteResult> {
+    return this.studentDelete.bulkRemove(access, dto.ids);
+  }
+
+  @RequirePermission('core.student.update')
+  @HttpCode(204)
+  @Delete(':id')
+  remove(@UuidParam() id: string, @CurrentAccess() access: Access): Promise<void> {
+    return this.studentDelete.remove(access, id);
   }
 
   @RequirePermission('core.student.update')

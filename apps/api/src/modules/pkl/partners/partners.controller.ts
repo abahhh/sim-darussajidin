@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Patch, Post, Query } from '@nestjs/common';
 import { CurrentAccess } from '../../../common/decorators/current-access.decorator.js';
 import { RequireModule } from '../../../common/decorators/require-module.decorator.js';
 import { RequirePermission } from '../../../common/decorators/require-permission.decorator.js';
@@ -46,6 +46,12 @@ export class PklPartnersController {
     return this.partners.update(access, id, dto);
   }
 
+  @RequirePermission('pkl.partner.manage')
+  @Delete('partners/:id')
+  remove(@CurrentAccess() access: Access, @UuidParam('id') id: string) {
+    return this.partners.remove(access, id);
+  }
+
   @RequirePermission('pkl.partner.read')
   @Get('periods')
   listPeriods(@CurrentAccess() access: Access) {
@@ -66,5 +72,11 @@ export class PklPartnersController {
     @Body() dto: UpdatePklPeriodDto,
   ) {
     return this.partners.updatePeriod(access, id, dto);
+  }
+
+  @RequirePermission('pkl.partner.manage')
+  @Delete('periods/:id')
+  removePeriod(@CurrentAccess() access: Access, @UuidParam('id') id: string) {
+    return this.partners.removePeriod(access, id);
   }
 }

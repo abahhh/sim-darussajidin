@@ -269,7 +269,7 @@ describe('core students (T3.3)', () => {
   });
 
   describe('update', () => {
-    it('patches fields incl. status with audit before/after; no delete route', async () => {
+    it('patches fields incl. status with audit before/after; safe delete removes clean student', async () => {
       const { cookie, school } = await signedIn([...ALL]);
       const student = await createStudent(school, { name: 'Lama', nis: '10' });
       const res = await api()
@@ -287,7 +287,7 @@ describe('core students (T3.3)', () => {
       });
       expect(audit.before).toMatchObject({ name: 'Lama', status: 'ACTIVE' });
       expect(audit.after).toMatchObject({ name: 'Baru', status: 'TRANSFERRED' });
-      await api().delete(`/api/core/students/${student.id}`).set('Cookie', cookie).expect(404);
+      await api().delete(`/api/core/students/${student.id}`).set('Cookie', cookie).expect(204);
     });
 
     it('changing NIS to an existing one -> 409 DUPLICATE_NIS', async () => {

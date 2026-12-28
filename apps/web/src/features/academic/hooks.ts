@@ -119,6 +119,11 @@ export function useSaveExtracurricular() {
   });
 }
 
+export function useDeleteExtracurricular() {
+  const invalidate = useInvalidate();
+  return useMutation({ mutationFn: ac.deleteExtracurricular, onSuccess: invalidate });
+}
+
 export function useEnsureScouting() {
   const invalidate = useInvalidate();
   return useMutation({ mutationFn: ac.ensureScouting, onSuccess: invalidate });

@@ -300,11 +300,7 @@ export function updateGuardian(id: string, body: Partial<GuardianInput>) {
   return api.patch<Guardian>(`/core/guardians/${id}`, body);
 }
 
-async function compressPhotoToWebp(
-  file: File,
-  maxDimension = 400,
-  quality = 0.84,
-): Promise<Blob> {
+async function compressPhotoToWebp(file: File, maxDimension = 400, quality = 0.84): Promise<Blob> {
   if (typeof createImageBitmap !== 'function') return file;
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
@@ -372,4 +368,37 @@ export function deleteTeacherPhoto(teacherId: string): Promise<{ ok: boolean }> 
 
 export function exportTeachersExcel(params?: { status?: string; search?: string }) {
   return apiDownload(`/core/teachers/export${toQuery(params ?? {})}`, 'data-guru.xlsx');
+}
+
+export interface BulkDeleteResult {
+  deletedCount: number;
+  skipped: Array<{ id: string; name: string; reason: string }>;
+}
+
+export function deleteStudent(id: string): Promise<void> {
+  return api.delete<void>(`/core/students/${id}`);
+}
+
+export function bulkDeleteStudents(ids: string[]): Promise<BulkDeleteResult> {
+  return api.post<BulkDeleteResult>('/core/students/bulk-delete', { ids });
+}
+
+export function deleteTeacher(id: string): Promise<void> {
+  return api.delete<void>(`/core/teachers/${id}`);
+}
+
+export function bulkDeleteTeachers(ids: string[]): Promise<BulkDeleteResult> {
+  return api.post<BulkDeleteResult>('/core/teachers/bulk-delete', { ids });
+}
+
+export function deleteClassroom(id: string): Promise<void> {
+  return api.delete<void>(`/core/classrooms/${id}`);
+}
+
+export function deleteGradeLevel(id: string): Promise<void> {
+  return api.delete<void>(`/core/grade-levels/${id}`);
+}
+
+export function deleteGuardian(id: string): Promise<void> {
+  return api.delete<void>(`/core/guardians/${id}`);
 }

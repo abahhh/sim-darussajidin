@@ -114,6 +114,29 @@ export class LetterTemplatesService {
     }
   }
 
+  async remove(access: Access, id: string): Promise<{ deleted: true }> {
+    const existing = await this.prisma.letterTemplate.findFirst({
+      where: { id, schoolId: access.schoolId },
+      include: { _count: { select: { letters: true } } },
+    });
+    if (!existing) throw new NotFoundException('Template tidak ditemukan');
+    if (existing._count.letters > 0) {
+      throw new ConflictException(
+        `Template "${existing.name}" sudah digunakan pada ${existing._count.letters} surat keluar. Nonaktifkan template jika tidak lagi dipakai.`,
+      );
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.letterTemplate.delete({ where: { id } });
+      await this.audit.logAccess(tx, access, {
+        action: 'letters.template.delete',
+        entity: 'letter_template',
+        entityId: id,
+        before: { name: existing.name },
+      });
+    });
+    return { deleted: true };
+  }
+
   async installPresets(access: Access) {
     const existing = await this.prisma.letterTemplate.findMany({
       where: { schoolId: access.schoolId },

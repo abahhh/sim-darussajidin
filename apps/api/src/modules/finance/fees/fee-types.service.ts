@@ -127,4 +127,39 @@ export class FeeTypesService {
       throw error;
     }
   }
+
+  async remove(access: Access, id: string): Promise<{ deleted: true }> {
+    const existing = await this.prisma.feeType.findFirst({
+      where: { id, schoolId: access.schoolId },
+      include: {
+        _count: { select: { rules: true, studentDiscounts: true, invoiceItems: true } },
+      },
+    });
+    if (!existing) throw new NotFoundException('Jenis biaya tidak ditemukan');
+
+    const reasons: string[] = [];
+    if (existing._count.rules > 0) reasons.push(`${existing._count.rules} tarif biaya`);
+    if (existing._count.studentDiscounts > 0) {
+      reasons.push(`${existing._count.studentDiscounts} potongan siswa`);
+    }
+    if (existing._count.invoiceItems > 0) {
+      reasons.push(`${existing._count.invoiceItems} item tagihan`);
+    }
+    if (reasons.length > 0) {
+      throw new ConflictException(
+        `Jenis biaya "${existing.name}" masih digunakan oleh ${reasons.join(', ')}. Nonaktifkan jika tidak lagi digunakan.`,
+      );
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.feeType.delete({ where: { id } });
+      await this.audit.logAccess(tx, access, {
+        action: 'finance.fee_type.delete',
+        entity: 'fee_type',
+        entityId: id,
+        before: toView(existing),
+      });
+    });
+    return { deleted: true };
+  }
 }

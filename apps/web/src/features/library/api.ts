@@ -29,6 +29,16 @@ export const listBooks = (p: BooksParams) =>
 export const saveBook = (id: string | undefined, body: Record<string, unknown>) =>
   id ? api.patch<Book>(`/library/books/${id}`, body) : api.post<Book>('/library/books', body);
 
+export const deleteBook = (id: string) => api.delete<{ deleted: true }>(`/library/books/${id}`);
+
+export type BulkDeleteBooksResult = {
+  deletedCount: number;
+  skipped: Array<{ id: string; name: string; reason: string }>;
+};
+
+export const bulkDeleteBooks = (ids: string[]) =>
+  api.post<BulkDeleteBooksResult>('/library/books/bulk-delete', { ids });
+
 export const listLoans = (p: LoansParams) =>
   api.get<Paginated<Loan>>(`/library/loans${toQuery(p)}`);
 

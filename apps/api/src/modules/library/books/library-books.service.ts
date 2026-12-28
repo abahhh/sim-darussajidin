@@ -144,4 +144,68 @@ export class LibraryBooksService {
       return row;
     });
   }
+
+  async remove(access: Access, id: string): Promise<{ deleted: true }> {
+    const book = await this.prisma.libraryBook.findFirst({
+      where: { id, schoolId: access.schoolId },
+      include: { _count: { select: { loans: true } } },
+    });
+    if (!book) throw new NotFoundException('Buku tidak ditemukan');
+    if (book._count.loans > 0) {
+      throw new ConflictException(
+        `Buku "${book.title}" sudah memiliki ${book._count.loans} riwayat peminjaman. Nonaktifkan buku jika tidak lagi tersedia.`,
+      );
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.libraryBook.delete({ where: { id } });
+      await this.audit.logAccess(tx, access, {
+        action: 'library.book.delete',
+        entity: 'library_book',
+        entityId: id,
+        before: { code: book.code, title: book.title },
+      });
+    });
+    return { deleted: true };
+  }
+
+  async bulkRemove(
+    access: Access,
+    ids: string[],
+  ): Promise<{
+    deletedCount: number;
+    skipped: Array<{ id: string; name: string; reason: string }>;
+  }> {
+    const uniqueIds = [...new Set(ids)];
+    const books = await this.prisma.libraryBook.findMany({
+      where: { id: { in: uniqueIds }, schoolId: access.schoolId },
+      include: { _count: { select: { loans: true } } },
+    });
+    const skipped: Array<{ id: string; name: string; reason: string }> = [];
+    const deletable: typeof books = [];
+    for (const book of books) {
+      if (book._count.loans > 0) {
+        skipped.push({
+          id: book.id,
+          name: book.title,
+          reason: `Memiliki ${book._count.loans} riwayat peminjaman`,
+        });
+      } else {
+        deletable.push(book);
+      }
+    }
+    if (deletable.length > 0) {
+      const delIds = deletable.map((b) => b.id);
+      await this.prisma.$transaction(async (tx) => {
+        await tx.libraryBook.deleteMany({
+          where: { id: { in: delIds }, schoolId: access.schoolId },
+        });
+        await this.audit.logAccess(tx, access, {
+          action: 'library.book.bulk_delete',
+          entity: 'library_book',
+          after: { deletedCount: delIds.length, skippedCount: skipped.length },
+        });
+      });
+    }
+    return { deletedCount: deletable.length, skipped };
+  }
 }

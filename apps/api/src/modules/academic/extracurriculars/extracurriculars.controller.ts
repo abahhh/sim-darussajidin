@@ -1,11 +1,14 @@
-import { Body, Controller, Get, Patch, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Patch, Post, Put, Query } from '@nestjs/common';
 import { CurrentAccess } from '../../../common/decorators/current-access.decorator.js';
 import { RequireModule } from '../../../common/decorators/require-module.decorator.js';
 import { RequirePermission } from '../../../common/decorators/require-permission.decorator.js';
 import { UuidParam } from '../../../common/pipes/uuid-param.pipe.js';
 import type { Access } from '../../access/permissions/access.js';
 import { TermClassQueryDto } from '../shared/dto/academic.dto.js';
-import { ExtracurricularDto, SaveExtracurricularMembersDto } from '../shared/dto/extracurricular.dto.js';
+import {
+  ExtracurricularDto,
+  SaveExtracurricularMembersDto,
+} from '../shared/dto/extracurricular.dto.js';
 import { ExtracurricularsService } from './extracurriculars.service.js';
 
 @RequireModule('academic')
@@ -39,6 +42,12 @@ export class ExtracurricularsController {
     @Body() dto: ExtracurricularDto,
   ) {
     return this.extras.update(access, id, dto);
+  }
+
+  @RequirePermission('academic.extracurricular.manage')
+  @Delete(':id')
+  remove(@CurrentAccess() access: Access, @UuidParam() id: string) {
+    return this.extras.remove(access, id);
   }
 
   @RequirePermission('academic.extracurricular.manage')

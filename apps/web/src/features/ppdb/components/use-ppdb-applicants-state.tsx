@@ -128,6 +128,16 @@ export function usePpdbApplicantsState() {
       toast.error(err instanceof Error ? err.message : 'Gagal mendaftarkan siswa');
     },
   });
+  const deleteMut = useMutation({
+    mutationFn: (id: string) => api.delete<{ deleted: true }>(`/ppdb/applicants/${id}`),
+    onSuccess: () => {
+      toast.success('Data pendaftar dihapus');
+      void qc.invalidateQueries({ queryKey: ['ppdb'] });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Gagal menghapus pendaftar');
+    },
+  });
   const selectedPeriodTracks = useMemo(() => {
     const p = overview?.periods.find((item) => item.id === cPeriodId);
     return p?.tracks ?? [];
@@ -143,6 +153,8 @@ export function usePpdbApplicantsState() {
   const columns = useApplicantColumns({
     canEnroll,
     canVerify,
+    canWrite,
+    onDelete: (id) => deleteMut.mutate(id),
     openReview,
     schoolName,
     schoolTz,

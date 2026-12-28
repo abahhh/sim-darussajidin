@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Header,
+  HttpCode,
   Param,
   Patch,
   Post,
@@ -22,11 +23,13 @@ import { UuidParam } from '../../../common/pipes/uuid-param.pipe.js';
 import { RateLimit } from '../../../common/rate-limit/rate-limit.decorator.js';
 import type { Access } from '../../access/permissions/access.js';
 import {
+  BulkDeleteTeachersDto,
   CreateTeacherDto,
   ListTeachersQueryDto,
   ProvisionTeacherAccountDto,
   UpdateTeacherDto,
 } from './dto/teacher.dto.js';
+import { TeacherDeleteService } from './teacher-delete.service.js';
 import {
   MAX_TEACHER_PHOTO_BYTES,
   TeacherPhotoService,
@@ -40,6 +43,7 @@ export class TeachersController {
   constructor(
     private readonly service: TeachersService,
     private readonly photoService: TeacherPhotoService,
+    private readonly teacherDelete: TeacherDeleteService,
   ) {}
 
   @RequirePermission('core.teacher.read')
@@ -68,6 +72,19 @@ export class TeachersController {
   @Post()
   create(@CurrentAccess() access: Access, @Body() dto: CreateTeacherDto) {
     return this.service.create(access, dto);
+  }
+
+  @RequirePermission('core.teacher.manage')
+  @Post('bulk-delete')
+  bulkDelete(@CurrentAccess() access: Access, @Body() dto: BulkDeleteTeachersDto) {
+    return this.teacherDelete.bulkRemove(access, dto.ids);
+  }
+
+  @RequirePermission('core.teacher.manage')
+  @HttpCode(204)
+  @Delete(':id')
+  remove(@CurrentAccess() access: Access, @UuidParam() id: string) {
+    return this.teacherDelete.remove(access, id);
   }
 
   @RequirePermission('core.teacher.manage')

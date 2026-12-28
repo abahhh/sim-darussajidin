@@ -81,6 +81,14 @@ export function usePklMutations() {
       },
       onError,
     }),
+    deletePartner: useMutation({
+      mutationFn: pklApi.deletePartner,
+      onSuccess: () => {
+        toast.success('Mitra DUDI dihapus');
+        inv('partners', 'options');
+      },
+      onError,
+    }),
     createPeriod: useMutation({
       mutationFn: pklApi.createPeriod,
       onSuccess: () => {
@@ -94,6 +102,14 @@ export function usePklMutations() {
         pklApi.updatePeriod(id, body),
       onSuccess: () => {
         toast.success('Periode PKL diperbarui');
+        inv('periods', 'options');
+      },
+      onError,
+    }),
+    deletePeriod: useMutation({
+      mutationFn: pklApi.deletePeriod,
+      onSuccess: () => {
+        toast.success('Periode PKL dihapus');
         inv('periods', 'options');
       },
       onError,
@@ -135,6 +151,14 @@ export function usePklMutations() {
       onSuccess: () => {
         toast.success('Nilai PKL disimpan');
         inv('placements');
+      },
+      onError,
+    }),
+    deletePlacement: useMutation({
+      mutationFn: pklApi.deletePlacement,
+      onSuccess: () => {
+        toast.success('Penempatan PKL dihapus');
+        inv('placements', 'options');
       },
       onError,
     }),

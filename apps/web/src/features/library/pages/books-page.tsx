@@ -1,7 +1,8 @@
-import { Pencil, Plus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import { useConfirm } from '@/components/confirm-dialog';
 import { DataTable, type DataTableColumn } from '@/components/data-table';
 import { FilterBar, SearchFilter, SelectFilter } from '@/components/filter-bar';
 import { FormDialog, type FormField, type FormValues } from '@/components/form-dialog';
@@ -19,7 +20,7 @@ import { blankToUndefined } from '@/lib/form-values';
 import { ALL } from '@/lib/select-values';
 import { toQuery } from '@/lib/to-query';
 
-import { useBooks, useSaveBook } from '../hooks';
+import { useBooks, useBulkDeleteBooks, useDeleteBook, useSaveBook } from '../hooks';
 import type { Book } from '../types';
 
 const STATUSES = ['ACTIVE', 'INACTIVE', 'ALL'] as const;
@@ -60,7 +61,61 @@ export function Component() {
     category: category !== ALL ? category : undefined,
   });
   const save = useSaveBook();
+  const remove = useDeleteBook();
+  const bulkRemove = useBulkDeleteBooks();
+  const confirm = useConfirm();
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [editing, setEditing] = useState<Book | 'new' | null>(null);
+
+  const handleDelete = useCallback(
+    async (b: Book) => {
+      const ok = await confirm({
+        title: `Hapus buku "${b.title}"?`,
+        description:
+          'Buku hanya dapat dihapus jika belum memiliki riwayat peminjaman. Tindakan ini tidak dapat dibatalkan.',
+        confirmLabel: 'Hapus',
+        destructive: true,
+      });
+      if (!ok) return;
+      try {
+        await remove.mutateAsync(b.id);
+        setSelectedIds((prev) => prev.filter((id) => id !== b.id));
+        toast.success(`Buku "${b.title}" dihapus`);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Gagal menghapus buku');
+      }
+    },
+    [confirm, remove],
+  );
+
+  const handleBulkDelete = useCallback(async () => {
+    if (selectedIds.length === 0) return;
+    const ok = await confirm({
+      title: `Hapus ${selectedIds.length} buku terpilih?`,
+      description:
+        'Buku yang belum memiliki riwayat peminjaman akan dihapus permanen. Buku yang sudah pernah dipinjam akan otomatis dilewati.',
+      confirmLabel: `Hapus (${selectedIds.length})`,
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      const res = await bulkRemove.mutateAsync(selectedIds);
+      setSelectedIds([]);
+      if (res.deletedCount > 0 && res.skipped.length === 0) {
+        toast.success(`${res.deletedCount} buku berhasil dihapus`);
+      } else if (res.deletedCount > 0) {
+        toast.warning(
+          `${res.deletedCount} buku dihapus, ${res.skipped.length} dilewati karena sudah ada riwayat peminjaman`,
+        );
+      } else {
+        toast.error(
+          'Tidak ada buku yang dapat dihapus karena semua sudah memiliki riwayat peminjaman',
+        );
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal menghapus buku');
+    }
+  }, [bulkRemove, confirm, selectedIds]);
   const initial = useMemo<FormValues>(() => {
     const b = editing && editing !== 'new' ? editing : null;
     return {
@@ -130,11 +185,14 @@ export function Component() {
               <RowActionButton icon={Pencil} onClick={() => setEditing(b)}>
                 Ubah
               </RowActionButton>
+              <RowActionButton icon={Trash2} destructive onClick={() => void handleDelete(b)}>
+                Hapus
+              </RowActionButton>
             </RowActions>
           ) : null,
       },
     ],
-    [canManage],
+    [canManage, handleDelete],
   );
 
   return (
@@ -178,6 +236,22 @@ export function Component() {
             data={data?.data ?? []}
             columns={columns}
             getRowId={(b) => b.id}
+            selectable={canManage}
+            selectedIds={selectedIds}
+            onSelectionChange={setSelectedIds}
+            bulkActions={
+              canManage && selectedIds.length > 0 ? (
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  disabled={bulkRemove.isPending}
+                  onClick={() => void handleBulkDelete()}
+                >
+                  <Trash2 className="size-4" aria-hidden="true" />
+                  Hapus Terpilih ({selectedIds.length})
+                </Button>
+              ) : undefined
+            }
             isLoading={isLoading}
             error={error}
             onRetry={() => void refetch()}

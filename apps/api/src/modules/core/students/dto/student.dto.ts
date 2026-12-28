@@ -253,6 +253,14 @@ export class CreateGuardianDto extends GuardianInputDto {}
 
 export class UpdateGuardianDto extends PartialType(GuardianInputDto) {}
 
+export class BulkDeleteStudentsDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(200)
+  @IsUUID(undefined, { each: true })
+  ids!: string[];
+}
+
 export class ListGuardiansQueryDto extends PaginationQueryDto {
   @IsOptional()
   @Trim()

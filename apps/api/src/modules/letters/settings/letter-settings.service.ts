@@ -1,5 +1,8 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { readModuleConfig, writeModuleConfig } from '../../../common/module-config/module-config.js';
+import {
+  readModuleConfig,
+  writeModuleConfig,
+} from '../../../common/module-config/module-config.js';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { Access } from '../../access/permissions/access.js';
@@ -97,5 +100,33 @@ export class LetterSettingsService {
     } catch (e) {
       this.conflict(e);
     }
+  }
+
+  async removeClassification(access: Access, id: string): Promise<{ deleted: true }> {
+    const existing = await this.prisma.letterClassification.findFirst({
+      where: { id, schoolId: access.schoolId },
+      include: { _count: { select: { incoming: true, outgoing: true, templates: true } } },
+    });
+    if (!existing) throw new NotFoundException('Klasifikasi tidak ditemukan');
+
+    const reasons: string[] = [];
+    if (existing._count.incoming > 0) reasons.push(`${existing._count.incoming} surat masuk`);
+    if (existing._count.outgoing > 0) reasons.push(`${existing._count.outgoing} surat keluar`);
+    if (existing._count.templates > 0) reasons.push(`${existing._count.templates} template surat`);
+    if (reasons.length > 0) {
+      throw new ConflictException(
+        `Klasifikasi "${existing.code} - ${existing.name}" masih digunakan oleh ${reasons.join(', ')}. Nonaktifkan jika tidak lagi dipakai.`,
+      );
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.letterClassification.delete({ where: { id } });
+      await this.audit.logAccess(tx, access, {
+        action: 'letters.classification.delete',
+        entity: 'letter_classification',
+        entityId: id,
+        before: { code: existing.code, name: existing.name },
+      });
+    });
+    return { deleted: true };
   }
 }

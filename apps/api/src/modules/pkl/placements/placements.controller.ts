@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Patch, Post, Query } from '@nestjs/common';
 import { CurrentAccess } from '../../../common/decorators/current-access.decorator.js';
 import { RequireModule } from '../../../common/decorators/require-module.decorator.js';
 import { RequirePermission } from '../../../common/decorators/require-permission.decorator.js';
@@ -54,5 +54,11 @@ export class PklPlacementsController {
     @Body() dto: GradePklPlacementDto,
   ) {
     return this.placements.grade(access, id, dto);
+  }
+
+  @RequirePermission('pkl.placement.manage')
+  @Delete(':id')
+  remove(@CurrentAccess() access: Access, @UuidParam('id') id: string) {
+    return this.placements.remove(access, id);
   }
 }

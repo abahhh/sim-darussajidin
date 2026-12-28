@@ -11,11 +11,13 @@ export function buildClassroomColumns({
   showMajors,
   majorLabel,
   onEdit,
+  onDelete,
 }: {
   canManage: boolean;
   showMajors: boolean;
   majorLabel: string;
   onEdit: (c: Classroom) => void;
+  onDelete: (c: Classroom) => void;
 }): DataTableColumn<Classroom>[] {
   return [
     {
@@ -69,7 +71,17 @@ export function buildClassroomColumns({
             align: 'right' as const,
             hideable: false,
             cell: (c: Classroom) => (
-              <RowActions label={c.name}>
+              <RowActions
+                label={c.name}
+                items={[
+                  {
+                    label: 'Hapus',
+                    icon: Trash2,
+                    destructive: true,
+                    onSelect: () => onDelete(c),
+                  },
+                ]}
+              >
                 <RowActionButton icon={Pencil} onClick={() => onEdit(c)}>
                   Ubah
                 </RowActionButton>
@@ -84,9 +96,11 @@ export function buildClassroomColumns({
 export function buildGradeColumns({
   canManage,
   onEdit,
+  onDelete,
 }: {
   canManage: boolean;
   onEdit: (g: GradeLevel) => void;
+  onDelete: (g: GradeLevel) => void;
 }): DataTableColumn<GradeLevel>[] {
   return [
     {
@@ -118,7 +132,17 @@ export function buildGradeColumns({
             align: 'right' as const,
             hideable: false,
             cell: (g: GradeLevel) => (
-              <RowActions label={g.name}>
+              <RowActions
+                label={g.name}
+                items={[
+                  {
+                    label: 'Hapus',
+                    icon: Trash2,
+                    destructive: true,
+                    onSelect: () => onDelete(g),
+                  },
+                ]}
+              >
                 <RowActionButton icon={Pencil} onClick={() => onEdit(g)}>
                   Ubah
                 </RowActionButton>

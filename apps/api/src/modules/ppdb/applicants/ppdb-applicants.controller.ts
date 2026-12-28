@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Patch,
   Post,
@@ -45,6 +46,12 @@ export class PpdbApplicantsController {
   @Post('applicants')
   createApplicant(@CurrentAccess() access: Access, @Body() dto: CreatePpdbApplicantDto) {
     return this.applicants.createApplicant(access, dto);
+  }
+
+  @RequirePermission('ppdb.applicant.write')
+  @Delete('applicants/:id')
+  removeApplicant(@CurrentAccess() access: Access, @UuidParam() id: string) {
+    return this.applicants.removeApplicant(access, id);
   }
 
   @RequirePermission('ppdb.applicant.verify')

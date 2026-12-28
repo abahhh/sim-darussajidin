@@ -7,12 +7,20 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
+## [0.1.0-beta.24] - 2026-12-28
+
+### Safe Delete & Bulk Delete Data Core Master dan 6 Modul Master/Katalog
+
+- **Core Master Safe Delete & Bulk Delete:** menambahkan penghapusan aman (*safe delete*) dan penghapusan massal (*bulk delete*, maks 200 data/batch) untuk **Siswa** (`DELETE /api/core/students/:id`, `POST /api/core/students/bulk-delete` dengan pengecekan 20 relasi transaksi/riwayat) dan **Guru/PTK** (`DELETE /api/core/teachers/:id`, `POST /api/core/teachers/bulk-delete`), serta *safe delete* untuk **Kelas/Rombel**, **Tingkat Kelas**, dan **Wali Murid** lengkap dengan checkbox seleksi massal dan dialog konfirmasi di UI.
+- **Safe Delete 6 Modul Master/Katalog Lainnya:** menambahkan *safe delete* untuk **Perpustakaan** (Buku — single + bulk delete jika belum ada riwayat peminjaman), **Keuangan** (Jenis Biaya), **Akademik** (Ekstrakurikuler), **PKL** (Mitra DUDI, Periode PKL, & Penempatan PKL), **Persuratan** (Template Surat & Klasifikasi Surat), serta **SPMB/PPDB** (Pendaftar yang belum dikonversi menjadi siswa).
+- **Verifikasi Penuh:** dilengkapi suite E2E API (`apps/api/test/safe-delete.e2e-spec.ts`) dan Playwright Browser E2E (`apps/web/e2e/safe-delete.spec.ts`).
+
 ## [0.1.0-beta.23] - 2026-12-28
 
 ### Absensi — Generator Hari Libur Nasional Indonesia, Pengelompokan Rentang, & Edit Inline
 
 - **Generate Hari Libur Nasional Indonesia 1-Klik (`POST /api/attendance/holidays/generate-indonesia`):** preset lengkap SKB 3 Menteri untuk 2026 & 2027 (termasuk opsi **Sertakan Cuti Bersama**) serta perhitungan kalender dinamis tanpa dependency eksternal untuk tahun 2020–2100 (tanggal tetap, Paskah/Jumat Agung/Kenaikan Gregorian, kalender Hijriah `islamic-umalqura`, dan Tahun Baru Imlek). Tanggal yang sudah diinput manual otomatis dilewati (tidak menimpa data lama).
-- **Tampilan Rentang 1 Baris & Edit/Hapus Rentang Atomik:** tanggal libur berurutan dengan keterangan sama kini otomatis tampil sebagai 1 baris rentang (mis. `14 hari`) di Pengaturan Absensi, dilengkapi edit *inline* tanggal mulai/selesai/keterangan (`PUT /api/attendance/holidays/range` & `PATCH /api/attendance/holidays/:id`) serta hapus 1 rentang sekaligus (`POST /api/attendance/holidays/bulk-delete`).
+- **Tampilan Rentang 1 Baris & Edit/Hapus Rentang Atomik:** tanggal libur berurutan dengan keterangan sama kini otomatis tampil sebagai 1 baris rentang (mis. `14 hari`) di Pengaturan Absensi, dilengkapi edit _inline_ tanggal mulai/selesai/keterangan (`PUT /api/attendance/holidays/range` & `PATCH /api/attendance/holidays/:id`) serta hapus 1 rentang sekaligus (`POST /api/attendance/holidays/bulk-delete`).
 
 ## [0.1.0-beta.22] - 2026-12-27
 

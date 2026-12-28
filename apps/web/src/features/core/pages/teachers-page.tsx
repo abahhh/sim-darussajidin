@@ -1,12 +1,13 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useUrlState, useUrlNumber, useUrlSearch } from '@/hooks/use-url-state';
+import { useConfirm } from '@/hooks/use-confirm';
 import { RowActions, RowActionButton } from '@/components/row-actions';
 import { FilterBar, SearchFilter, SelectFilter } from '@/components/filter-bar';
-import { Download, KeyRound, Loader2, Pencil, Plus, UserCheck } from 'lucide-react';
+import { Download, KeyRound, Loader2, Pencil, Plus, Trash2, UserCheck } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { DataTable, type DataTableColumn } from '@/components/data-table';
 
@@ -24,13 +25,16 @@ import { usePermission } from '@/features/auth/use-me';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 
 import { api } from '@/lib/api';
-import { exportTeachersExcel } from '../api';
+import { bulkDeleteTeachers, deleteTeacher, exportTeachersExcel } from '../api';
 import { TeacherAccountDialog } from '../components/teacher-account-dialog';
 import { TeacherFormDialog } from '../components/teacher-form-dialog';
 import type { TeacherRow, PaginatedTeachers } from '../types';
 
 export function Component() {
+  const confirm = useConfirm();
+  const qc = useQueryClient();
   const canManage = usePermission('core.teacher.manage');
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
 
   const [search, setSearch] = useUrlSearch();
   const [statusFilter, setStatusFilter] = useUrlState('status', 'ALL');
@@ -83,6 +87,52 @@ export function Component() {
     setAcctTarget(row);
     setAcctKey((k) => k + 1);
   }
+
+  const deleteMut = useMutation({
+    mutationFn: (id: string) => deleteTeacher(id),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['core', 'teachers'] });
+      toast.success('Guru/PTK dihapus permanen');
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Gagal menghapus guru');
+    },
+  });
+
+  const bulkDeleteMut = useMutation({
+    mutationFn: (ids: string[]) => bulkDeleteTeachers(ids),
+    onSuccess: (res) => {
+      void qc.invalidateQueries({ queryKey: ['core', 'teachers'] });
+      setSelectedIds(new Set());
+      if (res.deletedCount > 0 && res.skipped.length === 0) {
+        toast.success(`${res.deletedCount} guru/PTK berhasil dihapus permanen`);
+      } else if (res.deletedCount > 0 && res.skipped.length > 0) {
+        toast.warning(
+          `${res.deletedCount} dihapus, ${res.skipped.length} dilewati (${res.skipped[0]?.name}: ${res.skipped[0]?.reason})`,
+        );
+      } else if (res.skipped.length > 0) {
+        toast.error(
+          `${res.skipped.length} guru/PTK tidak dapat dihapus (${res.skipped[0]?.name}: ${res.skipped[0]?.reason})`,
+        );
+      }
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Gagal menghapus guru terpilih');
+    },
+  });
+
+  const handleDeleteOne = useCallback(
+    (t: TeacherRow) => {
+      void confirm({
+        title: `Hapus guru "${t.name}" secara permanen?`,
+        description:
+          'Hanya guru/PTK yang belum terkait wali kelas, jadwal, presensi, atau penugasan yang dapat dihapus permanen.',
+        confirmLabel: 'Hapus Permanen',
+        destructive: true,
+      }).then((ok) => ok && deleteMut.mutate(t.id));
+    },
+    [confirm, deleteMut],
+  );
 
   const columns = useMemo<DataTableColumn<TeacherRow>[]>(
     () => [
@@ -193,6 +243,12 @@ export function Component() {
                       icon: KeyRound,
                       onSelect: () => openAccountDialog(t),
                     },
+                    {
+                      label: 'Hapus Permanen',
+                      icon: Trash2,
+                      destructive: true,
+                      onSelect: () => handleDeleteOne(t),
+                    },
                   ]}
                 >
                   <RowActionButton icon={Pencil} onClick={() => openForm(t)}>
@@ -204,7 +260,7 @@ export function Component() {
           ]
         : []),
     ],
-    [canManage],
+    [canManage, handleDeleteOne],
   );
 
   const rows = data?.data ?? [];
@@ -256,6 +312,39 @@ export function Component() {
             data={rows}
             columns={columns}
             getRowId={(r) => r.id}
+            selectable={canManage}
+            selectedIds={selectedIds}
+            onSelectionChange={setSelectedIds}
+            bulkActions={(selectedRows, clearSelection) => (
+              <Button
+                type="button"
+                size="sm"
+                variant="destructive"
+                disabled={bulkDeleteMut.isPending}
+                onClick={() =>
+                  void confirm({
+                    title: `Hapus permanen ${selectedRows.length} guru/PTK terpilih?`,
+                    description:
+                      'Guru/PTK yang belum memiliki relasi kelas/jadwal/presensi akan dihapus permanen. Sisanya otomatis dilewati.',
+                    confirmLabel: `Hapus ${selectedRows.length} Guru`,
+                    destructive: true,
+                  }).then((ok) => {
+                    if (!ok) return;
+                    bulkDeleteMut.mutate(
+                      selectedRows.map((r) => r.id),
+                      { onSuccess: () => clearSelection() },
+                    );
+                  })
+                }
+              >
+                {bulkDeleteMut.isPending ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Trash2 className="size-4" aria-hidden="true" />
+                )}
+                Hapus Terpilih ({selectedRows.length})
+              </Button>
+            )}
             isLoading={isLoading}
             error={error}
             onRetry={() => void refetch()}

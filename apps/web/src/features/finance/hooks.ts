@@ -36,6 +36,14 @@ export function useUpdateFeeType() {
   });
 }
 
+export function useDeleteFeeType() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: financeApi.deleteFeeType,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['finance', 'fee-types'] }),
+  });
+}
+
 export function useFeeRules(
   params: { page?: number; pageSize?: number; feeTypeId?: string; academicYearId?: string } = {},
 ) {

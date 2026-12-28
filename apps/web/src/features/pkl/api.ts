@@ -28,11 +28,13 @@ export const pklApi = {
   createPartner: (body: Record<string, unknown>) => api.post<PklPartner>('/pkl/partners', body),
   updatePartner: (id: string, body: Record<string, unknown>) =>
     api.patch<PklPartner>(`/pkl/partners/${id}`, body),
+  deletePartner: (id: string) => api.delete<{ deleted: true }>(`/pkl/partners/${id}`),
 
   listPeriods: () => api.get<PklPeriod[]>('/pkl/periods'),
   createPeriod: (body: Record<string, unknown>) => api.post<PklPeriod>('/pkl/periods', body),
   updatePeriod: (id: string, body: Record<string, unknown>) =>
     api.patch<PklPeriod>(`/pkl/periods/${id}`, body),
+  deletePeriod: (id: string) => api.delete<{ deleted: true }>(`/pkl/periods/${id}`),
 
   listPlacements: (p: {
     search?: string;
@@ -42,13 +44,17 @@ export const pklApi = {
     page?: number;
     limit?: number;
   }) => api.get<Paged<PklPlacement>>(`/pkl/placements${qs(p)}`),
-  createPlacement: (body: Record<string, unknown>) => api.post<PklPlacement>('/pkl/placements', body),
+  createPlacement: (body: Record<string, unknown>) =>
+    api.post<PklPlacement>('/pkl/placements', body),
   createBulkPlacements: (body: Record<string, unknown>) =>
     api.post<{ createdCount: number; skippedCount: number }>('/pkl/placements/bulk', body),
   updatePlacement: (id: string, body: Record<string, unknown>) =>
     api.patch<PklPlacement>(`/pkl/placements/${id}`, body),
-  gradePlacement: (id: string, body: { schoolScore?: number; industryScore?: number; notes?: string }) =>
-    api.patch<PklPlacement>(`/pkl/placements/${id}/grade`, body),
+  gradePlacement: (
+    id: string,
+    body: { schoolScore?: number; industryScore?: number; notes?: string },
+  ) => api.patch<PklPlacement>(`/pkl/placements/${id}/grade`, body),
+  deletePlacement: (id: string) => api.delete<{ deleted: true }>(`/pkl/placements/${id}`),
 
   listJournals: (p: {
     search?: string;
@@ -60,8 +66,11 @@ export const pklApi = {
   }) => api.get<Paged<PklJournal>>(`/pkl/journals${qs(p)}`),
   reviewJournal: (id: string, body: { status: PklJournalStatus; teacherComment?: string }) =>
     api.patch<PklJournal>(`/pkl/journals/${id}/review`, body),
-  bulkReviewJournals: (body: { ids: string[]; status: PklJournalStatus; teacherComment?: string }) =>
-    api.post<{ updatedCount: number }>('/pkl/journals/bulk-review', body),
+  bulkReviewJournals: (body: {
+    ids: string[];
+    status: PklJournalStatus;
+    teacherComment?: string;
+  }) => api.post<{ updatedCount: number }>('/pkl/journals/bulk-review', body),
 
   portalOverview: () => api.get<PortalPklOverview>('/portal/pkl'),
   portalSaveJournal: (body: { journalDate: string; activity: string; note?: string }) =>

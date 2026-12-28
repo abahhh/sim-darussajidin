@@ -1,4 +1,4 @@
-import { CheckSquare, Eye, GraduationCap, Printer } from 'lucide-react';
+import { CheckSquare, Eye, GraduationCap, Printer, Trash2 } from 'lucide-react';
 import { RowActions, RowActionButton } from '@/components/row-actions';
 import { useMemo } from 'react';
 import { type DataTableColumn } from '@/components/data-table';
@@ -11,6 +11,8 @@ import { PPDB_APPLICANT_STATUS_LABELS, type PpdbApplicantItem } from '../types';
 export function useApplicantColumns({
   canEnroll,
   canVerify,
+  canWrite,
+  onDelete,
   openReview,
   schoolName,
   schoolTz,
@@ -21,6 +23,8 @@ export function useApplicantColumns({
 }: {
   canEnroll: boolean;
   canVerify: boolean;
+  canWrite: boolean;
+  onDelete: (id: string) => void;
   openReview: (a: PpdbApplicantItem) => void;
   schoolName: string;
   schoolTz: string | undefined;
@@ -162,6 +166,20 @@ export function useApplicantColumns({
                   setEClassroomId('NONE');
                 },
               },
+              {
+                label: 'Hapus',
+                icon: Trash2,
+                destructive: true,
+                hidden: !canWrite || a.status === 'ENROLLED' || !!a.convertedStudent,
+                confirm: {
+                  title: `Hapus pendaftar "${a.fullName}"?`,
+                  description:
+                    'Data pendaftar yang belum dikonversi menjadi siswa akan dihapus permanen.',
+                  confirmLabel: 'Hapus',
+                  destructive: true,
+                },
+                onSelect: () => onDelete(a.id),
+              },
             ]}
           >
             <RowActionButton icon={Eye} onClick={() => setDetailTarget(a)}>
@@ -174,6 +192,8 @@ export function useApplicantColumns({
     [
       canEnroll,
       canVerify,
+      canWrite,
+      onDelete,
       openReview,
       schoolName,
       schoolTz,

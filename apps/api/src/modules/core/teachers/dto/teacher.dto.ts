@@ -1,6 +1,8 @@
 import { PartialType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
   IsArray,
   IsEmail,
   IsIn,
@@ -144,4 +146,12 @@ export class ProvisionTeacherAccountDto {
   @ValidateNested({ each: true })
   @Type(() => TeacherRoleAssignmentDto)
   assignments?: TeacherRoleAssignmentDto[];
+}
+
+export class BulkDeleteTeachersDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(200)
+  @IsUUID(undefined, { each: true })
+  ids!: string[];
 }

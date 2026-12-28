@@ -38,6 +38,10 @@ export function updateFeeType(
   return api.patch<FeeType>(`/finance/fee-types/${id}`, body);
 }
 
+export function deleteFeeType(id: string) {
+  return api.delete<{ deleted: true }>(`/finance/fee-types/${id}`);
+}
+
 export function listFeeRules(
   params: {
     page?: number;

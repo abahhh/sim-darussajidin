@@ -1,6 +1,7 @@
-import { Plus } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
+import { useConfirm } from '@/components/confirm-dialog';
 import { DataTable, type DataTableColumn } from '@/components/data-table';
 import { FilterBar, SearchFilter } from '@/components/filter-bar';
 import { PageHeader } from '@/components/layout/page-header';
@@ -17,15 +18,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { DateInput } from '@/components/ui/date-input';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { usePermission } from '@/features/auth/use-me';
 import { formatDateId } from '@/features/core/types';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
@@ -33,7 +26,13 @@ import { useUrlNumber } from '@/hooks/use-url-state';
 
 import { usePklMutations, usePklOptions, usePklPartners, usePklPeriods } from '../hooks';
 import type { PklPartner, PklPeriod } from '../types';
-import { pklDialogContentLg, pklDialogFooter, pklDialogForm, pklDialogHeader } from '../components/dialog-mobile';
+import {
+  pklDialogContentLg,
+  pklDialogFooter,
+  pklDialogForm,
+  pklDialogHeader,
+} from '../components/dialog-mobile';
+import { PklPeriodDialog } from '../components/period-dialog';
 
 export function Component() {
   const canManage = usePermission('pkl.partner.manage');
@@ -56,11 +55,6 @@ export function Component() {
 
   const [periodDialog, setPeriodDialog] = useState(false);
   const [editPeriod, setEditPeriod] = useState<PklPeriod | null>(null);
-  const [perAyId, setPerAyId] = useState('');
-  const [perName, setPerName] = useState('');
-  const [perStart, setPerStart] = useState('');
-  const [perEnd, setPerEnd] = useState('');
-  const [perActive, setPerActive] = useState(true);
 
   const { data: opts } = usePklOptions(canManage);
   const {
@@ -76,6 +70,7 @@ export function Component() {
   });
   const { data: periods } = usePklPeriods();
   const m = usePklMutations();
+  const confirm = useConfirm();
 
   const openPartnerForm = (item: PklPartner | null) => {
     setEditPartner(item);
@@ -92,16 +87,6 @@ export function Component() {
 
   const openPeriodForm = (item: PklPeriod | null) => {
     setEditPeriod(item);
-    setPerAyId(
-      item?.academicYearId ??
-        opts?.academicYears.find((a) => a.isActive)?.id ??
-        opts?.academicYears[0]?.id ??
-        '',
-    );
-    setPerName(item?.name ?? '');
-    setPerStart(item ? item.startDate.slice(0, 10) : '');
-    setPerEnd(item ? item.endDate.slice(0, 10) : '');
-    setPerActive(item?.isActive ?? true);
     setPeriodDialog(true);
   };
 
@@ -352,6 +337,30 @@ export function Component() {
               </label>
             )}
             <DialogFooter className={pklDialogFooter}>
+              {editPartner && (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  className="sm:mr-auto"
+                  disabled={m.deletePartner.isPending}
+                  onClick={async () => {
+                    const ok = await confirm({
+                      title: `Hapus mitra "${editPartner.name}"?`,
+                      description:
+                        'Mitra hanya dapat dihapus jika belum memiliki data penempatan PKL.',
+                      confirmLabel: 'Hapus',
+                      destructive: true,
+                    });
+                    if (!ok) return;
+                    m.deletePartner.mutate(editPartner.id, {
+                      onSuccess: () => setPartnerDialog(false),
+                    });
+                  }}
+                >
+                  <Trash2 className="mr-1.5 size-4" />
+                  Hapus
+                </Button>
+              )}
               <Button type="button" variant="outline" onClick={() => setPartnerDialog(false)}>
                 Batal
               </Button>
@@ -366,101 +375,15 @@ export function Component() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={periodDialog} onOpenChange={setPeriodDialog}>
-        <DialogContent className={pklDialogContentLg}>
-          <DialogHeader className={pklDialogHeader}>
-            <DialogTitle>{editPeriod ? 'Edit Periode PKL' : 'Tambah Periode PKL'}</DialogTitle>
-          </DialogHeader>
-          <form
-            className={`grid gap-3 ${pklDialogForm}`}
-            onSubmit={(e) => {
-              e.preventDefault();
-              const body = {
-                academicYearId: perAyId,
-                name: perName,
-                startDate: perStart,
-                endDate: perEnd,
-                isActive: perActive,
-              };
-              if (editPeriod) {
-                m.updatePeriod.mutate(
-                  { id: editPeriod.id, body },
-                  { onSuccess: () => setPeriodDialog(false) },
-                );
-              } else {
-                m.createPeriod.mutate(body, { onSuccess: () => setPeriodDialog(false) });
-              }
-            }}
-          >
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="period-academic-year">Tahun Ajaran</Label>
-              <Select value={perAyId} onValueChange={setPerAyId}>
-                <SelectTrigger id="period-academic-year" className="w-full">
-                  <SelectValue placeholder="Pilih tahun ajaran" />
-                </SelectTrigger>
-                <SelectContent>
-                  {opts?.academicYears.map((a) => (
-                    <SelectItem key={a.id} value={a.id}>
-                      {a.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="period-name">Nama Periode / Gelombang</Label>
-              <Input
-                id="period-name"
-                value={perName}
-                onChange={(e) => setPerName(e.target.value)}
-                placeholder="Contoh: PKL Gelombang 1 2026/2027"
-                required
-              />
-            </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="period-start">Tanggal Mulai</Label>
-                <DateInput
-                  id="period-start"
-                  value={perStart}
-                  onChange={(e) => setPerStart(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="period-end">Tanggal Selesai</Label>
-                <DateInput
-                  id="period-end"
-                  value={perEnd}
-                  onChange={(e) => setPerEnd(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-            {editPeriod && (
-              <label
-                htmlFor="period-active"
-                className="flex cursor-pointer items-center justify-between rounded-md border px-3 py-2"
-              >
-                <span className="text-sm font-medium">Periode Aktif</span>
-                <Checkbox
-                  id="period-active"
-                  checked={perActive}
-                  onCheckedChange={(v) => setPerActive(v === true)}
-                />
-              </label>
-            )}
-            <DialogFooter className={pklDialogFooter}>
-              <Button type="button" variant="outline" onClick={() => setPeriodDialog(false)}>
-                Batal
-              </Button>
-              <Button type="submit" disabled={m.createPeriod.isPending || m.updatePeriod.isPending}>
-                Simpan
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      {periodDialog && (
+        <PklPeriodDialog
+          key={editPeriod?.id ?? 'new-period'}
+          open={periodDialog}
+          onOpenChange={setPeriodDialog}
+          editPeriod={editPeriod}
+          academicYears={opts?.academicYears ?? []}
+        />
+      )}
     </div>
   );
 }

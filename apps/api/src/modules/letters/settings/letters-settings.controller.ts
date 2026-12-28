@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Patch, Post, Put } from '@nestjs/common';
 import { CurrentAccess } from '../../../common/decorators/current-access.decorator.js';
 import { RequireModule } from '../../../common/decorators/require-module.decorator.js';
 import { RequirePermission } from '../../../common/decorators/require-permission.decorator.js';
@@ -38,5 +38,11 @@ export class LettersSettingsController {
     @Body() dto: ClassificationDto,
   ) {
     return this.settings.updateClassification(access, id, dto);
+  }
+
+  @RequirePermission('letters.settings.manage')
+  @Delete('classifications/:id')
+  removeClassification(@CurrentAccess() access: Access, @UuidParam() id: string) {
+    return this.settings.removeClassification(access, id);
   }
 }

@@ -105,6 +105,29 @@ export class ExtracurricularsService {
     }
   }
 
+  async remove(access: Access, id: string): Promise<{ deleted: true }> {
+    const existing = await this.prisma.academicExtracurricular.findFirst({
+      where: { id, schoolId: access.schoolId },
+      include: { _count: { select: { members: true } } },
+    });
+    if (!existing) throw new NotFoundException('Ekstrakurikuler tidak ditemukan');
+    if (existing._count.members > 0) {
+      throw new ConflictException(
+        `Ekstrakurikuler "${existing.name}" masih memiliki ${existing._count.members} data anggota/nilai. Nonaktifkan jika tidak lagi berjalan.`,
+      );
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.academicExtracurricular.delete({ where: { id } });
+      await this.audit.logAccess(tx, access, {
+        action: 'academic.extracurricular.delete',
+        entity: 'academic_extracurricular',
+        entityId: id,
+        before: { name: existing.name },
+      });
+    });
+    return { deleted: true };
+  }
+
   async ensureScouting(access: Access) {
     const existing = await this.prisma.academicExtracurricular.findFirst({
       where: { schoolId: access.schoolId, name: { equals: 'Pramuka', mode: 'insensitive' } },

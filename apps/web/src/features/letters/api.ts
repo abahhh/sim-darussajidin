@@ -87,6 +87,9 @@ export const saveClassification = (id: string | undefined, body: Record<string, 
     ? api.patch<Classification>(`/letters/settings/classifications/${id}`, body)
     : api.post<Classification>('/letters/settings/classifications', body);
 
+export const deleteClassification = (id: string) =>
+  api.delete<{ deleted: true }>(`/letters/settings/classifications/${id}`);
+
 export const outgoingMeta = () =>
   api.get<{ classifications: Classification[]; templates: TemplateSummary[] }>(
     '/letters/outgoing/meta',
@@ -121,6 +124,9 @@ export const saveTemplate = (id: string | undefined, body: Record<string, unknow
   id
     ? api.patch<LetterTemplate>(`/letters/settings/templates/${id}`, body)
     : api.post<LetterTemplate>('/letters/settings/templates', body);
+
+export const deleteTemplate = (id: string) =>
+  api.delete<{ deleted: true }>(`/letters/settings/templates/${id}`);
 
 export const installPresets = () =>
   api.post<{ created: number }>('/letters/settings/templates/presets', {});

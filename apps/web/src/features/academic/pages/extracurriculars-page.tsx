@@ -1,4 +1,4 @@
-import { Pencil, Plus, Tent } from 'lucide-react';
+import { Pencil, Plus, Tent, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -18,6 +18,7 @@ import { useUrlState } from '@/hooks/use-url-state';
 import { ExtraMembersEditor } from '../components/extra-members-editor';
 import {
   useAcademicOptions,
+  useDeleteExtracurricular,
   useEnsureScouting,
   useExtraMembers,
   useExtracurriculars,
@@ -29,6 +30,7 @@ export function Component() {
   const list = useExtracurriculars();
   const options = useAcademicOptions();
   const save = useSaveExtracurricular();
+  const remove = useDeleteExtracurricular();
   const scouting = useEnsureScouting();
   const [editing, setEditing] = useState<Extracurricular | 'new' | null>(null);
   const current = editing && editing !== 'new' ? editing : null;
@@ -78,12 +80,31 @@ export function Component() {
         cell: (e) => (
           <RowActions
             label={e.name}
-            items={[{ label: 'Ubah', icon: Pencil, onSelect: () => setEditing(e) }]}
+            items={[
+              { label: 'Ubah', icon: Pencil, onSelect: () => setEditing(e) },
+              {
+                label: 'Hapus',
+                icon: Trash2,
+                destructive: true,
+                confirm: {
+                  title: `Hapus ekstrakurikuler "${e.name}"?`,
+                  description:
+                    'Ekstrakurikuler hanya dapat dihapus jika belum memiliki data anggota atau nilai rapor.',
+                  confirmLabel: 'Hapus',
+                  destructive: true,
+                },
+                onSelect: () =>
+                  remove.mutate(e.id, {
+                    onSuccess: () => toast.success(`Ekstrakurikuler "${e.name}" dihapus`),
+                    onError: (err) => toast.error(err.message),
+                  }),
+              },
+            ]}
           />
         ),
       },
     ],
-    [],
+    [remove],
   );
 
   if (list.error) return <QueryError error={list.error} onRetry={() => void list.refetch()} />;

@@ -1,4 +1,4 @@
-import { Pencil, Plus } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -14,12 +14,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 import { NumberingCard } from '../components/numbering-card';
 import { TemplatesCard } from '../components/templates-card';
-import { useLetterSettings, useSaveClassification } from '../hooks';
+import { useDeleteClassification, useLetterSettings, useSaveClassification } from '../hooks';
 import type { Classification } from '../types';
 
 export function Component() {
   const { data, error, refetch, isLoading, isFetching } = useLetterSettings();
   const save = useSaveClassification();
+  const remove = useDeleteClassification();
   const [editing, setEditing] = useState<Classification | 'new' | null>(null);
   const current = editing && editing !== 'new' ? editing : null;
   const columns = useMemo<DataTableColumn<Classification>[]>(
@@ -44,12 +45,31 @@ export function Component() {
         cell: (c) => (
           <RowActions
             label={c.name}
-            items={[{ label: 'Ubah', icon: Pencil, onSelect: () => setEditing(c) }]}
+            items={[
+              { label: 'Ubah', icon: Pencil, onSelect: () => setEditing(c) },
+              {
+                label: 'Hapus',
+                icon: Trash2,
+                destructive: true,
+                confirm: {
+                  title: `Hapus klasifikasi "${c.code} - ${c.name}"?`,
+                  description:
+                    'Klasifikasi hanya dapat dihapus jika belum digunakan pada surat atau template.',
+                  confirmLabel: 'Hapus',
+                  destructive: true,
+                },
+                onSelect: () =>
+                  remove.mutate(c.id, {
+                    onSuccess: () => toast.success(`Klasifikasi "${c.name}" dihapus`),
+                    onError: (err) => toast.error(err.message),
+                  }),
+              },
+            ]}
           />
         ),
       },
     ],
-    [],
+    [remove],
   );
   if (error) return <QueryError error={error} onRetry={() => void refetch()} />;
   return (

@@ -104,6 +104,11 @@ export function useSaveClassification() {
   });
 }
 
+export function useDeleteClassification() {
+  const invalidate = useInvalidate();
+  return useMutation({ mutationFn: l.deleteClassification, onSuccess: invalidate });
+}
+
 export const useOutgoingMeta = () =>
   useQuery({ queryKey: ['letters', 'outgoing-meta'], queryFn: l.outgoingMeta, staleTime: 60_000 });
 
@@ -154,6 +159,11 @@ export function useSaveTemplate() {
     mutationFn: (v: { id?: string; body: Record<string, unknown> }) => l.saveTemplate(v.id, v.body),
     onSuccess: invalidate,
   });
+}
+
+export function useDeleteTemplate() {
+  const invalidate = useInvalidate();
+  return useMutation({ mutationFn: l.deleteTemplate, onSuccess: invalidate });
 }
 
 export function useInstallPresets() {

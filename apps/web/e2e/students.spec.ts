@@ -66,7 +66,7 @@ test.describe.serial('Data Sekolah (T3.4 & T3.5)', () => {
     await page.getByLabel('Nama lengkap').fill('Budi Santoso');
     await page.getByLabel('Nomor HP (opsional)').fill('081234567890');
     await page.getByRole('button', { name: 'Simpan' }).click();
-    await expect(page.getByRole('cell', { name: 'Budi Santoso' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'Budi Santoso', exact: true })).toBeVisible();
 
     await page.goto('/core/students');
     await expect(page.getByRole('heading', { name: 'Siswa' })).toBeVisible();
@@ -78,11 +78,11 @@ test.describe.serial('Data Sekolah (T3.4 & T3.5)', () => {
     await page.getByRole('option', { name: /X AKL 1/ }).click();
     await page.getByRole('button', { name: 'Simpan siswa' }).click();
 
-    await expect(page.getByRole('cell', { name: 'Aulia Rahma' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'Aulia Rahma', exact: true })).toBeVisible();
     await expect(page.getByRole('cell', { name: 'X AKL 1' })).toBeVisible();
 
     await page.getByLabel('Cari siswa').fill('260001');
-    await expect(page.getByRole('cell', { name: 'Aulia Rahma' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'Aulia Rahma', exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Detail' }).first().click();
     await expect(page.getByRole('heading', { name: 'Aulia Rahma' })).toBeVisible();
@@ -96,7 +96,7 @@ test.describe.serial('Data Sekolah (T3.4 & T3.5)', () => {
     await page.getByRole('button', { name: 'Ubah profil' }).click();
     await page.getByLabel('Nama lengkap').fill('Aulia Rahmawati');
     await page.getByRole('button', { name: 'Simpan perubahan' }).click();
-    await expect(page.getByRole('cell', { name: 'Aulia Rahmawati' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'Aulia Rahmawati', exact: true })).toBeVisible();
   });
 
   test('staf dengan izin baca saja dapat melihat siswa tanpa tombol tambah/ubah', async ({
@@ -107,7 +107,7 @@ test.describe.serial('Data Sekolah (T3.4 & T3.5)', () => {
     await page.goto('/core/students');
     await expect(page).toHaveURL(/\/core\/students$/);
 
-    await expect(page.getByRole('cell', { name: 'Aulia Rahmawati' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'Aulia Rahmawati', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Tambah siswa' })).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Detail' }).first().click();

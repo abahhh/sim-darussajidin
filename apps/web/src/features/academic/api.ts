@@ -78,6 +78,9 @@ export const saveExtracurricular = (id: string | undefined, body: Record<string,
     ? api.patch<Extracurricular>(`/academic/extracurriculars/${id}`, body)
     : api.post<Extracurricular>('/academic/extracurriculars', body);
 
+export const deleteExtracurricular = (id: string) =>
+  api.delete<{ deleted: true }>(`/academic/extracurriculars/${id}`);
+
 export const ensureScouting = () =>
   api.post<Extracurricular>('/academic/extracurriculars/scouting', {});
 

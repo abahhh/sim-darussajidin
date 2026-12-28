@@ -1,5 +1,9 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Copy, Plus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { toast } from 'sonner';
+
+import { useConfirm } from '@/hooks/use-confirm';
 
 import { DataTable } from '@/components/data-table';
 import { FilterBar, FilterField, SearchFilter } from '@/components/filter-bar';
@@ -15,6 +19,7 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useUrlNumber, useUrlSearch, useUrlState } from '@/hooks/use-url-state';
 import { ALL } from '@/lib/select-values';
 
+import { deleteClassroom, deleteGradeLevel } from '../api';
 import {
   buildClassroomColumns,
   buildGradeColumns,
@@ -25,15 +30,12 @@ import { CopyClassroomsDialog } from '../components/copy-classrooms-dialog';
 import { DeleteMajorDialog } from '../components/delete-major-dialog';
 import { GradeLevelFormSheet } from '../components/grade-level-form-sheet';
 import { MajorFormSheet } from '../components/major-form-sheet';
-import {
-  useAcademicYears,
-  useClassrooms,
-  useGradeLevels,
-  useMajors,
-} from '../hooks';
+import { useAcademicYears, useClassrooms, useGradeLevels, useMajors } from '../hooks';
 import type { Classroom, GradeLevel, Major } from '../types';
 
 export function Component() {
+  const confirm = useConfirm();
+  const qc = useQueryClient();
   const { data: me } = useMe();
   const canManage = (me?.permissions ?? []).includes('core.classroom.manage');
   const terms = useInstitutionTerms();
@@ -107,6 +109,48 @@ export function Component() {
     setPage(1);
   };
 
+  const delClassroomMut = useMutation({
+    mutationFn: (id: string) => deleteClassroom(id),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['core', 'classrooms'] });
+      toast.success('Kelas dihapus');
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : 'Gagal menghapus kelas'),
+  });
+
+  const delGradeMut = useMutation({
+    mutationFn: (id: string) => deleteGradeLevel(id),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['core', 'grade-levels'] });
+      toast.success('Tingkat dihapus');
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : 'Gagal menghapus tingkat'),
+  });
+
+  const handleDeleteClassroom = useCallback(
+    (c: Classroom) => {
+      void confirm({
+        title: `Hapus kelas "${c.name}"?`,
+        description: 'Kelas hanya dapat dihapus jika belum memiliki siswa, jadwal, atau absensi.',
+        confirmLabel: 'Hapus',
+        destructive: true,
+      }).then((ok) => ok && delClassroomMut.mutate(c.id));
+    },
+    [confirm, delClassroomMut],
+  );
+
+  const handleDeleteGrade = useCallback(
+    (g: GradeLevel) => {
+      void confirm({
+        title: `Hapus tingkat "${g.name}"?`,
+        description: 'Tingkat hanya dapat dihapus jika belum digunakan oleh kelas atau tarif.',
+        confirmLabel: 'Hapus',
+        destructive: true,
+      }).then((ok) => ok && delGradeMut.mutate(g.id));
+    },
+    [confirm, delGradeMut],
+  );
+
   const classroomColumns = useMemo(
     () =>
       buildClassroomColumns({
@@ -117,8 +161,9 @@ export function Component() {
           setEditingClassroom(c);
           setClassroomSheetOpen(true);
         },
+        onDelete: handleDeleteClassroom,
       }),
-    [canManage, showMajors, terms.major],
+    [canManage, showMajors, terms.major, handleDeleteClassroom],
   );
 
   const gradeColumns = useMemo(
@@ -129,8 +174,9 @@ export function Component() {
           setEditingGrade(g);
           setGradeSheetOpen(true);
         },
+        onDelete: handleDeleteGrade,
       }),
-    [canManage],
+    [canManage, handleDeleteGrade],
   );
 
   const majorColumns = useMemo(

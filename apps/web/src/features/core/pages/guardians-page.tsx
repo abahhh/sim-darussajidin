@@ -1,8 +1,11 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useUrlNumber, useUrlSearch } from '@/hooks/use-url-state';
+import { useConfirm } from '@/hooks/use-confirm';
 import { RowActions, RowActionButton } from '@/components/row-actions';
 import { FilterBar, SearchFilter } from '@/components/filter-bar';
-import { Pencil, Plus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { useCallback, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 import { DataTable, type DataTableColumn } from '@/components/data-table';
 import { PageHeader } from '@/components/layout/page-header';
@@ -12,11 +15,14 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useMe } from '@/features/auth/use-me';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 
+import { deleteGuardian } from '../api';
 import { GuardianFormSheet } from '../components/guardian-form-dialog';
 import { useGuardians } from '../hooks';
 import { RELATION_LABELS, type Guardian } from '../types';
 
 export function Component() {
+  const confirm = useConfirm();
+  const qc = useQueryClient();
   const { data: me } = useMe();
   const canUpdate = (me?.permissions ?? []).includes('core.student.update');
 
@@ -48,6 +54,28 @@ export function Component() {
     setSearch('');
     setPage(1);
   };
+
+  const delMut = useMutation({
+    mutationFn: (id: string) => deleteGuardian(id),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['core', 'guardians'] });
+      toast.success('Wali murid dihapus');
+    },
+    onError: (err) =>
+      toast.error(err instanceof Error ? err.message : 'Gagal menghapus wali murid'),
+  });
+
+  const handleDelete = useCallback(
+    (g: Guardian) => {
+      void confirm({
+        title: `Hapus wali murid "${g.name}"?`,
+        description: 'Wali murid hanya dapat dihapus jika sudah tidak tertaut ke siswa mana pun.',
+        confirmLabel: 'Hapus',
+        destructive: true,
+      }).then((ok) => ok && delMut.mutate(g.id));
+    },
+    [confirm, delMut],
+  );
 
   const columns = useMemo<DataTableColumn<Guardian>[]>(
     () => [
@@ -97,7 +125,17 @@ export function Component() {
               align: 'right' as const,
               hideable: false,
               cell: (g: Guardian) => (
-                <RowActions label={g.name}>
+                <RowActions
+                  label={g.name}
+                  items={[
+                    {
+                      label: 'Hapus',
+                      icon: Trash2,
+                      destructive: true,
+                      onSelect: () => handleDelete(g),
+                    },
+                  ]}
+                >
                   <RowActionButton
                     icon={Pencil}
                     onClick={() => {
@@ -113,7 +151,7 @@ export function Component() {
           ]
         : []),
     ],
-    [canUpdate],
+    [canUpdate, handleDelete],
   );
 
   return (

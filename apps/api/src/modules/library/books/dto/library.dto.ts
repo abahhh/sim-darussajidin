@@ -1,5 +1,8 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
   IsBoolean,
   IsEnum,
   IsIn,
@@ -174,4 +177,12 @@ export class SearchBorrowersQueryDto {
   @IsOptional()
   @IsEnum(LibraryBorrowerType)
   type?: LibraryBorrowerType;
+}
+
+export class BulkDeleteBooksDto {
+  @IsArray()
+  @ArrayMinSize(1, { message: 'Pilih minimal 1 buku' })
+  @ArrayMaxSize(200, { message: 'Maksimal 200 buku per penghapusan massal' })
+  @IsUUID(undefined, { each: true })
+  ids!: string[];
 }

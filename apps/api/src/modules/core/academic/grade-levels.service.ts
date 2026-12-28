@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { GradeLevel } from '../../../generated/prisma/client.js';
 import {
   paginated,
@@ -85,6 +85,38 @@ export class GradeLevelsService {
         after: view(updated),
       });
       return view(updated);
+    });
+  }
+
+  async remove(access: Access, id: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const current = await tx.gradeLevel.findFirst({
+        where: { id, schoolId: access.schoolId },
+        select: {
+          id: true,
+          name: true,
+          _count: { select: { classrooms: true, feeRules: true } },
+        },
+      });
+      if (!current) throw new NotFoundException('Tingkat tidak ditemukan');
+
+      const parts: string[] = [];
+      if (current._count.classrooms > 0) parts.push(`${current._count.classrooms} kelas`);
+      if (current._count.feeRules > 0) parts.push(`${current._count.feeRules} aturan tarif`);
+      if (parts.length > 0) {
+        throw new ConflictException({
+          code: 'GRADE_LEVEL_IN_USE',
+          message: `Tingkat "${current.name}" tidak dapat dihapus karena masih digunakan oleh ${parts.join(', ')}.`,
+        });
+      }
+
+      await tx.gradeLevel.delete({ where: { id } });
+      await this.audit.logAccess(tx, access, {
+        action: 'core.grade_level.delete',
+        entity: 'grade_level',
+        entityId: id,
+        before: { name: current.name },
+      });
     });
   }
 }

@@ -1,4 +1,4 @@
-import { Pencil, Plus, Sparkles } from 'lucide-react';
+import { Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -9,13 +9,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { useInstallPresets, useSaveTemplate, useTemplates } from '../hooks';
+import { useDeleteTemplate, useInstallPresets, useSaveTemplate, useTemplates } from '../hooks';
 import { AUDIENCE_LABEL, toOptions } from '../labels';
 import type { Classification, LetterTemplate } from '../types';
 
 export function TemplatesCard({ classifications }: { classifications: Classification[] }) {
   const { data, isLoading, isFetching, refetch } = useTemplates();
   const save = useSaveTemplate();
+  const remove = useDeleteTemplate();
   const presets = useInstallPresets();
   const [editing, setEditing] = useState<LetterTemplate | 'new' | null>(null);
   const current = editing && editing !== 'new' ? editing : null;
@@ -42,12 +43,31 @@ export function TemplatesCard({ classifications }: { classifications: Classifica
         cell: (t) => (
           <RowActions
             label={t.name}
-            items={[{ label: 'Ubah', icon: Pencil, onSelect: () => setEditing(t) }]}
+            items={[
+              { label: 'Ubah', icon: Pencil, onSelect: () => setEditing(t) },
+              {
+                label: 'Hapus',
+                icon: Trash2,
+                destructive: true,
+                confirm: {
+                  title: `Hapus template "${t.name}"?`,
+                  description:
+                    'Template hanya dapat dihapus jika belum pernah digunakan pada surat keluar.',
+                  confirmLabel: 'Hapus',
+                  destructive: true,
+                },
+                onSelect: () =>
+                  remove.mutate(t.id, {
+                    onSuccess: () => toast.success(`Template "${t.name}" dihapus`),
+                    onError: (err) => toast.error(err.message),
+                  }),
+              },
+            ]}
           />
         ),
       },
     ],
-    [],
+    [remove],
   );
   const placeholders = (data?.placeholders ?? []).map((p) => `{{${p}}}`).join(' ');
   return (

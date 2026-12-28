@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -270,9 +271,7 @@ export class ClassroomsService {
             gradeLevelId: c.gradeLevelId,
             majorId: c.majorId,
             homeroomTeacherId:
-              includeTeacher && c.homeroomTeacher?.status === 'ACTIVE'
-                ? c.homeroomTeacherId
-                : null,
+              includeTeacher && c.homeroomTeacher?.status === 'ACTIVE' ? c.homeroomTeacherId : null,
             name: c.name,
             curriculum: c.curriculum,
           },
@@ -314,6 +313,53 @@ export class ClassroomsService {
         ...(onlyIfTeacherId ? { homeroomTeacherId: onlyIfTeacherId } : {}),
       },
       data: { homeroomTeacherId: teacherId },
+    });
+  }
+
+  async remove(access: Access, id: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const current = await tx.classroom.findFirst({
+        where: { id, schoolId: access.schoolId },
+        select: {
+          id: true,
+          name: true,
+          _count: {
+            select: {
+              enrollments: true,
+              feeRules: true,
+              attendanceDays: true,
+              hrisAssignments: true,
+              academicClassSubjects: true,
+              academicReportCards: true,
+            },
+          },
+        },
+      });
+      if (!current) throw new NotFoundException('Kelas tidak ditemukan');
+
+      const c = current._count;
+      const parts: string[] = [];
+      if (c.enrollments > 0) parts.push(`${c.enrollments} penempatan siswa`);
+      if (c.feeRules > 0) parts.push(`${c.feeRules} aturan tarif`);
+      if (c.attendanceDays > 0) parts.push(`${c.attendanceDays} hari absensi`);
+      if (c.academicClassSubjects > 0) parts.push(`${c.academicClassSubjects} mapel kelas`);
+      if (c.academicReportCards > 0) parts.push(`${c.academicReportCards} rapor`);
+      if (c.hrisAssignments > 0) parts.push(`${c.hrisAssignments} penugasan guru`);
+
+      if (parts.length > 0) {
+        throw new ConflictException({
+          code: 'CLASSROOM_IN_USE',
+          message: `Kelas "${current.name}" tidak dapat dihapus karena masih digunakan oleh ${parts.join(', ')}.`,
+        });
+      }
+
+      await tx.classroom.delete({ where: { id } });
+      await this.audit.logAccess(tx, access, {
+        action: 'core.classroom.delete',
+        entity: 'classroom',
+        entityId: id,
+        before: { name: current.name },
+      });
     });
   }
 }
