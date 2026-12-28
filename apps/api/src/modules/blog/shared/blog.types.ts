@@ -60,6 +60,7 @@ export interface PublicWebsiteHome {
   categories: { name: string; slug: string }[];
   ppdbOpen: boolean;
   ppdbHomeOpen: boolean;
+  ppdbPeriodEndDate: string | null;
 }
 
 export interface BlogCategoryView {

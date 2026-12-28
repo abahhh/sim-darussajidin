@@ -987,17 +987,101 @@ export async function seedSecondDemoSchool(prisma: PrismaClient): Promise<void> 
               address: 'Jl. Kaliurang KM 7, Sleman, DI Yogyakarta 55281',
               phone: '(0274) 881-234',
               email: 'info@smpnusantara.sch.id',
+              showProfileVideoOnHome: true,
+              profileVideoTitle: 'Mengenal Lebih Dekat SMP Nusantara Contoh',
+              profileVideoUrl: 'https://www.youtube.com/watch?v=d0809-x7R6g',
+              showPpdbStepsOnHome: true,
+              showTestimonialsOnHome: true,
+              testimonials: [
+                {
+                  id: 'tm-smp-1',
+                  name: 'Ibu Ratna Dewi',
+                  role: 'Orang Tua Siswa Kelas VIII',
+                  quote:
+                    'Lingkungan belajarnya ramah anak, disiplin, dan ekstrakurikuler literasinya membuat anak saya makin percaya diri.',
+                  photoUrl: null,
+                },
+                {
+                  id: 'tm-smp-2',
+                  name: 'Fajar Ramadhan',
+                  role: 'Alumni 2024 — Siswa SMA Negeri Favorit',
+                  quote:
+                    'Pembinaan olimpiade dan bimbingan belajar dari Bapak/Ibu guru sangat membantu saya lolos jalur prestasi.',
+                  photoUrl: null,
+                },
+              ],
+              showFaqOnHome: true,
+              faqs: [
+                {
+                  id: 'faq-smp-1',
+                  question: 'Apa saja jalur pendaftaran SPMB yang tersedia?',
+                  answer:
+                    'Tersedia jalur Zonasi, Prestasi Akademik/Non-Akademik, Afirmasi, dan Perpindahan Tugas Orang Tua.',
+                },
+                {
+                  id: 'faq-smp-2',
+                  question: 'Jam berapa kegiatan belajar mengajar berlangsung?',
+                  answer:
+                    'Hari Senin–Kamis pukul 07.00–14.30 WIB dan Jumat pukul 07.00–11.30 WIB, dilanjutkan ekstrakurikuler pilihan.',
+                },
+              ],
               ...smpRichExtras,
             },
           },
         });
-      } else if (smpNeedsRichExtras) {
+      } else if (
+        smpNeedsRichExtras ||
+        !Array.isArray(curCfg.testimonials) ||
+        curCfg.testimonials.length === 0
+      ) {
         await tx.schoolModule.update({
           where: { schoolId_moduleKey: { schoolId, moduleKey: 'blog' } },
           data: {
             config: {
               ...curCfg,
               ...smpRichExtras,
+              ...(!Array.isArray(curCfg.testimonials) || curCfg.testimonials.length === 0
+                ? {
+                    showProfileVideoOnHome: true,
+                    profileVideoTitle: 'Mengenal Lebih Dekat SMP Nusantara Contoh',
+                    profileVideoUrl: 'https://www.youtube.com/watch?v=d0809-x7R6g',
+                    showPpdbStepsOnHome: true,
+                    showTestimonialsOnHome: true,
+                    testimonials: [
+                      {
+                        id: 'tm-smp-1',
+                        name: 'Ibu Ratna Dewi',
+                        role: 'Orang Tua Siswa Kelas VIII',
+                        quote:
+                          'Lingkungan belajarnya ramah anak, disiplin, dan ekstrakurikuler literasinya membuat anak saya makin percaya diri.',
+                        photoUrl: null,
+                      },
+                      {
+                        id: 'tm-smp-2',
+                        name: 'Fajar Ramadhan',
+                        role: 'Alumni 2024 — Siswa SMA Negeri Favorit',
+                        quote:
+                          'Pembinaan olimpiade dan bimbingan belajar dari Bapak/Ibu guru sangat membantu saya lolos jalur prestasi.',
+                        photoUrl: null,
+                      },
+                    ],
+                    showFaqOnHome: true,
+                    faqs: [
+                      {
+                        id: 'faq-smp-1',
+                        question: 'Apa saja jalur pendaftaran SPMB yang tersedia?',
+                        answer:
+                          'Tersedia jalur Zonasi, Prestasi Akademik/Non-Akademik, Afirmasi, dan Perpindahan Tugas Orang Tua.',
+                      },
+                      {
+                        id: 'faq-smp-2',
+                        question: 'Jam berapa kegiatan belajar mengajar berlangsung?',
+                        answer:
+                          'Hari Senin–Kamis pukul 07.00–14.30 WIB dan Jumat pukul 07.00–11.30 WIB, dilanjutkan ekstrakurikuler pilihan.',
+                      },
+                    ],
+                  }
+                : {}),
             },
           },
         });

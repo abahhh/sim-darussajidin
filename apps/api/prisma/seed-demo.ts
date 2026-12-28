@@ -1690,6 +1690,75 @@ async function main(): Promise<void> {
                   phone: '(022) 720-1234',
                   email: 'info@smkcontoh.sch.id',
                   majorMedia: defaultMajorMedia,
+                  showProfileVideoOnHome: true,
+                  profileVideoTitle: 'Profil & Fasilitas Praktik SMK Contoh',
+                  profileVideoUrl: 'https://www.youtube.com/watch?v=d0809-x7R6g',
+                  showPpdbStepsOnHome: true,
+                  showTestimonialsOnHome: true,
+                  testimonials: [
+                    {
+                      id: 'tm-smk-1',
+                      name: 'Rizky Pratama',
+                      role: 'Alumni TKJ 2024 — Network Engineer di PT Telkom Akses',
+                      quote:
+                        'Pembelajaran praktik di lab jaringan dan program PKL industri sangat membantu saya langsung diterima kerja sebelum wisuda.',
+                      photoUrl: null,
+                    },
+                    {
+                      id: 'tm-smk-2',
+                      name: 'Nadia Putri',
+                      role: 'Alumni AKL 2024 — Staf Keuangan & Mahasiswi Akuntansi',
+                      quote:
+                        'Guru-guru sangat sabar membimbing hingga kami siap sertifikasi kompetensi LSP dan terbiasa menggunakan aplikasi akuntansi modern.',
+                      photoUrl: null,
+                    },
+                    {
+                      id: 'tm-smk-3',
+                      name: 'H. Sutrisno',
+                      role: 'Orang Tua Siswa Kelas XI TKJ',
+                      quote:
+                        'Komunikasi sekolah sangat transparan, absensi dan perkembangan belajar anak bisa dipantau langsung dari HP setiap hari.',
+                      photoUrl: null,
+                    },
+                    {
+                      id: 'tm-smk-4',
+                      name: 'Dimas Saputra',
+                      role: 'Alumni RPL 2023 — Frontend Developer',
+                      quote:
+                        'Proyek aplikasi nyata di kelas produktif dan bimbingan guru membuat saya percaya diri masuk dunia kerja teknologi.',
+                      photoUrl: null,
+                    },
+                    {
+                      id: 'tm-smk-5',
+                      name: 'Ibu Sri Wahyuni',
+                      role: 'Orang Tua Siswa Kelas XII AKL',
+                      quote:
+                        'Pembinaan kedisiplinan dan akhlak di SMK Contoh sangat terasa. Anak kami kini lebih mandiri dan siap menghadapi dunia kerja.',
+                      photoUrl: null,
+                    },
+                  ],
+                  showFaqOnHome: true,
+                  faqs: [
+                    {
+                      id: 'faq-smk-1',
+                      question: 'Bagaimana cara mendaftar SPMB di SMK Contoh?',
+                      answer:
+                        'Pendaftaran dilakukan 100% online melalui menu SPMB di website ini. Isi data calon siswa, unggah berkas KK/rapor, lalu pantau status seleksi dengan kode akses.',
+                    },
+                    {
+                      id: 'faq-smk-2',
+                      question: 'Apakah tersedia program penyaluran kerja (BKK) dan PKL industri?',
+                      answer:
+                        'Ya, seluruh siswa kelas XI mengikuti PKL selama 6 bulan di mitra DUDI resmi, dan lulusan dibantu penyaluran kerja melalui Bursa Kerja Khusus (BKK).',
+                    },
+                    {
+                      id: 'faq-smk-3',
+                      question:
+                        'Apakah tersedia beasiswa bagi siswa berprestasi atau kurang mampu?',
+                      answer:
+                        'Tersedia potongan SPP jalur prestasi akademik/non-akademik serta dukungan KIP/PIP sesuai ketentuan pemerintah.',
+                    },
+                  ],
                   ...smkRichExtras,
                 },
               },
@@ -1699,7 +1768,9 @@ async function main(): Promise<void> {
             curCfg.heroImageUrl === brokenHeroImg ||
             !curCfg.principalPhotoUrl ||
             !hasMajorMedia ||
-            needsRichExtras
+            needsRichExtras ||
+            !Array.isArray(curCfg.testimonials) ||
+            curCfg.testimonials.length === 0
           ) {
             await tx.schoolModule.update({
               where: { schoolId_moduleKey: { schoolId, moduleKey: 'blog' } },
@@ -1713,6 +1784,64 @@ async function main(): Promise<void> {
                   principalPhotoUrl: curCfg.principalPhotoUrl ?? defaultPrincipalImg,
                   ...(hasMajorMedia ? {} : { majorMedia: defaultMajorMedia }),
                   ...(needsRichExtras ? smkRichExtras : {}),
+                  ...(!Array.isArray(curCfg.testimonials) || curCfg.testimonials.length === 0
+                    ? {
+                        showProfileVideoOnHome: true,
+                        profileVideoTitle: 'Profil & Fasilitas Praktik SMK Contoh',
+                        profileVideoUrl: 'https://www.youtube.com/watch?v=d0809-x7R6g',
+                        showPpdbStepsOnHome: true,
+                        showTestimonialsOnHome: true,
+                        testimonials: [
+                          {
+                            id: 'tm-smk-1',
+                            name: 'Rizky Pratama',
+                            role: 'Alumni TKJ 2024 — Network Engineer di PT Telkom Akses',
+                            quote:
+                              'Pembelajaran praktik di lab jaringan dan program PKL industri sangat membantu saya langsung diterima kerja sebelum wisuda.',
+                            photoUrl: null,
+                          },
+                          {
+                            id: 'tm-smk-2',
+                            name: 'Nadia Putri',
+                            role: 'Alumni AKL 2024 — Staf Keuangan & Mahasiswi Akuntansi',
+                            quote:
+                              'Guru-guru sangat sabar membimbing hingga kami siap sertifikasi kompetensi LSP dan terbiasa menggunakan aplikasi akuntansi modern.',
+                            photoUrl: null,
+                          },
+                          {
+                            id: 'tm-smk-3',
+                            name: 'H. Sutrisno',
+                            role: 'Orang Tua Siswa Kelas XI TKJ',
+                            quote:
+                              'Komunikasi sekolah sangat transparan, absensi dan perkembangan belajar anak bisa dipantau langsung dari HP setiap hari.',
+                            photoUrl: null,
+                          },
+                        ],
+                        showFaqOnHome: true,
+                        faqs: [
+                          {
+                            id: 'faq-smk-1',
+                            question: 'Bagaimana cara mendaftar SPMB di SMK Contoh?',
+                            answer:
+                              'Pendaftaran dilakukan 100% online melalui menu SPMB di website ini. Isi data calon siswa, unggah berkas KK/rapor, lalu pantau status seleksi dengan kode akses.',
+                          },
+                          {
+                            id: 'faq-smk-2',
+                            question:
+                              'Apakah tersedia program penyaluran kerja (BKK) dan PKL industri?',
+                            answer:
+                              'Ya, seluruh siswa kelas XI mengikuti PKL selama 6 bulan di mitra DUDI resmi, dan lulusan dibantu penyaluran kerja melalui Bursa Kerja Khusus (BKK).',
+                          },
+                          {
+                            id: 'faq-smk-3',
+                            question:
+                              'Apakah tersedia beasiswa bagi siswa berprestasi atau kurang mampu?',
+                            answer:
+                              'Tersedia potongan SPP jalur prestasi akademik/non-akademik serta dukungan KIP/PIP sesuai ketentuan pemerintah.',
+                          },
+                        ],
+                      }
+                    : {}),
                 },
               },
             });

@@ -20,6 +20,7 @@ import {
   School,
   Settings,
   SlidersHorizontal,
+  Sparkles,
   Tag,
   Trophy,
   ScrollText,
@@ -248,6 +249,13 @@ export const MODULES: AppModule[] = [
         group: 'master',
         permission: 'blog.post.read',
         icon: SlidersHorizontal,
+      },
+      {
+        label: 'Mitra & Testimoni',
+        path: '/blog/engagement',
+        group: 'master',
+        permission: 'blog.post.read',
+        icon: Sparkles,
       },
       {
         label: 'Halaman Statis',

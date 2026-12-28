@@ -456,6 +456,44 @@ export async function seedThirdDemoSchool(prisma: PrismaClient): Promise<void> {
             address: 'Jl. Dharmawangsa No. 18, Gubeng, Surabaya 60286',
             phone: '(031) 5031234',
             email: 'info@sdharapan.sch.id',
+            showProfileVideoOnHome: true,
+            profileVideoTitle: 'Keceriaan Belajar di SD Harapan Nusantara',
+            profileVideoUrl: 'https://www.youtube.com/watch?v=d0809-x7R6g',
+            showPpdbStepsOnHome: true,
+            showTestimonialsOnHome: true,
+            testimonials: [
+              {
+                id: 'tm-sd-1',
+                name: 'Ibu Maya Kartika',
+                role: 'Orang Tua Siswa Kelas 4',
+                quote:
+                  'Anak saya selalu semangat berangkat sekolah. Guru-gurunya hangat, sabar, dan pembiasaan karakter hariannya sangat terasa di rumah.',
+                photoUrl: null,
+              },
+              {
+                id: 'tm-sd-2',
+                name: 'Bapak Hendra Wijaya',
+                role: 'Orang Tua Siswa Kelas 6',
+                quote:
+                  'Fasilitas perpustakaan dan ruang belajarnya bersih serta aman. Laporan perkembangan anak rutin dibagikan ke orang tua.',
+                photoUrl: null,
+              },
+            ],
+            showFaqOnHome: true,
+            faqs: [
+              {
+                id: 'faq-sd-1',
+                question: 'Berapa usia minimal pendaftaran siswa baru kelas 1?',
+                answer:
+                  'Calon peserta didik berusia minimal 6 tahun pada 1 Juli tahun berjalan sesuai ketentuan Kemendikdasmen.',
+              },
+              {
+                id: 'faq-sd-2',
+                question: 'Apakah tersedia program pendampingan literasi & tahfidz/karakter?',
+                answer:
+                  'Ya, setiap pagi dimulai dengan pembiasaan karakter 7 KAIH, literasi membaca 15 menit, dan kegiatan keagamaan sesuai agama masing-masing.',
+              },
+            ],
             announcement: {
               enabled: true,
               text: 'Pendaftaran Peserta Didik Baru (SPMB) Tahun Ajaran 2027/2028 Telah Dibuka!',

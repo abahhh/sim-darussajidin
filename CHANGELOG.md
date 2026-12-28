@@ -7,6 +7,15 @@ Proyek ini mengikuti [Semantic Versioning (SemVer)](https://semver.org/):
 - `MINOR` (`0.x.0`): penambahan fitur/modul baru atau migrasi database baru.
 - `MAJOR` (`1.0.0`+): rilis stabil penuh (_General Availability_) dan perubahan besar antar-versi utama.
 
+## [0.1.0-beta.25] - 2026-12-29
+
+### Audit 12 Tema, 4 Tema Kekinian Baru, Sistem Tema Menyeluruh, & Seksi Beranda Baru
+
+- **Perbaikan Audit 12 Tema & Hero Section:** memperbaiki validasi URL Media Lembaga (`/api/public/institution/media/...`) di frontend & backend, memperbaiki bug `z-index` slideshow multi-foto yang menutupi teks/overlay (`prestige`, `nature`, `gradient`, `playful`), menambahkan fallback `onError` pada gambar hero, memperbaiki kalkulasi `--site-hero-offset` di `PublicSiteShell` agar hero full-screen presisi di semua header, serta memperbaiki hero `playful`, `portal`, `bento`, `minimal`, `pkbm`, `custom-template`, dan Halaman Lembaga.
+- **4 Tema Kekinian Baru + Pratinjau + Sistem Tema Menyeluruh 1 Paket:** menambahkan **Liquid Glass** (ala iOS 26), **Dark Tech** (full dark mode ala Vercel/Linear), **Swiss Editorial**, dan **Neo-Pop Creative** lengkap dengan Navbar/Footer khusus, pratinjau visual di Admin & Galeri Tema, serta sistem `data-site-theme` (`public-site-themes.css`) sehingga gaya tema konsisten sampai kartu, tombol, subhalaman, dan detail postingan.
+- **Seksi Beranda Baru + Toggle Tampilkan di Beranda + Popup Editor:** menambahkan **Video Profil Sekolah (YouTube)**, **Alur SPMB 4 Langkah + Hitung Mundur Otomatis**, **Testimoni Alumni/Orang Tua** (otomatis menjadi _auto-slider_ jika > 3 item), dan **FAQ Singkat (Accordion)** melalui menu sidebar baru **Website → Mitra & Testimoni** (`/blog/engagement`) dengan popup Dialog & seed demo/installer resmi KEMDIKDASMEN.
+- **Beranda Guru & Tendik:** menampilkan 6 guru unggulan + tombol otomatis **Lihat +N Guru & Tendik Lainnya** ke halaman `/guru`.
+
 ## [0.1.0-beta.24] - 2026-12-28
 
 ### Safe Delete & Bulk Delete Data Core Master dan 6 Modul Master/Katalog

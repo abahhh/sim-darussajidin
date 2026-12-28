@@ -249,6 +249,20 @@ export type PublicExtracurricularItem = {
   photoUrl: string | null;
 };
 
+export type WebsiteTestimonialItem = {
+  id: string;
+  name: string;
+  role: string;
+  quote: string;
+  photoUrl?: string | null;
+};
+
+export type WebsiteFaqItem = {
+  id: string;
+  question: string;
+  answer: string;
+};
+
 export type WebsiteConfig = {
   layoutPreset?: WebsiteLayoutPreset;
   institutionType?: InstitutionType;
@@ -293,6 +307,14 @@ export type WebsiteConfig = {
   downloads?: WebsiteDownloadItem[];
   partnersTitle?: string;
   partners?: WebsitePartnerItem[];
+  showProfileVideoOnHome?: boolean;
+  profileVideoTitle?: string;
+  profileVideoUrl?: string;
+  showPpdbStepsOnHome?: boolean;
+  showTestimonialsOnHome?: boolean;
+  testimonials?: WebsiteTestimonialItem[];
+  showFaqOnHome?: boolean;
+  faqs?: WebsiteFaqItem[];
   customHtml?: string;
   customCss?: string;
   customHeaderHtml?: string;
@@ -326,6 +348,7 @@ export type PublicWebsiteHome = {
   categories: { name: string; slug: string }[];
   ppdbOpen?: boolean;
   ppdbHomeOpen?: boolean;
+  ppdbPeriodEndDate?: string | null;
   publicTeachers?: PublicTeacherItem[];
   publicExtracurriculars?: PublicExtracurricularItem[];
 };

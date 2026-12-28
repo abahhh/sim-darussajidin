@@ -304,6 +304,40 @@ export function buildStarterWebsiteConfig(input: StarterWebsiteConfigInput): Web
     navItems: buildStarterNavItems(unitLabel),
     showTeachersPublic: true,
     showExtracurricularsPublic: true,
+    showProfileVideoOnHome: true,
+    profileVideoTitle: `Mengenal Lebih Dekat ${schoolName}`,
+    profileVideoUrl: 'https://www.youtube.com/watch?v=d0809-x7R6g',
+    showPpdbStepsOnHome: true,
+    showTestimonialsOnHome: true,
+    testimonials: [
+      {
+        id: 'starter-tm-1',
+        name: 'Orang Tua Peserta Didik',
+        role: `Wali ${studentTerm}`,
+        quote: `Lingkungan belajar di ${schoolName} sangat kondusif, komunikatif, dan membantu perkembangan akademik maupun karakter anak kami.`,
+        photoUrl: null,
+      },
+      {
+        id: 'starter-tm-2',
+        name: 'Alumni Berprestasi',
+        role: `Alumni ${currentYear}`,
+        quote: `Bimbingan Bapak/Ibu pendidik dan kegiatan ekstrakurikuler di ${schoolName} menjadi bekal berharga untuk melangkah ke jenjang berikutnya.`,
+        photoUrl: null,
+      },
+    ],
+    showFaqOnHome: true,
+    faqs: [
+      {
+        id: 'starter-faq-1',
+        question: `Bagaimana cara mendaftar sebagai ${studentTerm.toLowerCase()} baru di ${schoolName}?`,
+        answer: `Pendaftaran dapat dilakukan secara daring melalui menu SPMB di website resmi ${schoolName}. Lengkapi formulir, unggah dokumen persyaratan, dan pantau hasil seleksi secara online.`,
+      },
+      {
+        id: 'starter-faq-2',
+        question: `Apa saja program unggulan dan ekstrakurikuler yang tersedia?`,
+        answer: `Informasi lengkap mengenai program pembelajaran, kegiatan ekstrakurikuler, serta prestasi ${unitLower} tersedia pada halaman beranda dan menu direktori website ini.`,
+      },
+    ],
     teacherProfiles: input.teacherProfiles ?? {},
     extracurricularExtras: input.extracurricularExtras ?? {},
   });

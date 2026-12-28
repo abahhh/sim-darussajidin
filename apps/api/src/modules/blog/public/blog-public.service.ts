@@ -231,8 +231,10 @@ export class BlogPublicService {
         where: { schoolId_moduleKey: { schoolId, moduleKey: 'ppdb' } },
         select: { enabled: true },
       }),
-      this.prisma.ppdbPeriod.count({
+      this.prisma.ppdbPeriod.findMany({
         where: { schoolId, status: 'OPEN', isPublicOpen: true },
+        select: { registrationEnd: true },
+        orderBy: { registrationEnd: 'asc' },
       }),
       website.showTeachersPublic
         ? this.prisma.teacher.findMany({
@@ -313,7 +315,10 @@ export class BlogPublicService {
       latestPosts: latestRows.map(toListItem),
       categories,
       ppdbOpen: Boolean(ppdbSub && ppdbMod?.enabled),
-      ppdbHomeOpen: Boolean(ppdbSub && ppdbMod?.enabled && ppdbLivePeriods > 0),
+      ppdbHomeOpen: Boolean(ppdbSub && ppdbMod?.enabled && ppdbLivePeriods.length > 0),
+      ppdbPeriodEndDate: ppdbLivePeriods[0]?.registrationEnd
+        ? ppdbLivePeriods[0].registrationEnd.toISOString()
+        : null,
     };
   }
 

@@ -30,6 +30,7 @@ import {
   WebsitePopupDto,
   WebsiteStaticPageDto,
 } from './website-content-items.dto.js';
+import { WebsiteFaqItemDto, WebsiteTestimonialItemDto } from './website-extras.dto.js';
 
 export {
   WebsiteAchievementItemDto,
@@ -373,6 +374,48 @@ export class UpdateWebsiteSettingsDto {
   @ValidateNested({ each: true })
   @Type(() => WebsiteDownloadItemDto)
   downloads?: WebsiteDownloadItemDto[];
+
+  @IsOptional()
+  @IsBoolean()
+  showProfileVideoOnHome?: boolean;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(120)
+  profileVideoTitle?: string;
+
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(300)
+  profileVideoUrl?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  showPpdbStepsOnHome?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  showTestimonialsOnHome?: boolean;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(12)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteTestimonialItemDto)
+  testimonials?: WebsiteTestimonialItemDto[];
+
+  @IsOptional()
+  @IsBoolean()
+  showFaqOnHome?: boolean;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(15)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteFaqItemDto)
+  faqs?: WebsiteFaqItemDto[];
 
   @IsOptional()
   @IsString()

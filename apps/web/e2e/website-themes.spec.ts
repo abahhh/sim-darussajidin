@@ -99,6 +99,36 @@ test.describe('Audit 12 Tema Website & Hero Section (Playwright E2E)', () => {
     await page.goto(`${SITE_URL}/blog`, { waitUntil: 'networkidle' });
     await expect(page.locator('[data-site-theme="neo-pop"]').first()).toBeVisible();
 
+    // Verify Video Profil, Testimoni, FAQ & per-section Home toggles
+    const extrasRes = await page.request.put('/api/blog/settings', {
+      headers,
+      data: {
+        showProfileVideoOnHome: true,
+        profileVideoTitle: 'Tur Virtual Sekolah',
+        profileVideoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        showTestimonialsOnHome: true,
+        testimonials: [
+          { id: 't1', name: 'Budi Alumni', role: 'Alumni 2024', quote: 'Sekolahnya luar biasa!' },
+        ],
+        showFaqOnHome: true,
+        faqs: [{ id: 'f1', question: 'Apakah ada beasiswa?', answer: 'Ya, tersedia beasiswa.' }],
+      },
+    });
+    expect(extrasRes.ok()).toBe(true);
+
+    await page.goto(SITE_URL, { waitUntil: 'networkidle' });
+    await expect(page.getByText('Tur Virtual Sekolah')).toBeVisible();
+    await expect(page.getByText('Budi Alumni')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Apakah ada beasiswa?' })).toBeVisible();
+
+    // Toggle FAQ off and verify it hides cleanly
+    await page.request.put('/api/blog/settings', {
+      headers,
+      data: { showFaqOnHome: false },
+    });
+    await page.goto(SITE_URL, { waitUntil: 'networkidle' });
+    await expect(page.getByRole('button', { name: 'Apakah ada beasiswa?' })).toHaveCount(0);
+
     expect(errors).toEqual([]);
   });
 });

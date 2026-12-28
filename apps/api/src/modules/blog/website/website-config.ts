@@ -328,6 +328,20 @@ export const installedThemeItemSchema = z.object({
 
 export type InstalledThemeItem = z.infer<typeof installedThemeItemSchema>;
 
+export const websiteTestimonialItemSchema = z.object({
+  id: z.string().trim().min(1).max(64),
+  name: z.string().trim().min(1).max(100),
+  role: z.string().trim().max(100).default(''),
+  quote: z.string().trim().min(1).max(500),
+  photoUrl: imageUrlOrWebp(350_000).default(null),
+});
+
+export const websiteFaqItemSchema = z.object({
+  id: z.string().trim().min(1).max(64),
+  question: z.string().trim().min(1).max(200),
+  answer: z.string().trim().min(1).max(1000),
+});
+
 export const websiteConfigSchema = z.object({
   layoutPreset: z.enum(WEBSITE_LAYOUT_PRESETS).default('classic'),
   institutionType: z.enum(INSTITUTION_TYPES).default('smk'),
@@ -392,6 +406,14 @@ export const websiteConfigSchema = z.object({
   partnersTitle: z.string().trim().max(80).default(''),
   partners: z.array(websitePartnerItemSchema).max(24).default([]),
   downloads: z.array(websiteDownloadItemSchema).max(30).default([]),
+  showProfileVideoOnHome: z.boolean().default(true),
+  profileVideoTitle: z.string().trim().max(120).default(''),
+  profileVideoUrl: z.string().trim().max(300).default(''),
+  showPpdbStepsOnHome: z.boolean().default(true),
+  showTestimonialsOnHome: z.boolean().default(true),
+  testimonials: z.array(websiteTestimonialItemSchema).max(12).default([]),
+  showFaqOnHome: z.boolean().default(true),
+  faqs: z.array(websiteFaqItemSchema).max(15).default([]),
   customHtml: z.string().max(40_000).default(''),
   customCss: z.string().max(20_000).default(''),
   customHeaderHtml: z.string().max(15_000).default(''),

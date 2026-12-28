@@ -12,6 +12,7 @@ import { isDedicatedSchoolDomain, isPrimaryHost, SELF_HOSTED, siteBase } from '@
 
 import { getDefaultPublicWebsiteHome, getPublicWebsiteHome } from '../api';
 import { HomeCommunityShowcase } from '../components/home-community-showcase';
+import { HomeTrustSections } from '../components/home-trust-sections';
 import { countShowcaseBands, THEME_STYLES } from '../components/home-community-showcase-utils';
 import { HomePopupModal } from '../components/home-popup-modal';
 import { HomeContentSkeleton, PublicPageSkeleton } from '../components/public-page-skeleton';
@@ -175,6 +176,7 @@ export function Component() {
       {!hasCustomTemplate && (
         <HomeCommunityShowcase data={homeData} base={base} preset={presetKey} />
       )}
+      {!hasCustomTemplate && <HomeTrustSections data={homeData} base={base} preset={presetKey} />}
       {hasPartners && (
         <PartnerLogoMarquee
           id="mitra"

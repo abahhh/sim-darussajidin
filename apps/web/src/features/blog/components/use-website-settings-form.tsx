@@ -314,6 +314,7 @@ export function useWebsiteSettingsForm({
   };
 
   return {
+    initialConfig,
     updateMut,
     savePatch,
     hasUnsavedChanges,

@@ -185,6 +185,20 @@ export class WebsiteSettingsService {
       ...(dto.partnersTitle !== undefined ? { partnersTitle: dto.partnersTitle } : {}),
       ...(dto.partners !== undefined ? { partners: dto.partners } : {}),
       ...(dto.downloads !== undefined ? { downloads: dto.downloads } : {}),
+      ...(dto.showProfileVideoOnHome !== undefined
+        ? { showProfileVideoOnHome: dto.showProfileVideoOnHome }
+        : {}),
+      ...(dto.profileVideoTitle !== undefined ? { profileVideoTitle: dto.profileVideoTitle } : {}),
+      ...(dto.profileVideoUrl !== undefined ? { profileVideoUrl: dto.profileVideoUrl } : {}),
+      ...(dto.showPpdbStepsOnHome !== undefined
+        ? { showPpdbStepsOnHome: dto.showPpdbStepsOnHome }
+        : {}),
+      ...(dto.showTestimonialsOnHome !== undefined
+        ? { showTestimonialsOnHome: dto.showTestimonialsOnHome }
+        : {}),
+      ...(dto.testimonials !== undefined ? { testimonials: dto.testimonials } : {}),
+      ...(dto.showFaqOnHome !== undefined ? { showFaqOnHome: dto.showFaqOnHome } : {}),
+      ...(dto.faqs !== undefined ? { faqs: dto.faqs } : {}),
       ...(dto.customHtml !== undefined ? { customHtml: dto.customHtml } : {}),
       ...(dto.customCss !== undefined ? { customCss: dto.customCss } : {}),
       ...(dto.customHeaderHtml !== undefined ? { customHeaderHtml: dto.customHeaderHtml } : {}),

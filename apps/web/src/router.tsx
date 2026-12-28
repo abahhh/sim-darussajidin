@@ -84,6 +84,7 @@ const PAGE_MAP: Record<string, RouteObject['lazy']> = {
   '/blog/activities': () => import('@/features/blog/pages/website-activities-page'),
   '/blog/gallery': () => import('@/features/blog/pages/website-gallery-page'),
   '/blog/settings': () => import('@/features/blog/pages/website-settings-page'),
+  '/blog/engagement': () => import('@/features/blog/pages/website-engagement-page'),
   '/blog/appearance': () => import('@/features/blog/pages/website-appearance-page'),
   '/attendance': () => import('@/features/attendance/pages/dashboard-page'),
   '/attendance/fill': () => import('@/features/attendance/pages/fill-page'),
