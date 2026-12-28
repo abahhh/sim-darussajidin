@@ -6,6 +6,8 @@ import { disconnectTestPrisma, getTestPrisma, resetDatabase } from './db.js';
 import { createSchool, createSession, createUser } from './factories.js';
 import { httpOf } from './helpers.js';
 
+type BulkDeleteRes = { deletedCount: number; skipped: Array<{ id: string }> };
+
 const ALL_DELETE_PERMS: PermissionCode[] = [
   'core.student.read',
   'core.student.create',
@@ -151,9 +153,10 @@ describe('Safe Delete & Bulk Delete across Core and Master Modules (E2E)', () =>
       .set('Cookie', cookie)
       .send({ ids: [sClean2.id, sBusy.id] })
       .expect(201);
-    expect(bulkStu.body.deletedCount).toBe(1);
-    expect(bulkStu.body.skipped).toHaveLength(1);
-    expect(bulkStu.body.skipped[0].id).toBe(sBusy.id);
+    const bulkStuBody = bulkStu.body as BulkDeleteRes;
+    expect(bulkStuBody.deletedCount).toBe(1);
+    expect(bulkStuBody.skipped).toHaveLength(1);
+    expect(bulkStuBody.skipped[0]?.id).toBe(sBusy.id);
 
     // Teachers: homeroom teacher blocked, clean teacher deleted via bulk
     const tClean = await prisma.teacher.create({
@@ -173,8 +176,9 @@ describe('Safe Delete & Bulk Delete across Core and Master Modules (E2E)', () =>
       .set('Cookie', cookie)
       .send({ ids: [tClean.id, tHomeroom.id] })
       .expect(201);
-    expect(bulkTea.body.deletedCount).toBe(1);
-    expect(bulkTea.body.skipped).toHaveLength(1);
+    const bulkTeaBody = bulkTea.body as BulkDeleteRes;
+    expect(bulkTeaBody.deletedCount).toBe(1);
+    expect(bulkTeaBody.skipped).toHaveLength(1);
 
     // Guardians: linked blocked, unlinked succeeds
     const gLinked = await prisma.guardian.create({
@@ -184,7 +188,7 @@ describe('Safe Delete & Bulk Delete across Core and Master Modules (E2E)', () =>
       data: { schoolId: school.id, name: 'Wali Kosong' },
     });
     await prisma.studentGuardian.create({
-      data: { studentId: sBusy.id, guardianId: gLinked.id, relation: 'FATHER' },
+      data: { schoolId: school.id, studentId: sBusy.id, guardianId: gLinked.id, relation: 'FATHER' },
     });
     await api().delete(`/api/core/guardians/${gLinked.id}`).set('Cookie', cookie).expect(409);
     await api().delete(`/api/core/guardians/${gEmpty.id}`).set('Cookie', cookie).expect(204);
@@ -246,8 +250,9 @@ describe('Safe Delete & Bulk Delete across Core and Master Modules (E2E)', () =>
       .set('Cookie', cookie)
       .send({ ids: [bookClean2.id, bookLoaned.id] })
       .expect(201);
-    expect(bulkBooks.body.deletedCount).toBe(1);
-    expect(bulkBooks.body.skipped).toHaveLength(1);
+    const bulkBooksBody = bulkBooks.body as BulkDeleteRes;
+    expect(bulkBooksBody.deletedCount).toBe(1);
+    expect(bulkBooksBody.skipped).toHaveLength(1);
 
     // 2. Finance FeeType
     const ftUsed = await prisma.feeType.create({
