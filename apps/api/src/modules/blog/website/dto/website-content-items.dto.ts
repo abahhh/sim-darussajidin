@@ -117,7 +117,7 @@ export class WebsiteNavItemDto {
   @IsString()
   @IsNotEmpty()
   @Matches(
-    /^(group|home|sambutan|visi-misi|program|blog|galeri|ppdb|agenda|guru|ekskul|prestasi|unduhan|page:[a-z0-9]+(?:-[a-z0-9]+)*|https?:\/\/\S+)$/i,
+    /^(group|home|sambutan|visi-misi|program|blog|galeri|ppdb|agenda|guru|ekskul|prestasi|unduhan|alumni|page:[a-z0-9]+(?:-[a-z0-9]+)*|https?:\/\/\S+)$/i,
     { message: 'Tujuan menu harus berupa halaman internal, grup dropdown, atau URL http(s)://' },
   )
   @MaxLength(300)

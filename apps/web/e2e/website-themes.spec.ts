@@ -124,10 +124,29 @@ test.describe('Audit 12 Tema Website & Hero Section (Playwright E2E)', () => {
     // Toggle FAQ off and verify it hides cleanly
     await page.request.put('/api/blog/settings', {
       headers,
-      data: { showFaqOnHome: false },
+      data: {
+        showFaqOnHome: false,
+        showAlumniPublic: true,
+        featuredAlumni: [
+          {
+            id: 'al-e2e-1',
+            name: 'Rizky Alumni E2E',
+            graduationYear: '2024',
+            activity: 'WORKING',
+            institution: 'PT Telkom Akses',
+            position: 'Network Engineer',
+          },
+        ],
+      },
     });
     await page.goto(SITE_URL, { waitUntil: 'networkidle' });
     await expect(page.getByRole('button', { name: 'Apakah ada beasiswa?' })).toHaveCount(0);
+
+    // Verify public /alumni directory page renders cleanly
+    await page.goto(`${SITE_URL}/alumni`, { waitUntil: 'networkidle' });
+    await expect(page.getByText('Direktori & Sebaran Alumni')).toBeVisible();
+    await expect(page.getByText('Rizky Alumni E2E')).toBeVisible();
+    await expect(page.getByText('PT Telkom Akses')).toBeVisible();
 
     expect(errors).toEqual([]);
   });

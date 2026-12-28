@@ -42,6 +42,15 @@ export interface WebsiteSettingsView {
   extracurriculars: WebsiteExtracurricularOption[];
 }
 
+export interface PublicAlumniItem {
+  id: string;
+  name: string;
+  graduationYear: string;
+  activity: 'WORKING' | 'STUDYING' | 'ENTREPRENEUR' | 'SEEKING' | 'OTHER';
+  institution: string;
+  position: string;
+}
+
 export interface PublicWebsiteHome {
   school: PublicBlogSchool;
   website: WebsiteConfig;
@@ -55,6 +64,7 @@ export interface PublicWebsiteHome {
   majors: { code: string; name: string; imageUrl: string | null; summary: string }[];
   publicTeachers: PublicTeacherItem[];
   publicExtracurriculars: PublicExtracurricularItem[];
+  publicAlumni: PublicAlumniItem[];
   pinnedPosts: BlogPostListItem[];
   latestPosts: BlogPostListItem[];
   categories: { name: string; slug: string }[];

@@ -25,7 +25,8 @@ type PublicSiteShellProps = {
   logoUrl?: string | null;
   primaryColor?: string | null;
   accentColor?: string | null;
-  activeNav: 'home' | 'blog' | 'ppdb' | 'agenda' | 'guru' | 'ekskul' | 'prestasi' | 'unduhan';
+  activeNav:
+    'home' | 'blog' | 'ppdb' | 'agenda' | 'guru' | 'ekskul' | 'prestasi' | 'unduhan' | 'alumni';
   website?: WebsiteConfig;
   majors?: { code: string; name: string }[];
   activeAcademicYear?: string | null;
@@ -139,6 +140,9 @@ export function PublicSiteShell({
     ...((shellHome?.publicTeachers?.length ?? 0) > 0 && website?.showTeachersPublic !== false
       ? [{ to: `${base}/guru`, label: 'PTK', active: activeNav === 'guru' }]
       : []),
+    ...((shellHome?.publicAlumni?.length ?? 0) > 0 && website?.showAlumniPublic !== false
+      ? [{ to: `${base}/alumni`, label: 'Alumni', active: activeNav === 'alumni' }]
+      : []),
     ...((shellHome?.publicExtracurriculars?.length ?? 0) > 0 &&
     website?.showExtracurricularsPublic !== false
       ? [{ to: `${base}/ekskul`, label: 'Ekskul', active: activeNav === 'ekskul' }]
@@ -186,6 +190,11 @@ export function PublicSiteShell({
     if (t === 'blog') return { to: `${base}/blog`, label, active: activeNav === 'blog' };
     if (t === 'agenda') return { to: `${base}/agenda`, label, active: activeNav === 'agenda' };
     if (t === 'guru') return { to: `${base}/guru`, label, active: activeNav === 'guru' };
+    if (t === 'alumni') {
+      return website?.showAlumniPublic !== false && (shellHome?.publicAlumni?.length ?? 0) > 0
+        ? { to: `${base}/alumni`, label, active: activeNav === 'alumni' }
+        : null;
+    }
     if (t === 'ekskul') return { to: `${base}/ekskul`, label, active: activeNav === 'ekskul' };
     if (t === 'prestasi') {
       return { to: `${base}/prestasi`, label, active: activeNav === 'prestasi' };
@@ -236,6 +245,27 @@ export function PublicSiteShell({
                   }
                 : resolved,
             );
+          }
+          const hasAlumniNav = (website?.navItems ?? []).some((i) => i.target.trim() === 'alumni');
+          if (
+            !hasAlumniNav &&
+            website?.showAlumniPublic !== false &&
+            (shellHome?.publicAlumni?.length ?? 0) > 0
+          ) {
+            const item = {
+              to: `${base}/alumni`,
+              label: 'Direktori Alumni',
+              active: activeNav === 'alumni',
+            };
+            const profil = roots.find((r) => r.isGroup && /profil/i.test(r.label));
+            if (profil?.children) {
+              profil.children.push(item);
+              if (item.active) profil.active = true;
+            } else {
+              const idx = roots.findIndex((r) => r.to.endsWith('/ppdb'));
+              if (idx >= 0) roots.splice(idx, 0, item);
+              else roots.push(item);
+            }
           }
           return roots;
         })()

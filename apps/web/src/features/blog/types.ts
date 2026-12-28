@@ -263,6 +263,15 @@ export type WebsiteFaqItem = {
   answer: string;
 };
 
+export type PublicAlumniItem = {
+  id: string;
+  name: string;
+  graduationYear: string;
+  activity: 'WORKING' | 'STUDYING' | 'ENTREPRENEUR' | 'SEEKING' | 'OTHER';
+  institution: string;
+  position: string;
+};
+
 export type WebsiteConfig = {
   layoutPreset?: WebsiteLayoutPreset;
   institutionType?: InstitutionType;
@@ -315,6 +324,8 @@ export type WebsiteConfig = {
   testimonials?: WebsiteTestimonialItem[];
   showFaqOnHome?: boolean;
   faqs?: WebsiteFaqItem[];
+  showAlumniPublic?: boolean;
+  featuredAlumni?: PublicAlumniItem[];
   customHtml?: string;
   customCss?: string;
   customHeaderHtml?: string;
@@ -349,6 +360,7 @@ export type PublicWebsiteHome = {
   ppdbOpen?: boolean;
   ppdbHomeOpen?: boolean;
   ppdbPeriodEndDate?: string | null;
+  publicAlumni?: PublicAlumniItem[];
   publicTeachers?: PublicTeacherItem[];
   publicExtracurriculars?: PublicExtracurricularItem[];
 };

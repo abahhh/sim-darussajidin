@@ -338,6 +338,33 @@ export function buildStarterWebsiteConfig(input: StarterWebsiteConfigInput): Web
         answer: `Informasi lengkap mengenai program pembelajaran, kegiatan ekstrakurikuler, serta prestasi ${unitLower} tersedia pada halaman beranda dan menu direktori website ini.`,
       },
     ],
+    showAlumniPublic: true,
+    featuredAlumni: [
+      {
+        id: 'starter-al-1',
+        name: 'Rizky Pratama',
+        graduationYear: currentYear,
+        activity: 'WORKING',
+        institution: 'PT Telkom Indonesia',
+        position: 'Network Support Engineer',
+      },
+      {
+        id: 'starter-al-2',
+        name: 'Nadia Putri',
+        graduationYear: currentYear,
+        activity: 'STUDYING',
+        institution: 'Universitas Gadjah Mada',
+        position: 'S1 Akuntansi',
+      },
+      {
+        id: 'starter-al-3',
+        name: 'Dimas Saputra',
+        graduationYear: currentYear,
+        activity: 'ENTREPRENEUR',
+        institution: 'Studio Kreatif Nusantara',
+        position: 'Founder & Desainer',
+      },
+    ],
     teacherProfiles: input.teacherProfiles ?? {},
     extracurricularExtras: input.extracurricularExtras ?? {},
   });

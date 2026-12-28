@@ -333,6 +333,13 @@ export function buildStarterNavItems(unitLabel: string): WebsiteConfig['navItems
       parentId: 'nav-profil',
     },
     {
+      id: 'nav-profil-alumni',
+      label: 'Direktori Alumni',
+      target: 'alumni',
+      visible: true,
+      parentId: 'nav-profil',
+    },
+    {
       id: 'nav-profil-tata-tertib',
       label: 'Tata Tertib',
       target: 'page:tata-tertib',

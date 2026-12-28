@@ -13,6 +13,7 @@ export const BUILTIN_NAV_TARGETS = [
   { value: 'prestasi', label: 'Prestasi' },
   { value: 'galeri', label: 'Galeri' },
   { value: 'unduhan', label: 'Dokumen Unduhan' },
+  { value: 'alumni', label: 'Direktori Alumni' },
   { value: 'ppdb', label: 'SPMB / Pendaftaran' },
 ] as const;
 

@@ -199,6 +199,8 @@ export class WebsiteSettingsService {
       ...(dto.testimonials !== undefined ? { testimonials: dto.testimonials } : {}),
       ...(dto.showFaqOnHome !== undefined ? { showFaqOnHome: dto.showFaqOnHome } : {}),
       ...(dto.faqs !== undefined ? { faqs: dto.faqs } : {}),
+      ...(dto.showAlumniPublic !== undefined ? { showAlumniPublic: dto.showAlumniPublic } : {}),
+      ...(dto.featuredAlumni !== undefined ? { featuredAlumni: dto.featuredAlumni } : {}),
       ...(dto.customHtml !== undefined ? { customHtml: dto.customHtml } : {}),
       ...(dto.customCss !== undefined ? { customCss: dto.customCss } : {}),
       ...(dto.customHeaderHtml !== undefined ? { customHeaderHtml: dto.customHeaderHtml } : {}),

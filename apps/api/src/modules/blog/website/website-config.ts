@@ -124,7 +124,7 @@ export const websiteGalleryAlbumSchema = z.object({
 });
 
 const NAV_TARGET_RE =
-  /^(group|home|sambutan|visi-misi|program|blog|galeri|ppdb|agenda|guru|ekskul|prestasi|unduhan|page:[a-z0-9]+(?:-[a-z0-9]+)*|https?:\/\/\S+)$/i;
+  /^(group|home|sambutan|visi-misi|program|blog|galeri|ppdb|agenda|guru|ekskul|prestasi|unduhan|alumni|page:[a-z0-9]+(?:-[a-z0-9]+)*|https?:\/\/\S+)$/i;
 
 export const websiteNavItemSchema = z.object({
   id: z.string().trim().min(1).max(60),
@@ -342,6 +342,15 @@ export const websiteFaqItemSchema = z.object({
   answer: z.string().trim().min(1).max(1000),
 });
 
+export const websiteAlumniItemSchema = z.object({
+  id: z.string().trim().min(1).max(64),
+  name: z.string().trim().min(1).max(100),
+  graduationYear: z.string().trim().max(16).default(''),
+  activity: z.enum(['WORKING', 'STUDYING', 'ENTREPRENEUR', 'SEEKING', 'OTHER']).default('WORKING'),
+  institution: z.string().trim().max(150).default(''),
+  position: z.string().trim().max(120).default(''),
+});
+
 export const websiteConfigSchema = z.object({
   layoutPreset: z.enum(WEBSITE_LAYOUT_PRESETS).default('classic'),
   institutionType: z.enum(INSTITUTION_TYPES).default('smk'),
@@ -414,6 +423,8 @@ export const websiteConfigSchema = z.object({
   testimonials: z.array(websiteTestimonialItemSchema).max(12).default([]),
   showFaqOnHome: z.boolean().default(true),
   faqs: z.array(websiteFaqItemSchema).max(15).default([]),
+  showAlumniPublic: z.boolean().default(true),
+  featuredAlumni: z.array(websiteAlumniItemSchema).max(24).default([]),
   customHtml: z.string().max(40_000).default(''),
   customCss: z.string().max(20_000).default(''),
   customHeaderHtml: z.string().max(15_000).default(''),

@@ -1369,6 +1369,13 @@ async function main(): Promise<void> {
                 parentId: 'nav-profil',
               },
               {
+                id: 'nav-alumni',
+                label: 'Direktori Alumni',
+                target: 'alumni',
+                visible: true,
+                parentId: 'nav-profil',
+              },
+              {
                 id: 'nav-p-profil',
                 label: 'Profil Sekolah',
                 target: 'page:profil',
@@ -1759,6 +1766,49 @@ async function main(): Promise<void> {
                         'Tersedia potongan SPP jalur prestasi akademik/non-akademik serta dukungan KIP/PIP sesuai ketentuan pemerintah.',
                     },
                   ],
+                  showAlumniPublic: true,
+                  featuredAlumni: [
+                    {
+                      id: 'al-smk-1',
+                      name: 'Rizky Pratama',
+                      graduationYear: '2024',
+                      activity: 'WORKING',
+                      institution: 'PT Telkom Akses',
+                      position: 'Network Engineer',
+                    },
+                    {
+                      id: 'al-smk-2',
+                      name: 'Nadia Putri',
+                      graduationYear: '2024',
+                      activity: 'STUDYING',
+                      institution: 'Universitas Padjadjaran',
+                      position: 'S1 Akuntansi',
+                    },
+                    {
+                      id: 'al-smk-3',
+                      name: 'Dimas Saputra',
+                      graduationYear: '2023',
+                      activity: 'WORKING',
+                      institution: 'PT Astra International Tbk',
+                      position: 'IT Support Specialist',
+                    },
+                    {
+                      id: 'al-smk-4',
+                      name: 'Siti Rahmawati',
+                      graduationYear: '2023',
+                      activity: 'ENTREPRENEUR',
+                      institution: 'Rahma Digital Print & Desain',
+                      position: 'Owner',
+                    },
+                    {
+                      id: 'al-smk-5',
+                      name: 'Fikri Maulana',
+                      graduationYear: '2024',
+                      activity: 'WORKING',
+                      institution: 'Bank Mandiri Regional',
+                      position: 'Staf Administrasi Keuangan',
+                    },
+                  ],
                   ...smkRichExtras,
                 },
               },
@@ -1770,7 +1820,13 @@ async function main(): Promise<void> {
             !hasMajorMedia ||
             needsRichExtras ||
             !Array.isArray(curCfg.testimonials) ||
-            curCfg.testimonials.length === 0
+            curCfg.testimonials.length < 5 ||
+            !Array.isArray(curCfg.featuredAlumni) ||
+            curCfg.featuredAlumni.length === 0 ||
+            (Array.isArray(curCfg.navItems) &&
+              !(curCfg.navItems as Array<{ target?: string; parentId?: string | null }>).some(
+                (n) => n.target === 'alumni' && n.parentId === 'nav-profil',
+              ))
           ) {
             await tx.schoolModule.update({
               where: { schoolId_moduleKey: { schoolId, moduleKey: 'blog' } },
@@ -1784,7 +1840,7 @@ async function main(): Promise<void> {
                   principalPhotoUrl: curCfg.principalPhotoUrl ?? defaultPrincipalImg,
                   ...(hasMajorMedia ? {} : { majorMedia: defaultMajorMedia }),
                   ...(needsRichExtras ? smkRichExtras : {}),
-                  ...(!Array.isArray(curCfg.testimonials) || curCfg.testimonials.length === 0
+                  ...(!Array.isArray(curCfg.testimonials) || curCfg.testimonials.length < 5
                     ? {
                         showProfileVideoOnHome: true,
                         profileVideoTitle: 'Profil & Fasilitas Praktik SMK Contoh',
@@ -1816,6 +1872,22 @@ async function main(): Promise<void> {
                               'Komunikasi sekolah sangat transparan, absensi dan perkembangan belajar anak bisa dipantau langsung dari HP setiap hari.',
                             photoUrl: null,
                           },
+                          {
+                            id: 'tm-smk-4',
+                            name: 'Dimas Saputra',
+                            role: 'Alumni RPL 2023 — Frontend Developer',
+                            quote:
+                              'Proyek aplikasi nyata di kelas produktif dan bimbingan guru membuat saya percaya diri masuk dunia kerja teknologi.',
+                            photoUrl: null,
+                          },
+                          {
+                            id: 'tm-smk-5',
+                            name: 'Ibu Sri Wahyuni',
+                            role: 'Orang Tua Siswa Kelas XII AKL',
+                            quote:
+                              'Pembinaan kedisiplinan dan akhlak di SMK Contoh sangat terasa. Anak kami kini lebih mandiri dan siap menghadapi dunia kerja.',
+                            photoUrl: null,
+                          },
                         ],
                         showFaqOnHome: true,
                         faqs: [
@@ -1838,6 +1910,76 @@ async function main(): Promise<void> {
                               'Apakah tersedia beasiswa bagi siswa berprestasi atau kurang mampu?',
                             answer:
                               'Tersedia potongan SPP jalur prestasi akademik/non-akademik serta dukungan KIP/PIP sesuai ketentuan pemerintah.',
+                          },
+                        ],
+                      }
+                    : {}),
+                  ...(Array.isArray(curCfg.navItems) &&
+                  !(curCfg.navItems as Array<{ target?: string; parentId?: string | null }>).some(
+                    (n) => n.target === 'alumni' && n.parentId === 'nav-profil',
+                  )
+                    ? {
+                        navItems: (() => {
+                          const list = (
+                            curCfg.navItems as Array<Record<string, string | boolean | null>>
+                          ).filter((n) => n.target !== 'alumni');
+                          const guruIdx = list.findIndex((n) => n.target === 'guru');
+                          const item = {
+                            id: 'nav-alumni',
+                            label: 'Direktori Alumni',
+                            target: 'alumni',
+                            visible: true,
+                            parentId: 'nav-profil',
+                          };
+                          if (guruIdx >= 0) list.splice(guruIdx + 1, 0, item);
+                          else list.push(item);
+                          return list;
+                        })(),
+                      }
+                    : {}),
+                  ...(!Array.isArray(curCfg.featuredAlumni) || curCfg.featuredAlumni.length === 0
+                    ? {
+                        showAlumniPublic: true,
+                        featuredAlumni: [
+                          {
+                            id: 'al-smk-1',
+                            name: 'Rizky Pratama',
+                            graduationYear: '2024',
+                            activity: 'WORKING',
+                            institution: 'PT Telkom Akses',
+                            position: 'Network Engineer',
+                          },
+                          {
+                            id: 'al-smk-2',
+                            name: 'Nadia Putri',
+                            graduationYear: '2024',
+                            activity: 'STUDYING',
+                            institution: 'Universitas Padjadjaran',
+                            position: 'S1 Akuntansi',
+                          },
+                          {
+                            id: 'al-smk-3',
+                            name: 'Dimas Saputra',
+                            graduationYear: '2023',
+                            activity: 'WORKING',
+                            institution: 'PT Astra International Tbk',
+                            position: 'IT Support Specialist',
+                          },
+                          {
+                            id: 'al-smk-4',
+                            name: 'Siti Rahmawati',
+                            graduationYear: '2023',
+                            activity: 'ENTREPRENEUR',
+                            institution: 'Rahma Digital Print & Desain',
+                            position: 'Owner',
+                          },
+                          {
+                            id: 'al-smk-5',
+                            name: 'Fikri Maulana',
+                            graduationYear: '2024',
+                            activity: 'WORKING',
+                            institution: 'Bank Mandiri Regional',
+                            position: 'Staf Administrasi Keuangan',
                           },
                         ],
                       }

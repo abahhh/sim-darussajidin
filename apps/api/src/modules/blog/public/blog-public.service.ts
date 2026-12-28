@@ -172,6 +172,7 @@ export class BlogPublicService {
       ppdbLivePeriods,
       teacherRows,
       extracurricularRows,
+      alumniRows,
     ] = await Promise.all([
       this.prisma.blogPost.findMany({
         where: {
@@ -256,6 +257,30 @@ export class BlogPublicService {
             orderBy: [{ isMandatory: 'desc' }, { name: 'asc' }],
           })
         : Promise.resolve([]),
+      website.showAlumniPublic
+        ? this.prisma.alumniTracer.findMany({
+            where: { schoolId },
+            select: {
+              id: true,
+              activity: true,
+              institution: true,
+              position: true,
+              updatedAt: true,
+              student: {
+                select: {
+                  name: true,
+                  enrollments: {
+                    orderBy: { academicYear: { endDate: 'desc' } },
+                    take: 1,
+                    select: { academicYear: { select: { endDate: true } } },
+                  },
+                },
+              },
+            },
+            orderBy: { updatedAt: 'desc' },
+            take: 100,
+          })
+        : Promise.resolve([]),
     ]);
 
     const publicTeachers = website.showTeachersPublic
@@ -293,6 +318,29 @@ export class BlogPublicService {
         ]
       : [];
 
+    const publicAlumni = website.showAlumniPublic
+      ? [
+          ...alumniRows.map((a) => ({
+            id: a.id,
+            name: a.student.name,
+            graduationYear: String(
+              (a.student.enrollments[0]?.academicYear.endDate ?? a.updatedAt).getUTCFullYear(),
+            ),
+            activity: a.activity,
+            institution: a.institution ?? '',
+            position: a.position ?? '',
+          })),
+          ...website.featuredAlumni.map((a) => ({
+            id: a.id,
+            name: a.name,
+            graduationYear: a.graduationYear,
+            activity: a.activity,
+            institution: a.institution,
+            position: a.position,
+          })),
+        ]
+      : [];
+
     return {
       school,
       website,
@@ -311,6 +359,7 @@ export class BlogPublicService {
       })),
       publicTeachers,
       publicExtracurriculars,
+      publicAlumni,
       pinnedPosts: pinnedRows.map(toListItem),
       latestPosts: latestRows.map(toListItem),
       categories,

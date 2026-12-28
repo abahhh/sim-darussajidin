@@ -265,7 +265,7 @@ export const MODULES: AppModule[] = [
         icon: FileText,
       },
       {
-        label: 'Direktori PTK',
+        label: 'Direktori PTK & Alumni',
         path: '/blog/teachers',
         group: 'master',
         permission: 'blog.post.read',

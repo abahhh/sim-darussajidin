@@ -14,6 +14,9 @@ export function footerGroups(ctx: ShellContext) {
     ],
     directory: [
       ...(w?.showTeachersPublic !== false ? [{ to: `${base}/guru`, label: 'Guru & PTK' }] : []),
+      ...(w?.showAlumniPublic !== false
+        ? [{ to: `${base}/alumni`, label: 'Direktori Alumni' }]
+        : []),
       ...(w?.showExtracurricularsPublic !== false
         ? [{ to: `${base}/ekskul`, label: 'Ekstrakurikuler' }]
         : []),

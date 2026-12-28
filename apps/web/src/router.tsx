@@ -237,6 +237,10 @@ const appRoutes: RouteObject[] = [
         lazy: () => import('@/features/blog/pages/public-teachers-page'),
       },
       {
+        path: '/site/:schoolSlug/alumni',
+        lazy: () => import('@/features/blog/pages/public-alumni-page'),
+      },
+      {
         path: '/site/:schoolSlug/ekskul',
         lazy: () => import('@/features/blog/pages/public-extracurriculars-page'),
       },
@@ -297,6 +301,7 @@ export const siteRoutes: RouteObject[] = [
   publicRoute('/guestbook', () => import('@/features/guestbook/pages/public-guestbook-page')),
   publicRoute('/agenda', () => import('@/features/blog/pages/public-agenda-page')),
   publicRoute('/guru', () => import('@/features/blog/pages/public-teachers-page')),
+  publicRoute('/alumni', () => import('@/features/blog/pages/public-alumni-page')),
   publicRoute('/ekskul', () => import('@/features/blog/pages/public-extracurriculars-page')),
   publicRoute('/prestasi', () => import('@/features/blog/pages/public-achievements-page')),
   publicRoute('/galeri', () => import('@/features/blog/pages/public-gallery-page')),

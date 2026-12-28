@@ -30,7 +30,11 @@ import {
   WebsitePopupDto,
   WebsiteStaticPageDto,
 } from './website-content-items.dto.js';
-import { WebsiteFaqItemDto, WebsiteTestimonialItemDto } from './website-extras.dto.js';
+import {
+  WebsiteAlumniItemDto,
+  WebsiteFaqItemDto,
+  WebsiteTestimonialItemDto,
+} from './website-extras.dto.js';
 
 export {
   WebsiteAchievementItemDto,
@@ -416,6 +420,17 @@ export class UpdateWebsiteSettingsDto {
   @ValidateNested({ each: true })
   @Type(() => WebsiteFaqItemDto)
   faqs?: WebsiteFaqItemDto[];
+
+  @IsOptional()
+  @IsBoolean()
+  showAlumniPublic?: boolean;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(24)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteAlumniItemDto)
+  featuredAlumni?: WebsiteAlumniItemDto[];
 
   @IsOptional()
   @IsString()

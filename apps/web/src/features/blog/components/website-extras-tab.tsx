@@ -1,32 +1,17 @@
-import {
-  HelpCircle,
-  Image as ImageIcon,
-  MessageSquareQuote,
-  Pencil,
-  Plus,
-  Trash2,
-  Video,
-} from 'lucide-react';
+import { HelpCircle, MessageSquareQuote, Pencil, Plus, Trash2, Video } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { TabsContent } from '@/components/ui/tabs';
-import { Textarea } from '@/components/ui/textarea';
 
 import { normalizeImageUrl, type WebsiteFaqItem, type WebsiteTestimonialItem } from '../types';
 import { BlogMediaLibraryDialog } from './blog-media-library-dialog';
 import type { WebsiteSettingsFormState } from './use-website-settings-form';
+import { FaqEditorDialog, TestimonialEditorDialog } from './website-extras-dialogs';
 
 export function ExtrasTab({
   settings,
@@ -395,110 +380,34 @@ export function ExtrasTab({
         </CardContent>
       </Card>
 
-      <Dialog open={tmDialog} onOpenChange={setTmDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{tmEditId ? 'Ubah Testimoni' : 'Tambah Testimoni'}</DialogTitle>
-          </DialogHeader>
-          <form className="space-y-3" onSubmit={(e) => void saveTmPopup(e)}>
-            <div className="space-y-1.5">
-              <Label htmlFor="tm-name">Nama</Label>
-              <Input
-                id="tm-name"
-                value={tmName}
-                onChange={(e) => setTmName(e.target.value)}
-                placeholder="Mis. Ahmad Fauzi"
-                required
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="tm-role">Peran / Angkatan</Label>
-              <Input
-                id="tm-role"
-                value={tmRole}
-                onChange={(e) => setTmRole(e.target.value)}
-                placeholder="Mis. Alumni 2024 — PT Telkom / Wali Murid"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="tm-quote">Kutipan Testimoni</Label>
-              <Textarea
-                id="tm-quote"
-                rows={3}
-                value={tmQuote}
-                onChange={(e) => setTmQuote(e.target.value)}
-                placeholder="Tulis kutipan testimoni..."
-                required
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              {tmPhoto && (
-                <img
-                  src={normalizeImageUrl(tmPhoto)}
-                  alt={tmName}
-                  className="size-9 rounded-full object-cover"
-                />
-              )}
-              <Button type="button" size="sm" variant="outline" onClick={() => setMediaOpen(true)}>
-                <ImageIcon className="mr-1.5 size-3.5" />
-                {tmPhoto ? 'Ganti Foto' : 'Pilih Foto (opsional)'}
-              </Button>
-              {tmPhoto && (
-                <Button type="button" size="sm" variant="ghost" onClick={() => setTmPhoto(null)}>
-                  Hapus Foto
-                </Button>
-              )}
-            </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setTmDialog(false)}>
-                Batal
-              </Button>
-              <Button type="submit" disabled={saving}>
-                Simpan
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <TestimonialEditorDialog
+        open={tmDialog}
+        onOpenChange={setTmDialog}
+        isEdit={Boolean(tmEditId)}
+        name={tmName}
+        onNameChange={setTmName}
+        role={tmRole}
+        onRoleChange={setTmRole}
+        quote={tmQuote}
+        onQuoteChange={setTmQuote}
+        photo={tmPhoto}
+        onClearPhoto={() => setTmPhoto(null)}
+        onOpenMedia={() => setMediaOpen(true)}
+        saving={saving}
+        onSubmit={(e) => void saveTmPopup(e)}
+      />
 
-      <Dialog open={faqDialog} onOpenChange={setFaqDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{faqEditId ? 'Ubah FAQ' : 'Tambah FAQ'}</DialogTitle>
-          </DialogHeader>
-          <form className="space-y-3" onSubmit={(e) => void saveFaqPopup(e)}>
-            <div className="space-y-1.5">
-              <Label htmlFor="faq-question">Pertanyaan</Label>
-              <Input
-                id="faq-question"
-                value={faqQuestion}
-                onChange={(e) => setFaqQuestion(e.target.value)}
-                placeholder="Mis. Kapan pendaftaran siswa baru dibuka?"
-                required
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="faq-answer">Jawaban</Label>
-              <Textarea
-                id="faq-answer"
-                rows={3}
-                value={faqAnswer}
-                onChange={(e) => setFaqAnswer(e.target.value)}
-                placeholder="Jawaban singkat dan jelas..."
-                required
-              />
-            </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setFaqDialog(false)}>
-                Batal
-              </Button>
-              <Button type="submit" disabled={saving}>
-                Simpan
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <FaqEditorDialog
+        open={faqDialog}
+        onOpenChange={setFaqDialog}
+        isEdit={Boolean(faqEditId)}
+        question={faqQuestion}
+        onQuestionChange={setFaqQuestion}
+        answer={faqAnswer}
+        onAnswerChange={setFaqAnswer}
+        saving={saving}
+        onSubmit={(e) => void saveFaqPopup(e)}
+      />
 
       <BlogMediaLibraryDialog
         open={mediaOpen}
