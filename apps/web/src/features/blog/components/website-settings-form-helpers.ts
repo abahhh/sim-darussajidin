@@ -23,7 +23,8 @@ import type { SettingsFormValues } from '../website-settings-schema';
 export function isValidWebsiteImageRef(u: string): boolean {
   return (
     /^https?:\/\//i.test(u) ||
-    /^\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)$/i.test(u)
+    /^\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)$/i.test(u) ||
+    /^\/api\/public\/institution\/media\/[0-9a-f-]{36}\.(webp|png|jpg)$/i.test(u)
   );
 }
 

@@ -9,6 +9,7 @@ const optionalImageUrl = (maxLen: number) =>
         v === '' ||
         /^https?:\/\//i.test(v) ||
         /^\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)$/i.test(v) ||
+        /^\/api\/public\/institution\/media\/[0-9a-f-]{36}\.(webp|png|jpg)$/i.test(v) ||
         (v.startsWith('data:image/webp;base64,') && v.length <= maxLen),
       'URL harus diawali http:// atau https://, atau unggah file gambar',
     );

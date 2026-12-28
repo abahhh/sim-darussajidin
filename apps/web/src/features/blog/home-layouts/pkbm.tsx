@@ -222,46 +222,53 @@ export function PkbmHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
         </section>
       )}
 
-      {hasVisionMission(data) && (
+      {(hasVisionMission(data) || highlights.length > 0) && (
         <section
           id="visi-misi"
           className={`scroll-mt-24 border-t ${surface.borderLight} ${visionBand} py-10 md:py-12`}
         >
           <Reveal variant="classic">
             <div className="mx-auto max-w-6xl px-4">
-              <SectionTitle eyebrow="Arah Lembaga" title={`Visi & Misi ${terms.unit}`} />
-              <div className="mt-8 grid gap-6 lg:grid-cols-12">
-                {website.vision && (
-                  <div className="flex flex-col justify-center rounded-2xl bg-sidebar p-5 text-white sm:p-6 lg:col-span-5">
-                    <span className="text-xs font-bold tracking-widest text-sidebar-primary uppercase">
-                      Visi
-                    </span>
-                    <blockquote className="mt-3 text-lg leading-relaxed font-semibold sm:text-xl">
-                      &ldquo;{website.vision}&rdquo;
-                    </blockquote>
-                  </div>
-                )}
-                {(website.missions?.length ?? 0) > 0 && (
-                  <div className="rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6 lg:col-span-7">
-                    <span className="text-xs font-bold tracking-widest text-primary uppercase">
-                      Misi
-                    </span>
-                    <ol className="mt-4 space-y-3">
-                      {website.missions.map((mission, idx) => (
-                        <li
-                          key={idx}
-                          className="flex items-start gap-3 text-sm leading-relaxed text-slate-700 sm:text-base"
-                        >
-                          <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                            {idx + 1}
-                          </span>
-                          <span>{mission}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                )}
-              </div>
+              <SectionTitle
+                eyebrow={hasVisionMission(data) ? 'Arah Lembaga' : 'Keunggulan'}
+                title={
+                  hasVisionMission(data) ? `Visi & Misi ${terms.unit}` : `Keunggulan ${terms.unit}`
+                }
+              />
+              {hasVisionMission(data) && (
+                <div className="mt-8 grid gap-6 lg:grid-cols-12">
+                  {website.vision && (
+                    <div className="flex flex-col justify-center rounded-2xl bg-sidebar p-5 text-white sm:p-6 lg:col-span-5">
+                      <span className="text-xs font-bold tracking-widest text-sidebar-primary uppercase">
+                        Visi
+                      </span>
+                      <blockquote className="mt-3 text-lg leading-relaxed font-semibold sm:text-xl">
+                        &ldquo;{website.vision}&rdquo;
+                      </blockquote>
+                    </div>
+                  )}
+                  {(website.missions?.length ?? 0) > 0 && (
+                    <div className="rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6 lg:col-span-7">
+                      <span className="text-xs font-bold tracking-widest text-primary uppercase">
+                        Misi
+                      </span>
+                      <ol className="mt-4 space-y-3">
+                        {website.missions.map((mission, idx) => (
+                          <li
+                            key={idx}
+                            className="flex items-start gap-3 text-sm leading-relaxed text-slate-700 sm:text-base"
+                          >
+                            <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                              {idx + 1}
+                            </span>
+                            <span>{mission}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {highlights.length > 0 && (
                 <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">

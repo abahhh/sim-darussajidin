@@ -79,12 +79,14 @@ export function PortalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
             </Reveal>
           </div>
           {heroSlides.length > 0 && (
-            <HeroImageSlideshow
-              slides={heroSlides}
-              alt={heroTitle}
-              variant="background"
-              className="min-h-56 w-full flex-1 sm:min-h-72 md:min-h-[380px]"
-            />
+            <div className="relative min-h-56 w-full flex-1 overflow-hidden sm:min-h-72 md:min-h-[380px]">
+              <HeroImageSlideshow
+                slides={heroSlides}
+                alt={heroTitle}
+                variant="background"
+                className="absolute inset-0"
+              />
+            </div>
           )}
           {statItems.length > 0 && (
             <dl

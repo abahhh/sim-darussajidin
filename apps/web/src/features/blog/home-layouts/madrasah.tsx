@@ -89,7 +89,7 @@ export function MadrasahHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
               variant="background"
               className="absolute inset-0"
               imageClassName={HERO_MEDIA_MOTION_CLASS}
-              controlsClassName="sm:bottom-16"
+              controlsClassName="top-6 right-6 sm:top-auto sm:right-6 sm:bottom-16"
             />
           )}
           <div

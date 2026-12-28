@@ -92,7 +92,7 @@ export function MinimalHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
               slides={heroSlides}
               alt={heroTitle}
               variant="framed"
-              className="mt-8 aspect-[16/9] max-h-[460px] w-full rounded-md sm:min-h-[320px] md:min-h-[400px]"
+              className="mt-6 aspect-[16/9] max-h-[38svh] w-full rounded-md"
             />
           )}
         </section>

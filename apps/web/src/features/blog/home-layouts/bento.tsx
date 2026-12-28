@@ -117,14 +117,15 @@ export function BentoHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
             </div>
 
             <div className="relative min-h-60 overflow-hidden rounded-3xl border border-white/12 bg-white/[0.04] sm:min-h-72 lg:col-span-5 lg:min-h-[340px]">
-              <Reveal variant="classic" immediate delay={180} className="h-full">
+              <Reveal variant="classic" immediate delay={180} className="size-full">
                 {heroSlides.length > 0 ? (
                   <HeroImageSlideshow
                     slides={heroSlides}
                     alt={heroTitle}
                     variant="framed"
-                    className="size-full min-h-60 bg-sidebar/80 sm:min-h-72 lg:min-h-[340px]"
+                    className="absolute inset-0 bg-sidebar/80"
                     imageClassName={HERO_MEDIA_MOTION_CLASS}
+                    controlsClassName="bottom-14"
                   />
                 ) : (
                   <div
@@ -138,9 +139,9 @@ export function BentoHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
                 )}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-sidebar/80 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-24 bg-linear-to-t from-sidebar/80 to-transparent"
                 />
-                <div className="absolute right-4 bottom-4 left-4 flex items-center justify-between gap-2">
+                <div className="absolute right-4 bottom-4 left-4 z-10 flex items-center justify-between gap-2">
                   <span className="truncate rounded-full border border-white/20 bg-sidebar/70 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md">
                     {stats.activeAcademicYear ? `TA ${stats.activeAcademicYear}` : school.name}
                   </span>

@@ -395,16 +395,22 @@ export function PublicSiteShell({
       const announcementEl = root.querySelector<HTMLElement>(
         ':scope > [aria-label="Pengumuman penting"]',
       );
-      const headerEl = root.querySelector<HTMLElement>('.simschool-site-header header');
+      const headerChildren = Array.from(
+        root.querySelectorAll<HTMLElement>('.simschool-site-header > *'),
+      );
+      const headerHeight = headerChildren.reduce(
+        (sum, el) => sum + el.getBoundingClientRect().height,
+        0,
+      );
       const tickerEl = root.querySelector<HTMLElement>(
         '.simschool-site-main > [aria-label="Pengumuman penting"]',
       );
       const total =
         (announcementEl?.getBoundingClientRect().height ?? 0) +
-        (headerEl?.getBoundingClientRect().height ?? 0) +
+        headerHeight +
         (tickerEl?.getBoundingClientRect().height ?? 0);
       if (total > 0) {
-        const clamped = Math.min(Math.max(Math.round(total), 0), 260);
+        const clamped = Math.min(Math.max(Math.round(total), 0), 320);
         root.style.setProperty('--site-hero-offset', `${clamped}px`);
       }
     };
@@ -413,7 +419,7 @@ export function PublicSiteShell({
     const ro = new ResizeObserver(measure);
     for (const el of [
       root.querySelector(':scope > [aria-label="Pengumuman penting"]'),
-      root.querySelector('.simschool-site-header header'),
+      ...Array.from(root.querySelectorAll('.simschool-site-header > *')),
       root.querySelector('.simschool-site-main > [aria-label="Pengumuman penting"]'),
     ]) {
       if (el) ro.observe(el);

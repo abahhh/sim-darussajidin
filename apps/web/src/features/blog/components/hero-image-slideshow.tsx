@@ -27,9 +27,19 @@ export function HeroImageSlideshow({
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
   const [isPaused, setIsPaused] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
+  const [failedSrcs, setFailedSrcs] = useState<Set<string>>(() => new Set());
   const touchStartX = useRef<number | null>(null);
 
-  const count = slides.length;
+  const validSlides = slides.filter((s) => !failedSrcs.has(s));
+  const count = validSlides.length;
+  const markFailed = useCallback((src: string) => {
+    setFailedSrcs((prev) => {
+      if (prev.has(src)) return prev;
+      const next = new Set(prev);
+      next.add(src);
+      return next;
+    });
+  }, []);
   const safeIndex = count > 0 ? activeIndex % count : 0;
   const goTo = useCallback(
     (index: number) => {
@@ -81,13 +91,15 @@ export function HeroImageSlideshow({
   if (count === 0) return null;
 
   if (count === 1) {
+    const onlySrc = validSlides[0]!;
     return (
-      <div className={cn('relative overflow-hidden', className)}>
+      <div className={cn('relative isolate overflow-hidden', className)}>
         <img
-          src={slides[0]}
+          src={onlySrc}
           alt={alt}
           loading="eager"
           decoding="async"
+          onError={() => markFailed(onlySrc)}
           className={cn('size-full object-cover', imageClassName)}
         />
       </div>
@@ -96,7 +108,7 @@ export function HeroImageSlideshow({
 
   return (
     <div
-      className={cn('group/slideshow relative overflow-hidden', className)}
+      className={cn('group/slideshow relative isolate overflow-hidden', className)}
       role="region"
       aria-roledescription="carousel"
       aria-label={`Galeri hero ${alt}`}
@@ -107,7 +119,7 @@ export function HeroImageSlideshow({
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {slides.map((src, idx) => {
+      {validSlides.map((src, idx) => {
         const isActive = idx === safeIndex;
         const isPrev = idx === prevIndex && !isActive;
         const shouldBlend = isActive && prevIndex !== null;
@@ -131,6 +143,7 @@ export function HeroImageSlideshow({
               alt={isActive ? alt : ''}
               loading={idx <= 2 ? 'eager' : 'lazy'}
               decoding="async"
+              onError={() => markFailed(src)}
               className={cn('size-full object-cover', imageClassName)}
             />
           </div>
@@ -161,7 +174,7 @@ export function HeroImageSlideshow({
               controlsClassName,
             )}
           >
-            {slides.map((_, idx) => (
+            {validSlides.map((_, idx) => (
               <button
                 key={idx}
                 type="button"
@@ -194,7 +207,7 @@ export function HeroImageSlideshow({
             <ChevronLeft className="size-3.5" aria-hidden="true" />
           </button>
           <div className="flex items-center gap-1 px-0.5">
-            {slides.map((_, idx) => (
+            {validSlides.map((_, idx) => (
               <button
                 key={idx}
                 type="button"

@@ -6,6 +6,7 @@ import { Link } from 'react-router';
 import { PartnerLogoMarquee } from '@/components/partner-logo-marquee';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { normalizeImageUrl } from '@/features/blog/types';
 import { getInstitutionOption } from '@/lib/institution';
 import { applySchoolFavicon, usePageSeo } from '@/lib/seo';
 
@@ -163,7 +164,7 @@ export function InstitutionLandingView({ data }: { data: PublicInstitutionPortal
       </header>
 
       <section
-        className="relative flex min-h-[480px] flex-col justify-between overflow-hidden text-white sm:min-h-[540px]"
+        className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-between overflow-hidden text-white"
         style={hasMedia ? undefined : { backgroundColor: primaryColor }}
       >
         {settings.heroVideoUrl ? (
@@ -173,17 +174,17 @@ export function InstitutionLandingView({ data }: { data: PublicInstitutionPortal
               muted
               loop
               playsInline
-              poster={settings.heroImageUrl || undefined}
+              poster={normalizeImageUrl(settings.heroImageUrl) || undefined}
               src={settings.heroVideoUrl}
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 size-full object-cover"
             />
             <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-slate-950/75 via-slate-950/55 to-slate-950/80" />
           </>
-        ) : settings.heroImageUrl ? (
+        ) : normalizeImageUrl(settings.heroImageUrl) ? (
           <>
             <img
-              src={settings.heroImageUrl}
+              src={normalizeImageUrl(settings.heroImageUrl)!}
               alt=""
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 size-full object-cover"
@@ -193,9 +194,9 @@ export function InstitutionLandingView({ data }: { data: PublicInstitutionPortal
         ) : null}
 
         <div className="relative mx-auto flex max-w-4xl flex-1 flex-col items-center justify-center px-4 py-16 text-center sm:px-6 sm:py-24">
-          {settings.logoUrl && (
+          {normalizeImageUrl(settings.logoUrl) && (
             <img
-              src={settings.logoUrl}
+              src={normalizeImageUrl(settings.logoUrl)!}
               alt={title}
               className="mb-6 size-24 object-contain drop-shadow-lg sm:size-32"
             />

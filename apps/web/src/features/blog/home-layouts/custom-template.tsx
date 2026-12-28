@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 
 import { siteBase } from '@/lib/site-host';
 
+import { resolveHeroSlides } from '../components/hero-image-slideshow-utils';
+import { normalizeImageUrl } from '../types';
 import { renderSanitizedCustomBlock } from './custom-template-utils';
 import {
   blogHref,
@@ -101,22 +103,24 @@ export function CustomTemplateHomeLayout({ data, heroTitle, terms }: HomeLayoutP
         }
       : { text: '', linkLabel: '', linkUrl: '' };
 
+    const heroSlides = resolveHeroSlides(website);
     const ctx: Record<string, unknown> = {
       heroTitle,
       school: {
         name: school.name,
         slug: school.slug,
-        logoUrl: school.logoUrl ?? '',
+        logoUrl: normalizeImageUrl(school.logoUrl) ?? '',
         primaryColor: school.primaryColor ?? '#172554',
         accentColor: school.accentColor ?? '#d97706',
       },
       website: {
         tagline: website.tagline,
         heroSubtitle: website.heroSubtitle,
-        heroImageUrl: website.heroImageUrl ?? '',
+        heroImageUrl: heroSlides[0] ?? '',
+        heroImages: heroSlides,
         principalName: website.principalName,
         principalTitle: website.principalTitle,
-        principalPhotoUrl: website.principalPhotoUrl ?? '',
+        principalPhotoUrl: normalizeImageUrl(website.principalPhotoUrl) ?? '',
         principalMessage: website.principalMessage,
         vision: website.vision,
         address: website.address,

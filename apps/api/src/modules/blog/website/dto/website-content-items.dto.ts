@@ -21,7 +21,7 @@ import {
 import { BlankToNull, Trim } from '../../../../common/utils/transforms.js';
 
 export const IMAGE_URL_OR_WEBP_RE =
-  /^(https?:\/\/.+|\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)|data:image\/webp;base64,[A-Za-z0-9+/=]+)$/i;
+  /^(https?:\/\/.+|\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)|\/api\/public\/institution\/media\/[0-9a-f-]{36}\.(webp|png|jpg)|data:image\/webp;base64,[A-Za-z0-9+/=]+)$/i;
 
 export class WebsiteStaticPageDto {
   @Trim()
@@ -54,7 +54,7 @@ export class WebsiteGalleryPhotoDto {
   @IsString()
   @IsNotEmpty()
   @Matches(
-    /^(https?:\/\/.+|\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg))$/i,
+    /^(https?:\/\/.+|\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)|\/api\/public\/institution\/media\/[0-9a-f-]{36}\.(webp|png|jpg))$/i,
     { message: 'URL foto galeri harus diawali http://, https://, atau hasil unggahan' },
   )
   @MaxLength(500)

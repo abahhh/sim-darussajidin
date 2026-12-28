@@ -29,7 +29,7 @@ type FilterKey = 'all' | 'builtin' | 'community' | 'sma-smk' | 'madrasah' | 'sd-
 const FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'all', label: 'Semua Tema' },
   { key: 'community', label: 'Komunitas' },
-  { key: 'builtin', label: 'Bawaan (10)' },
+  { key: 'builtin', label: `Bawaan (${BUILTIN_THEME_SHOWCASE.length})` },
   ...COMMUNITY_THEME_CATEGORIES.filter((c) => c.value !== 'umum').map((c) => ({
     key: c.value as FilterKey,
     label: c.label,

@@ -66,7 +66,7 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
   if (data.ppdbOpen) bands.reset('light');
 
   return (
-    <div className="bg-background">
+    <div>
       <div data-hero-screen className={`flex flex-col ${HERO_FULL_SCREEN_CLASS}`}>
         <section
           id="beranda"
@@ -80,18 +80,19 @@ export function PrestigeHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
                 variant="background"
                 className="absolute inset-0 bg-transparent"
                 imageClassName={HERO_MEDIA_MOTION_CLASS}
+                controlsClassName="top-6 right-6 sm:top-auto sm:right-10 sm:bottom-10"
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-linear-to-t from-slate-950/75 via-slate-950/35 to-slate-950/15"
+                className="pointer-events-none absolute inset-0 z-[2] bg-linear-to-t from-slate-950/75 via-slate-950/35 to-slate-950/15"
               />
             </>
           )}
           <div
             aria-hidden="true"
-            className="absolute inset-4 border border-sidebar-primary/30 md:inset-8"
+            className="pointer-events-none absolute inset-4 z-[3] border border-sidebar-primary/30 md:inset-8"
           />
-          <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-6 px-8 py-12 text-center md:py-14">
+          <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center gap-6 px-8 py-12 text-center md:py-14">
             <Reveal
               variant="editorial"
               immediate

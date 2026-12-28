@@ -46,7 +46,7 @@ export {
 } from './website-content-items.dto.js';
 
 const IMAGE_URL_OR_WEBP_RE =
-  /^(https?:\/\/.+|\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)|data:image\/webp;base64,[A-Za-z0-9+/=]+)$/i;
+  /^(https?:\/\/.+|\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)|\/api\/public\/institution\/media\/[0-9a-f-]{36}\.(webp|png|jpg)|data:image\/webp;base64,[A-Za-z0-9+/=]+)$/i;
 
 export class WebsiteHighlightItemDto {
   @Trim()
@@ -79,7 +79,7 @@ export class WebsiteProgramItemDto {
   @BlankToNull()
   @IsString()
   @Matches(
-    /^(https?:\/\/.+|\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg))$/i,
+    /^(https?:\/\/.+|\/api\/public\/blog\/media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)|\/api\/public\/institution\/media\/[0-9a-f-]{36}\.(webp|png|jpg))$/i,
     {
       message: 'URL gambar program harus diawali http://, https://, atau hasil unggahan',
     },

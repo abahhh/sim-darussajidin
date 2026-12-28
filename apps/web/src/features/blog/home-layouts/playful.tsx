@@ -64,25 +64,25 @@ export function PlayfulHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
   const bands = createBandPicker(surface.light, surface.tinted, 'tinted');
 
   return (
-    <div className="bg-background text-foreground">
+    <div className="text-foreground">
       <div data-hero-screen className={`flex flex-col ${HERO_FULL_SCREEN_CLASS}`}>
         <section id="beranda" className="relative flex flex-1 flex-col">
-          <div className="relative min-h-56 w-full flex-1 overflow-hidden bg-primary sm:min-h-64">
+          <div className="relative min-h-64 w-full flex-1 overflow-hidden bg-primary sm:min-h-80">
             {heroSlides.length > 0 ? (
               <HeroImageSlideshow
                 slides={heroSlides}
                 alt={heroTitle}
                 variant="framed"
-                className="size-full"
+                className="absolute inset-0"
                 imageClassName={`size-full object-cover ${HERO_MEDIA_MOTION_CLASS}`}
                 controlsClassName="bottom-20 sm:bottom-24"
               />
             ) : (
-              <div className="size-full bg-linear-to-r from-primary via-primary/90 to-sidebar-primary" />
+              <div className="absolute inset-0 bg-linear-to-r from-primary via-primary/90 to-sidebar-primary" />
             )}
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-linear-to-t from-black/45 via-transparent to-transparent"
+              className="pointer-events-none absolute inset-0 z-[2] bg-linear-to-t from-black/45 via-transparent to-transparent"
             />
           </div>
 

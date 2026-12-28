@@ -48,7 +48,7 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
   const ppdbBand = data.ppdbOpen ? bands.next() : '';
 
   return (
-    <div className="bg-background text-foreground">
+    <div className="text-foreground">
       <div data-hero-screen className={`flex flex-col ${HERO_FULL_SCREEN_CLASS}`}>
         <section
           id="beranda"
@@ -61,17 +61,18 @@ export function NatureHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) {
               variant="background"
               className="absolute inset-0 size-full"
               imageClassName={HERO_MEDIA_MOTION_CLASS}
+              controlsClassName="top-4 right-4 sm:top-6 sm:right-6 sm:bottom-auto"
             />
           )}
           <div
             aria-hidden="true"
             className={
               heroSlides.length > 0
-                ? 'absolute inset-0 bg-linear-to-t from-sidebar/55 via-transparent to-sidebar/15'
-                : 'absolute inset-0 bg-linear-to-br from-primary via-sidebar to-slate-950'
+                ? 'pointer-events-none absolute inset-0 z-[2] bg-linear-to-t from-sidebar/55 via-transparent to-sidebar/15'
+                : 'pointer-events-none absolute inset-0 z-[2] bg-linear-to-br from-primary via-sidebar to-slate-950'
             }
           />
-          <div className="relative mx-auto w-full max-w-6xl px-4 pt-14 pb-6 md:pt-16 md:pb-8">
+          <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-14 pb-6 md:pt-16 md:pb-8">
             <div className="max-w-2xl rounded-2xl border border-primary/15 bg-[#f6f4ec]/95 p-4 text-foreground shadow-2xl backdrop-blur-sm sm:p-6">
               <Reveal variant="spring" immediate delay={0}>
                 <h1 className="text-[clamp(1.875rem,6vw,3.1rem)] leading-[1.08] font-bold tracking-tight text-balance">

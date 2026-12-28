@@ -49,7 +49,7 @@ export function GradientHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
   );
 
   return (
-    <div className="bg-background text-foreground">
+    <div className="text-foreground">
       <div data-hero-screen className={`flex flex-col ${HERO_FULL_SCREEN_CLASS}`}>
         <section
           id="beranda"
@@ -62,17 +62,18 @@ export function GradientHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
               variant="background"
               className="absolute inset-0 size-full"
               imageClassName={HERO_MEDIA_MOTION_CLASS}
+              controlsClassName="top-4 right-4 sm:top-6 sm:right-6 sm:bottom-auto"
             />
           )}
           <div
             aria-hidden="true"
             className={
               heroSlides.length > 0
-                ? 'absolute inset-0 bg-linear-to-t from-slate-950/75 via-slate-950/30 to-slate-950/10'
-                : 'absolute inset-0 bg-linear-to-br from-sidebar via-sidebar to-slate-950'
+                ? 'pointer-events-none absolute inset-0 z-[2] bg-linear-to-t from-slate-950/75 via-slate-950/30 to-slate-950/10'
+                : 'pointer-events-none absolute inset-0 z-[2] bg-linear-to-br from-sidebar via-sidebar to-slate-950'
             }
           />
-          <div className="relative mx-auto w-full max-w-6xl px-4 pt-14 pb-10 lg:pb-12">
+          <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-14 pb-10 lg:pb-12">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <div className="flex max-w-2xl flex-col gap-4">
                 <Reveal variant="classic" immediate delay={0}>
@@ -118,20 +119,22 @@ export function GradientHomeLayout({ data, heroTitle, terms }: HomeLayoutProps) 
               </Link>
             ) : (
               <a
-                href="#profil"
+                href={hasPrincipal(data) ? '#profil' : '#berita'}
                 className="group flex items-center justify-between gap-4 px-6 py-5 transition-colors hover:bg-white/5"
               >
                 <div>
                   <div className="text-xs font-bold tracking-widest text-sidebar-primary uppercase">
                     Institusi
                   </div>
-                  <div className="mt-0.5 text-base font-bold">Profil &amp; Sambutan</div>
+                  <div className="mt-0.5 text-base font-bold">
+                    {hasPrincipal(data) ? 'Profil & Sambutan' : 'Berita & Informasi'}
+                  </div>
                 </div>
                 <ArrowUpRight className="size-5 shrink-0 text-white/70" aria-hidden="true" />
               </a>
             )}
             <a
-              href={majors.length > 0 ? '#program' : '#profil'}
+              href={majors.length > 0 ? '#program' : hasPrincipal(data) ? '#profil' : '#berita'}
               className="group flex items-center justify-between gap-4 px-6 py-5 transition-colors hover:bg-white/5"
             >
               <div>
