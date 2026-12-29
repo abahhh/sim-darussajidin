@@ -16,6 +16,13 @@ export interface BulkDeleteResult {
 }
 
 const STUDENT_HISTORY_COUNT_SELECT = {
+tahfizhRecords: true,
+  tahfizhMemberships: true,
+  tahfizhBaseline: true,
+  tahfizhMonthlyTargets: true,
+  tahfizhWeeklyRecaps: true,
+  tahfizhExamScores: true,
+  tahfizhSemesterGrades: true,
   invoices: true,
   invoiceItems: true,
   payments: true,
@@ -60,6 +67,7 @@ function describeStudentHistory(
   if (counts.habitJournals > 0) parts.push('jurnal 7 kebiasaan');
   if (counts.pklPlacements > 0) parts.push('penempatan PKL');
   if (hasAlumniTracer || counts.alumniRequests > 0) parts.push('data alumni');
+if (counts.tahfizhRecords + counts.tahfizhMemberships + counts.tahfizhBaseline + counts.tahfizhMonthlyTargets + counts.tahfizhWeeklyRecaps + counts.tahfizhExamScores + counts.tahfizhSemesterGrades > 0) parts.push("riwayat Tahfizh");
   return parts.length > 0 ? parts.join(', ') : null;
 }
 

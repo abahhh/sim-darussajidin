@@ -8,6 +8,7 @@ import type {
 } from '../students/student-delete.service.js';
 
 const TEACHER_HISTORY_COUNT_SELECT = {
+tahfizhHalaqahs: true,
   homeroomClassrooms: true,
   hrisAssignments: true,
   staffAttendances: true,
@@ -30,6 +31,7 @@ function describeTeacherHistory(counts: TeacherHistoryCounts): string | null {
   if (counts.libraryLoans > 0) parts.push('peminjaman perpustakaan');
   if (counts.guestVisits > 0) parts.push('kunjungan buku tamu');
   if (counts.pklPlacements > 0) parts.push('bimbingan PKL');
+if (counts.tahfizhHalaqahs > 0) parts.push("halaqah Tahfizh");
   return parts.length > 0 ? parts.join(', ') : null;
 }
 
