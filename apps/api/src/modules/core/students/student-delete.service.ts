@@ -16,6 +16,7 @@ export interface BulkDeleteResult {
 }
 
 const STUDENT_HISTORY_COUNT_SELECT = {
+studentPermits: true,
 tahfizhRecords: true,
   tahfizhMemberships: true,
   tahfizhBaseline: true,
@@ -68,6 +69,7 @@ function describeStudentHistory(
   if (counts.pklPlacements > 0) parts.push('penempatan PKL');
   if (hasAlumniTracer || counts.alumniRequests > 0) parts.push('data alumni');
 if (counts.tahfizhRecords + counts.tahfizhMemberships + counts.tahfizhBaseline + counts.tahfizhMonthlyTargets + counts.tahfizhWeeklyRecaps + counts.tahfizhExamScores + counts.tahfizhSemesterGrades > 0) parts.push("riwayat Tahfizh");
+if (counts.studentPermits > 0) parts.push("riwayat perizinan");
   return parts.length > 0 ? parts.join(', ') : null;
 }
 

@@ -38,6 +38,7 @@ describe('permission registry', () => {
         'pkl',
         'timetable',
         'tahfizh',
+        'perizinan',
       ]).toContain(prefix);
       expect(p.moduleKey).toBe(prefix === 'system' ? 'core' : prefix);
     }

@@ -38,6 +38,7 @@ export const ENTITY_OPTIONS = [
 ];
 
 export const ENTITY_LABELS: Record<string, string> = {
+  student_permit: 'Perizinan Santri',
   tahfizh_halaqah: 'Kelompok halaqah',
   tahfizh_monthly_target: 'Hafalan awal dan target Tahfizh',
   tahfizh_semester_grade: 'Rekap nilai semester Tahfizh',
@@ -74,6 +75,13 @@ export const ENTITY_LABELS: Record<string, string> = {
 };
 
 export const ACTION_LABELS: Record<string, string> = {
+  'perizinan.permit.create': 'Ajukan izin santri',
+  'perizinan.permit.approve': 'Setujui izin santri',
+  'perizinan.permit.reject': 'Tolak izin santri',
+  'perizinan.permit.cancel': 'Batalkan izin santri',
+  'perizinan.permit.depart': 'Catat santri keluar',
+  'perizinan.permit.return': 'Catat santri kembali',
+  'perizinan.permit.complete': 'Selesaikan izin dalam pondok',
   'tahfizh.halaqah.create': 'Membuat kelompok halaqah',
   'tahfizh.halaqah.update': 'Mengubah kelompok halaqah',
   'tahfizh.recap.target': 'Mengatur target Tahfizh',

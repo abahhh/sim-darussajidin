@@ -5,6 +5,7 @@ import { academicModule, academicPages, academicRoutes } from '@/features/academ
 import { cbtModule, cbtPages, cbtRoutes } from '@/features/cbt/module';
 import { disciplineModule, disciplinePages, disciplineRoutes } from '@/features/discipline/module';
 import { evotingModule, evotingPages, evotingRoutes } from '@/features/evoting/module';
+import { perizinanModule, perizinanPages } from '@/features/perizinan/module';
 import { tahfizhModule, tahfizhPages } from '@/features/tahfizh/module';
 import { habitsModule, habitsPages, habitsRoutes } from '@/features/habits/module';
 import { alumniModule, alumniPages } from '@/features/alumni/module';
@@ -37,6 +38,7 @@ export const EXTRA_MODULES: AppModule[] = [
   safetyModule,
   habitsModule,
   tahfizhModule,
+  perizinanModule,
   alumniModule,
   pklModule,
   timetableModule,
@@ -55,6 +57,7 @@ export const EXTRA_PAGES: Record<string, RouteObject['lazy']> = {
   ...safetyPages,
   ...habitsPages,
   ...tahfizhPages,
+  ...perizinanPages,
   ...alumniPages,
   ...pklPages,
   ...timetablePages,

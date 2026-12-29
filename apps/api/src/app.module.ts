@@ -14,6 +14,7 @@ import { HrisModule } from './modules/hris/hris.module.js';
 import { GuestbookModule } from './modules/guestbook/guestbook.module.js';
 import { LettersModule } from './modules/letters/letters.module.js';
 import { SafetyModule } from './modules/safety/safety.module.js';
+import { PerizinanModule } from './modules/perizinan/perizinan.module.js';
 import { TahfizhModule } from './modules/tahfizh/tahfizh.module.js';
 import { HabitsModule } from './modules/habits/habits.module.js';
 import { AlumniModule } from './modules/alumni/alumni.module.js';
@@ -58,6 +59,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     SafetyModule,
     HabitsModule,
     TahfizhModule,
+    PerizinanModule,
     AlumniModule,
     PklModule,
     TimetableModule,

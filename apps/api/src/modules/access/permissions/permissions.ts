@@ -20,6 +20,7 @@ export const MODULES = [
   { key: 'pkl', name: 'PKL / Prakerin' },
   { key: 'timetable', name: 'Generator Jadwal Cerdas' },
   { key: 'tahfizh', name: 'Tahfizh' },
+  { key: 'perizinan', name: 'Perizinan Santri' },
 ] as const;
 
 export type ModuleKey = (typeof MODULES)[number]['key'];
@@ -27,6 +28,10 @@ export const MODULE_KEYS: readonly ModuleKey[] = MODULES.map((m) => m.key);
 export const PAID_MODULE_KEYS: readonly ModuleKey[] = MODULE_KEYS.filter((k) => k !== 'core');
 
 export const PERMISSIONS = [
+  { code: 'perizinan.permit.read', moduleKey: 'perizinan', label: 'Lihat izin santri' },
+  { code: 'perizinan.permit.create', moduleKey: 'perizinan', label: 'Ajukan dan batalkan izin santri' },
+  { code: 'perizinan.permit.decide', moduleKey: 'perizinan', label: 'Setujui dan tolak izin santri' },
+  { code: 'perizinan.permit.gate', moduleKey: 'perizinan', label: 'Catat keluar dan kembali santri' },
   { code: 'tahfizh.grade.read', moduleKey: 'tahfizh', label: 'Lihat rekap nilai semester Tahfizh' },
   { code: 'tahfizh.grade.manage', moduleKey: 'tahfizh', label: 'Kelola rekap nilai semester Tahfizh' },
   { code: 'tahfizh.grade.publish', moduleKey: 'tahfizh', label: 'Terbitkan dan tarik rapor Tahfizh' },
@@ -251,6 +256,10 @@ export type PermissionCode = (typeof PERMISSIONS)[number]['code'];
 export const PERMISSION_CODES: readonly PermissionCode[] = PERMISSIONS.map((p) => p.code);
 
 export const CLASSROOM_SCOPABLE_PERMISSIONS: ReadonlySet<string> = new Set<string>([
+  'perizinan.permit.read',
+  'perizinan.permit.create',
+  'perizinan.permit.decide',
+  'perizinan.permit.gate',
   'core.student.read',
   'core.classroom.read',
   'finance.invoice.read',

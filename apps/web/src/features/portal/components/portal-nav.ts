@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  ClipboardCheck,
   BriefcaseBusiness,
   CalendarCheck2,
   CalendarClock,
@@ -68,6 +69,16 @@ export const PORTAL_NAV: PortalNavItem[] = [
     category: 'akademik',
     iconBg: 'bg-primary/10 text-primary ring-1 ring-primary/15',
     description: 'Jadwal pelajaran mingguan kelas',
+  },
+  {
+    to: '/portal/perizinan',
+    label: 'Perizinan',
+    icon: ClipboardCheck,
+    end: false,
+    module: 'perizinan',
+    category: 'kesiswaan',
+    iconBg: 'bg-primary/10 text-primary ring-1 ring-primary/15',
+    description: 'Pengajuan dan status izin santri',
   },
   {
     to: '/portal/tahfizh',

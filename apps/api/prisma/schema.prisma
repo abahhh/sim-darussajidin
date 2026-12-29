@@ -170,6 +170,7 @@ enum SchoolStatus {
 }
 
 model School {
+  studentPermits StudentPermit[]
   id                      String       @id @default(uuid(7)) @db.Uuid
   name                    String
   slug                    String?      @unique
@@ -761,6 +762,7 @@ model StudentProfile {
 }
 
 model Student {
+  studentPermits StudentPermit[]
   id         String        @id @default(uuid(7)) @db.Uuid
   schoolId   String        @map("school_id") @db.Uuid
   nis        String
@@ -2852,4 +2854,50 @@ model TahfizhSemesterGrade {
   @@unique([schoolId, studentId, termId])
   @@index([schoolId, termId])
   @@map("tahfizh_semester_grades")
+}
+
+enum StudentPermitType {
+  PULANG
+  KELUAR
+  SAKIT
+  KELUARGA
+  OTHER
+}
+
+enum StudentPermitStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+  CANCELLED
+}
+
+model StudentPermit {
+  id String @id @default(uuid(7)) @db.Uuid
+  schoolId String @map("school_id") @db.Uuid
+  studentId String @map("student_id") @db.Uuid
+  type StudentPermitType
+  status StudentPermitStatus @default(PENDING)
+  reason String
+  destination String?
+  offCampus Boolean @default(true) @map("off_campus")
+  startDate DateTime @map("start_date") @db.Timestamptz(3)
+  endDate DateTime @map("end_date") @db.Timestamptz(3)
+  code String @unique
+  source String
+  createdById String? @map("created_by_id") @db.Uuid
+  studentAccountId String? @map("student_account_id") @db.Uuid
+  decidedById String? @map("decided_by_id") @db.Uuid
+  decidedAt DateTime? @map("decided_at") @db.Timestamptz(3)
+  rejectionNote String? @map("rejection_note")
+  departedAt DateTime? @map("departed_at") @db.Timestamptz(3)
+  returnedAt DateTime? @map("returned_at") @db.Timestamptz(3)
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  school School @relation(fields: [schoolId], references: [id])
+  student Student @relation(fields: [studentId], references: [id])
+  @@index([schoolId, status, endDate])
+  @@index([schoolId, studentId, startDate])
+  @@map("student_permits")
 }

@@ -86,6 +86,11 @@ export const MODULE_INFO: Record<string, ModuleInfo> = {
     description: 'Kanal aduan rahasia siswa & guru, penanganan kolaboratif, rujukan ke Pokja.',
     iconClass: 'bg-emerald-600 text-white',
   },
+  perizinan: {
+    summary: 'Izin pulang, keluar, sakit dan keluarga',
+    description: 'Pengajuan, persetujuan, kontrol gerbang, keterlambatan dan riwayat santri.',
+    iconClass: 'bg-teal-600 text-white',
+  },
   tahfizh: {
     summary: 'Tahsin, ziyadah dan murojaah santri',
     description: 'Catat setoran, nilai Jayyid dan Mumtaz, serta riwayat hafalan.',
